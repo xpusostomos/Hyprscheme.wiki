@@ -8,10 +8,11 @@
 
 ## Basics
 
-Basic syntax is:
+`hl-bind` accepts two forms for specifying the key: a **pair** `(mods . key)` (typically from `kbd` or `hl-kbd`), or two separate strings:
 
 ```scheme
-(hl-bind MODS KEY THUNK [OPTIONS...])
+(hl-bind BINDING THUNK [OPTIONS...])   ; BINDING is (cons MODS KEY)
+(hl-bind MODS KEY THUNK [OPTIONS...])  ; two-string shorthand
 ```
 
 `MODS` is a string of space-separated modifier names (`"SUPER"`, `"SUPER SHIFT"`, `""` for none), `KEY` is the key name (`"Q"`, `"RETURN"`, `"code:28"`, `"mouse:272"`), and `THUNK` is a zero-argument lambda that runs when the bind fires. Options are covered on the [[bind-flags]] page.
@@ -22,12 +23,51 @@ Basic syntax is:
 ;; bind SUPER + SHIFT + Q to open Firefox
 (hl-bind "SUPER SHIFT" "Q" (lambda () (hl-exec "firefox")))
 
+;; the same bind using kbd (emacs syntax) or hl-kbd (lua syntax)
+(hl-bind (kbd "C-M-q") (lambda () (hl-exec "firefox")))
+(hl-bind (hl-kbd "SUPER+SHIFT+Q") (lambda () (hl-exec "firefox")))
+
 ;; bind to an anonymous function with logic inside
 (hl-bind "SUPER SHIFT" "X" (lambda ()
   ;; more logic...
   (let ((w (hl-active-window)))
     (when w (hl-window-float w)))))
 ```
+
+## Key specification helpers
+
+Two functions convert key specification strings into `(mods . key)` pairs for `hl-bind`:
+
+### kbd — emacs syntax
+
+`kbd` parses the emacs key notation you already know:
+
+```scheme
+(kbd "C-M-a")      ; → ("CTRL ALT" . "a")
+(kbd "C-x")        ; → ("CTRL" . "x")
+(kbd "s-a")        ; → ("SUPER" . "a")
+(kbd "RET")        ; → ("" . "Return")
+(kbd "SPC")        ; → ("" . "space")
+(kbd "ESC")        ; → ("" . "Escape")
+(kbd "<f1>")       ; → ("" . "F1")
+(kbd "S-<left>")   ; → ("SHIFT" . "left")
+(kbd "<kp-1>")     ; → ("" . "KP_1")
+(kbd "C--")        ; → ("CTRL" . "-")
+```
+
+Modifier prefixes: `C` (Control), `M` (Meta/Alt), `S` (Shift), `s` (Super), `A` (Alt), `H` (Hyper/MOD3). Dash-separated, consumed greedily from the left; the remainder is the key. Special names: `RET`→Return, `SPC`→space, `ESC`→Escape, `TAB`→Tab, `DEL`→Delete, `LFD`→Return. Bracketed names have the brackets stripped and dashes replaced with underscores: `<f1>`→F1, `<left>`→Left, `<kp-1>`→KP_1.
+
+### hl-kbd — lua/hyprland syntax
+
+`hl-kbd` parses the upstream Lua display format:
+
+```scheme
+(hl-kbd "SUPER+SHIFT+Q")     ; → ("SUPER SHIFT" . "Q")
+(hl-kbd "SUPER + ALT + F1")  ; → ("SUPER ALT" . "F1") (spaces around + are trimmed)
+(hl-kbd "Q")                 ; → ("" . "Q")
+```
+
+Both return a `(mods . key)` pair — pass it directly to `hl-bind`.
 
 ## Uncommon syms / binding with a keycode
 
