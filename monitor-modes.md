@@ -18,7 +18,7 @@ Monitor mode is a combination of resolution and refresh rate. To see available m
 You can set up a custom modeline by passing a modeline string as the `mode` field, e.g. `modeline 1071.101 3840 3848 3880 3920 2160 2263 2271 2277 +hsync -vsync`.
 
 > [!NOTE]
-> **Not yet available in Scheme.** Setting monitor modes from Scheme needs a monitor-management API that does not exist yet (tracked in the project TODO); the `mode` field is still set on the Lua side of your config.
+In Scheme: `(hl-monitor "DP-1" '((mode . "1920x1080@144")))` — see [[monitors]] for the general shape.
 
 More about modelines can be read here and here.
 

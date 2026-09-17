@@ -32,7 +32,18 @@ All fields beyond `output` are optional and fall back to sensible defaults.
 Leaving the `output` empty will define a fallback rule to use when no other rules match.
 
 > [!NOTE]
-> **Not yet available in Scheme.** Setting monitor rules from Scheme needs a monitor-management API that does not exist yet (tracked in the project TODO); monitors are still configured on the Lua side of your config.
+Monitor rules are created with `hl-monitor` — it takes the output name and an alist of fields, and the rule applies immediately:
+
+```scheme
+(hl-monitor "DP-1" '((mode . "preferred") (scale . "1.6") (position . "0x0")))
+(hl-monitor "DP-1" '((bitdepth . 10) (cm . "wide")))
+(hl-monitor "DP-1" '((reserved . '((top . 60)))))
+(hl-monitor "HDMI-A-1" '((disabled . #t)))
+```
+
+String fields: `mode`, `position`, `scale`, `mirror`, `cm`, `icc`, `sdr_eotf`. Numeric fields: `transform` (0-7), `bitdepth` (8/10), `vrr` (-1..3), `supports_wide_color`, `supports_hdr`, `sdrbrightness`, `sdrsaturation`, `sdr_min_luminance`, `sdr_max_luminance`, `min_luminance`, `max_luminance`, `max_avg_luminance`. `reserved` takes a per-side alist; `disabled` a boolean.
+
+Each `hl-monitor` call rewrites that output's rule (the previous rule — including fields you don't mention — is the starting point), commits it, and refreshes the monitor states, exactly like a runtime monitor rule on the Lua side. The individual field semantics are documented in the sections of this page and its sub-pages.
 
 For example, a fallback rule with `mode = "preferred"`, `position = "auto"` and `scale = 1` will make any monitor that was not specified with an explicit rule be automatically placed on the right of the other(s), with its preferred resolution.
 

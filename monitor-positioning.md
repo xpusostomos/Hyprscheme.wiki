@@ -25,7 +25,7 @@ The direction is always from the center out, so you can specify `auto-up`, then 
 **Examples**
 
 > [!NOTE]
-> **Not yet available in Scheme.** Creating monitor rules from Scheme needs a monitor-management API that does not exist yet (tracked in the project TODO); monitor positions are still set on the Lua side of your config.
+In Scheme: `(hl-monitor "DP-2" '((position . "1920x0")))` (or `"auto"`) — see [[monitors]].
 
 Placing DP-1 at `0x0` and DP-2 at `1920x0` will tell Hyprland to put DP-2 on the *right* of DP-1, while placing DP-1 at `1920x0` and DP-2 at `0x0` will tell Hyprland to put DP-1 on the *right* of DP-2.
 

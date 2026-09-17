@@ -14,7 +14,7 @@ Monitor `portname` (ID `ID`)
 Both `portname` and `description` can be used to select an output, with descriptions prefixed by `desc:`.
 
 > [!NOTE]
-> **Not yet available in Scheme.** Creating monitor rules from Scheme needs a monitor-management API that does not exist yet (tracked in the project TODO); monitor rules are still set on the Lua side of your config.
+In Scheme the rule's output is the first argument: `(hl-monitor "desc:ASUS VN248" '(...))` — see [[monitors]].
 
 **Example**
 

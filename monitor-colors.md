@@ -5,7 +5,7 @@
 Use the `cm` field to change the default sRGB output preset.
 
 > [!NOTE]
-> **Not yet available in Scheme.** Setting monitor color options from Scheme needs a monitor-management API that does not exist yet (tracked in the project TODO); `cm` and the related fields are still set on the Lua side of your config.
+In Scheme: `(hl-monitor "DP-1" '((cm . "wide") (bitdepth . 10) (sdrbrightness . 1.1)))` — see [[monitors]] for the field list.
 
 Supported presets are:
 

@@ -3,7 +3,17 @@
 ## General
 
 > [!NOTE]
-> **Not yet available in Scheme.** Declaring animations and curves from Scheme needs a configuration API (`hl-config`) that does not exist yet (tracked in the project TODO); animations are still configured on the Lua side of your config.
+Animations and curves are declared with `hl-curve` and `hl-animation`:
+
+```scheme
+(hl-curve "mycurve" 'bezier 0.25 0.1 0.25 1.0)
+(hl-curve "myspring" 'spring 250 25 1)   ; stiffness damping mass
+
+(hl-animation "windowsIn" '((speed . 8) (curve . "mycurve") (style . "popin 80%")))
+(hl-animation "windows" '((enabled . #f)))
+```
+
+`hl-animation` takes the animation leaf (e.g. `windowsIn`, `windowsOut`, `fade`) and an alist: `enabled`, `speed` (default 8), `curve` (a builtin like `default`, or a curve declared with `hl-curve`), `style` (the style strings documented below). The node applies immediately; `hyprctl animations` shows the result.
 
 Animations are declared per animation leaf, each with an enabled flag, a speed, a curve and an optional style:
 
