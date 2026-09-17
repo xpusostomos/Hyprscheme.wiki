@@ -1,0 +1,31 @@
+# Global hotkeys and binds
+
+## Global Keybinds
+
+### Classic
+
+Yes, you heard that right, Hyprland does support global keybinds for *ALL* apps, including OBS, Discord, Firefox, etc.
+
+> [!NOTE]
+> The Scheme functions exist — `(hl-pass W)` and `(hl-send-shortcut MODS KEY W)` — but they currently only reach the **active window** (pass `#f`). Targeting a window that is *not* focused (e.g. OBS in the background) needs the window-selector API, which is not in Scheme yet (tracked in the project TODO); until then these binds are written on the Lua side of your config.
+
+Let's take OBS as an example: the "Start/Stop Recording" keybind is set to SUPER + F10, to make it work globally, pass the press to the OBS window (matched with the window selector `class:com\.obsproject\.Studio`). `pass` will pass the `PRESS` and `RELEASE` events by itself, no need for a release flag. This also means that push-to-talk will work flawlessly with one `pass`, e.g. passing `mouse:276` (MOUSE5) to TeamSpeak 3.
+
+You may also add shortcuts, where other keys are sent to the window — for example, send SUPER + F4 to OBS when SUPER + F10 is pressed, with `send_shortcut` (`mods = "SUPER"`, `key = "F4"`).
+
+> [!WARNING]
+> This works flawlessly with all native Wayland applications. However, Xwayland is a bit wonky. Make sure that what you're passing is a "global Xorg keybind", otherwise passing from a different Xwayland app may not work.
+
+### D-Bus global shortcuts
+
+> [!NOTE]
+> This function will *only* work with XDPH.
+
+Some applications may already support the GlobalShortcuts portal in xdg-desktop-portal. If that's the case, it's recommended to use the following method instead of `pass`:
+
+Open your desired app and run `hyprctl globalshortcuts` in a terminal. This will give you a list of currently registered shortcuts with their descriptions.
+
+Choose whichever you like, for example `coolApp:myToggle`, and bind it to whatever you want with the `global` dispatcher.
+
+> [!NOTE]
+> **Scheme equivalent:** `(hl-global "coolApp:myToggle")` inside a bind thunk.

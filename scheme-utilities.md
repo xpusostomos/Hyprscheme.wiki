@@ -1,0 +1,95 @@
+# Scheme utilities
+
+## Scheme utilities
+
+Hyprscheme gives you the full Chez Scheme standard library plus the `hl-` API to script your desktop with custom functionality and more.
+
+**Example**
+
+```scheme
+;; bind to toggle floating, unless the window is htop,
+;; then only float it
+(hl-bind "SUPER" "X" (lambda ()
+  (let ((w (hl-active-window)))
+    (if (and w (equal? (hl-window-title w) "htop"))
+        (if (not (hl-window-floating? w)) (hl-window-float w))
+        (hl-window-float w)))))
+```
+
+### Convenience functions
+
+The following query and action functions are available:
+
+- `(hl-active-window)` — the focused window handle, or `#f`
+- `(hl-windows)` — list of window handles
+- `(hl-workspaces)` — list of workspace name strings
+- `(hl-monitors)` — list of monitor name strings
+- `(hl-active-title)` — focused window title, or `#f`
+- `(hl-cursor-pos)` — `(x . y)`, or `#f`
+- `(hl-current-submap)` — active submap name (empty string for none)
+- `(hl-exec CMD)` — spawn an asynchronous process, so there is no need for `& disown` at the end
+- window accessors and actions: `(hl-window-title w)`, `(hl-window-class w)`, `(hl-window-workspace w)`, `(hl-window-monitor w)`, `(hl-window-floating? w)`, `(hl-window-size w)`, `(hl-window-pid w)`, `(hl-window-focus w)`, `(hl-window-float w)`, `(hl-window-close w)`, `(hl-window-move-to-workspace w NAME)`, `(hl-window-fullscreen w)`, `(hl-window-maximize w)`, `(hl-window-alive? w)`, `(hl-window=? a b)` — see [[binds]] and [[code-snippets]]
+
+Windows are identified by **handles** returned from queries and events, not by selectors. Each call that hands out a window returns a NEW handle for the same window — compare with `(hl-window=? a b)`. A handle goes stale when its window closes; check with `(hl-window-alive? w)`.
+
+Not yet available in Scheme (upstream has `hl.get_window(selector)`, urgent-window and last-window queries, workspace/monitor objects with properties, layers, `hl.version()`, `hl.is_key_down()`, plugin listing — tracked in the project TODO).
+
+### Dynamically changing a config option
+
+Reading and writing config options is available:
+
+```scheme
+(hl-config "general:gaps_in" 5)            ; set (propagates immediately)
+(hl-config-get "general:gaps_in")          ; read → 3 or a gap alist
+```
+
+See [[config-options]] for the full option reference and value shapes.
+
+### Prop Refresh
+
+A prop refresh is an event where Hyprland updates/refreshes many of its configurable options (e.g., keyboard layouts, device configurations, monitor states, window gaps, etc.).
+
+Events such as the creation of a workspace rule cause a prop refresh event to be scheduled after the current event.
+
+Hyprland schedules a **single** prop refresh event to be executed at the end of the current event in order to avoid redundant prop refreshes.
+
+In practice, this means that when a new workspace rule is created that removes `gaps_in` from the current workspace, the value for `gaps_in` is only changed at the end of the current event.
+
+> [!NOTE]
+> **Not yet available in Scheme.** Executing a scheduled prop refresh
+> immediately (upstream's `hl.exec_scheduled_prop_refresh_immediately()`) has
+> no Scheme equivalent (tracked in the project TODO).
+
+### Timers
+
+You can spawn timers with two functions:
+
+```scheme
+;; fires once, after 1000ms
+(hl-after 1000 (lambda () (print "hello from timer")))
+
+;; repeats every 1000ms until the config reloads
+(hl-repeat 1000 (lambda () (print "tick")))
+
+;; a repeating timer stops itself if its callback errors
+```
+
+All timers are cancelled and re-created on every config (re)load, so edits apply live. A "disable" toggle (upstream's `timer:set_enabled()`) can be built with cross-reload state, by checking a flag inside the callback:
+
+```scheme
+;; a heartbeat you can silence without editing the file
+(hl-repeat 10000 (lambda ()
+  (when (hl-state-ref 'heartbeat #t)
+    (hl-exec "notify-send 'heartbeat'"))))
+(hl-bind "SUPER" "H" (lambda ()
+  (hl-state-set! 'heartbeat (not (hl-state-ref 'heartbeat #t)))))
+```
+
+> [!NOTE]
+> **Not yet available in Scheme.** Manually enabling/disabling a timer
+> without reloading, and timer handles with `is_enabled`, are planned
+> (tracked in the project TODO).
+
+## Sockets (IPC)
+
+It's recommended to use Scheme in most cases. It runs inside the compositor, is less error-prone, and is generally more integrated. However, if you want to use IPC from external programs instead, see the IPC documentation on the Hyprland wiki.

@@ -1,0 +1,13 @@
+# Touchpad
+
+## Touchpad
+
+As clicking and moving the mouse on a touchpad is unergonomic, you can also use keyboard keys instead of mouse clicks.
+
+> [!NOTE]
+> In Scheme:
+
+```scheme
+(hl-bind "SUPER" "CTRL_L" (lambda () (hl-mouse "drag")) 'mouse #t)
+(hl-bind "SUPER" "ALT_L"  (lambda () (hl-mouse "resize")) 'mouse #t)
+```

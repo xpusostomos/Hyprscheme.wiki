@@ -1,0 +1,84 @@
+# Core
+
+> [!WARNING]
+> The default config is not complete and does not include every Hyprland option or feature. For every configuration option, see the pages linked from this wiki section.
+
+The Scheme config is loaded by the Hyprscheme plugin from
+`$XDG_CONFIG_HOME/hypr/hyprland.scm`. In most cases, that maps to
+`~/.config/hypr/hyprland.scm`.
+
+> [!NOTE]
+> Setting general config *options* (monitors, decoration, input, ...) is not
+> yet possible from Scheme — those are still set on the Lua side of your
+> config. Scheme today owns scripting: binds, timers, layouts, events,
+> queries and state. A `hl-config` API is planned (see the project TODO).
+
+You can pass arguments while starting Hyprland (`start-hyprland`), but you must pass your arguments after `--`. For instance, to use `--config` (or `-c`) to make Hyprland load a non-default config, you might use `start-hyprland -- --config ~/myRices/medium_rare/hyprland.scm`.
+
+If the scheme config file does not exist, the plugin simply loads nothing — copy `examples/hyprland.scm` from the project repository as a starting point.
+
+Configuration is reloaded when changes to `hyprland.scm` are detected. To reload manually, use `hyprctl reload`.
+
+To get information (class, size, tags, etc.), use:
+
+- `hyprctl clients` to show all windows
+- `hyprctl activewindow` to show only the active window
+
+## Language style and syntax
+
+Hyprland uses Chez Scheme for its configuration file. It's an easy-to-use and performant Scheme implementation, used both as an interactive system and as an embeddable scripting engine.
+
+### General Hyprland Scheme tips
+
+#### Example config
+
+The example config file can be found in the project repository (`examples/hyprland.scm`) — a tour of the whole API.
+
+#### Using Multiple Configuration Files
+
+Configuration can be split across several files. To load other files from your config, use Scheme's `load`:
+
+```scheme
+;; refers to $XDG_CONFIG_HOME/hypr/keybinds.scm
+(load (string-append (getenv "XDG_CONFIG_HOME") "/hypr/keybinds.scm"))
+```
+
+Paths are resolved relative to the compositor's working directory, so prefer building them from `$XDG_CONFIG_HOME` (or use `get-environment-variable`).
+
+#### Errors
+
+Hyprland attempts, as much as it can, to make errors as non-destructive as possible:
+
+- Errors in your config file or in a callback are caught by the plugin's guarded loader: they are written to the compositor log and shown as a notification — **they never take the compositor down**.
+- A callback that errors does not unregister anything else; a repeating timer stops itself if its callback errors.
+- Config (re)loads are atomic from the compositor's point of view: binds, timers and event handlers are cleared and re-registered from the file on each load.
+
+For fine-grained error handling inside your own code, use Chez's `guard`:
+
+```scheme
+(guard (ex (#t (printf "failed: ~a\n" ex)))
+  (risky-call))
+```
+
+#### Infinite loops, reentrant events
+
+> [!WARNING]
+> Scheme callbacks currently have **no watchdog**. A callback that never
+> returns (e.g. an infinite loop in a bind or a layout recalculate) will block
+> the compositor. Keep callbacks short and non-blocking. This is tracked in
+> the project TODO.
+
+#### Standard library
+
+The full Chez Scheme standard library is available — including file I/O, string handling and `system`. Your config can **execute arbitrary code on your machine**; make sure you trust your config source.
+
+#### Testing with REPL
+
+The API and Scheme state can be easily explored from a terminal:
+
+```sh
+hyprctl scheme '(+ 1 2)'
+hyprctl scheme '(hl-active-title)'
+```
+
+evaluates forms in the running compositor and prints the last value.
