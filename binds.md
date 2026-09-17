@@ -8,11 +8,11 @@
 
 ## Basics
 
-`hl-bind` accepts two forms for specifying the key: a **pair** `(mods . key)` (typically from `kbd` or `hl-kbd`), or two separate strings:
+`hl-bind` accepts a **list of key tokens** as the first argument (from `kbd` or `hl-kbd`), or two separate strings:
 
 ```scheme
-(hl-bind BINDING THUNK [OPTIONS...])   ; BINDING is (cons MODS KEY)
-(hl-bind MODS KEY THUNK [OPTIONS...])  ; two-string shorthand
+(hl-bind '(MOD ... KEY) THUNK [OPTIONS...])  ; list of key tokens
+(hl-bind MODS KEY THUNK [OPTIONS...])        ; two-string shorthand
 ```
 
 `MODS` is a string of space-separated modifier names (`"SUPER"`, `"SUPER SHIFT"`, `""` for none), `KEY` is the key name (`"Q"`, `"RETURN"`, `"code:28"`, `"mouse:272"`), and `THUNK` is a zero-argument lambda that runs when the bind fires. Options are covered on the [[bind-flags]] page.
@@ -56,6 +56,8 @@ Two functions convert key specification strings into `(mods . key)` pairs for `h
 ```
 
 Modifier prefixes: `C` (Control), `M` (Meta/Alt), `S` (Shift), `s` (Super), `A` (Alt), `H` (Hyper/MOD3). Dash-separated, consumed greedily from the left; the remainder is the key. Special names: `RET`→Return, `SPC`→space, `ESC`→Escape, `TAB`→Tab, `DEL`→Delete, `LFD`→Return. Bracketed names have the brackets stripped and dashes replaced with underscores: `<f1>`→F1, `<left>`→Left, `<kp-1>`→KP_1.
+
+Both return a **list of key tokens** — the last element is the key, the rest are modifiers.
 
 ### hl-kbd — lua/hyprland syntax
 
