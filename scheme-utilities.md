@@ -74,6 +74,16 @@ You can spawn timers with two functions:
 ;; a repeating timer stops itself if its callback errors
 ```
 
+`hl-after`/`hl-repeat` return **timer ids** you can control afterwards:
+
+```scheme
+(define t (hl-repeat 10000 (lambda () (print "tick"))))
+(hl-timer-set-enabled t #f)   ; pause
+(hl-timer-enabled? t)         ; => #f
+(hl-timer-set-enabled t #t)   ; resume
+(hl-timer-set-timeout t 2000) ; re-tune live
+```
+
 All timers are cancelled and re-created on every config (re)load, so edits apply live. A "disable" toggle (upstream's `timer:set_enabled()`) can be built with cross-reload state, by checking a flag inside the callback:
 
 ```scheme
@@ -84,11 +94,6 @@ All timers are cancelled and re-created on every config (re)load, so edits apply
 (hl-bind "SUPER" "H" (lambda ()
   (hl-state-set! 'heartbeat (not (hl-state-ref 'heartbeat #t)))))
 ```
-
-> [!NOTE]
-> **Not yet available in Scheme.** Manually enabling/disabling a timer
-> without reloading, and timer handles with `is_enabled`, are planned
-> (tracked in the project TODO).
 
 ## Sockets (IPC)
 

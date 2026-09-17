@@ -32,7 +32,9 @@ Available options are:
 | `'devices '("name")` | Allow binds to be set per device. See [[device-binds-per-device]]. |
 | `'device-inclusive #t` | Make a devices-scoped bind inclusive rather than exclusive. |
 
-Not yet available in Scheme (upstream flags; tracked in the project TODO): `auto_consuming` (pass-through when the action fails), `dont_inhibit`, `submap_universal`, `allow_input_capture`.
+Additional flags — `'submap-universal #t` (active in every submap), `'dont-inhibit #t` (bypass app keybind-inhibit requests) and `'allow-input-capture #t` (still processed during client input capture) — are available. `auto_consuming` is not (tracked in the project TODO).
+
+Device-scoped binds default to **inclusive** (the bind triggers only on the listed devices), like upstream.
 
 `click` and `drag` are mutually exclusive, and `mouse` is exclusive with `repeat`/`locked`/`release`. A bind that violates this raises an error.
 

@@ -104,8 +104,13 @@ Submaps can be nested, see the following example:
 
 Submaps can be automatically closed or sent to another submap, by providing either a submap name or `"reset"` as the follow-up argument.
 
-> [!NOTE]
-> **Not yet available in Scheme.** Automatically closing or chaining submaps after a dispatch (upstream's extra arguments to `hl.define_submap()`) has no equivalent in the `(hl-submap NAME THUNK [RESET-THUNK])` API yet (tracked in the project TODO).
+Chaining works with the optional third argument: `(hl-submap NAME THUNK NEXT)` — binds created inside the submap return to the submap named `NEXT` after their action runs (or to the default submap with `"reset"`):
+
+```scheme
+(hl-submap "group" (lambda ()
+  (hl-bind "" "g" (lambda () (hl-group-toggle #f)) 'description "Toggle group"))
+  "reset") ; binds here return to the default submap after dispatch
+```
 
 ### Catch-All
 

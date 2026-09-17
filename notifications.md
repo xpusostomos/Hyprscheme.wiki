@@ -30,14 +30,14 @@ Icon can be one of the following, selected by hyprctl ID:
 
 ### From Scheme
 
-> [!NOTE]
-> **Not yet available in Scheme.** A `hl-notification` API does not exist yet
-> (tracked in the project TODO). Meanwhile, `hyprctl notify` (below) works
-> fine from Scheme through `hl-exec`:
+Notifications are created with `hl-notify`:
 
 ```scheme
-(hl-exec "hyprctl notify -1 5000 0 'Hello from Scheme!'")
+(hl-notify "Hello from Scheme!" 5000)
+(hl-notify "Something happened" 8000 '((icon . "info") (color . "0x80FFFF") (font-size . 14)))
 ```
+
+The options alist takes `icon` (`none`, `warn`, `info`, `hint`, `error`, `question`, `ok`), `color` (a `0xAARRGGBB` hex string; `0` means the icon's default color) and `font-size`. The parameters table below documents all fields.
 
 ### Hyprctl
 
