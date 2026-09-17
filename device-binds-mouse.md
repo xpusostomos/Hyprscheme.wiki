@@ -59,5 +59,7 @@ You can also bind mouse wheel events with `mouse_up` and `mouse_down` (or `mouse
 (hl-bind "SUPER" "mouse:276" (lambda () (hl-focus-workspace 3)))
 ```
 
+Selectors work in binds too — e.g. scroll-wheel focus cycling with `(hl-window-from ...)` + `(hl-window-focus ...)`.
+
 > [!NOTE]
 > There is a cooldown between consecutive scroll events. You can control this with the `binds.scroll_event_delay` config value.

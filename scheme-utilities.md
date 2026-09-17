@@ -32,7 +32,7 @@ The following query and action functions are available:
 
 Windows are identified by **handles** returned from queries and events, not by selectors. Each call that hands out a window returns a NEW handle for the same window — compare with `(hl-window=? a b)`. A handle goes stale when its window closes; check with `(hl-window-alive? w)`.
 
-Not yet available in Scheme (upstream has `hl.get_window(selector)`, urgent-window and last-window queries, workspace/monitor objects with properties, layers, `hl.version()`, `hl.is_key_down()`, plugin listing — tracked in the project TODO).
+Selectors and queries are also available — `(hl-window-from SELECTOR)` resolves a window by selector (`"class:^foot$"`, `"title:foo"`, `"pid:123"`, `"address:0x..."`, `"floating"`, `"tiled"`, `"active"` — patterns are **anchored regexes**); `(hl-urgent-window)`, `(hl-last-window)`, `(hl-active-workspace)`, `(hl-last-workspace)`, `(hl-active-special-workspace)`, `(hl-active-monitor)`, `(hl-monitor-from SELECTOR)`, `(hl-monitor-at X Y)`, `(hl-monitor-at-cursor)`, `(hl-workspace-info SELECTOR)` (an alist with the live layout name), `(hl-workspace-windows SELECTOR)`, `(hl-layers)`, `(hl-is-key-down "Return")`, `(hl-loaded-plugins)`, `(hl-version)`.
 
 ### Dynamically changing a config option
 

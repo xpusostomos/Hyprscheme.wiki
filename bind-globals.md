@@ -7,7 +7,16 @@
 Yes, you heard that right, Hyprland does support global keybinds for *ALL* apps, including OBS, Discord, Firefox, etc.
 
 > [!NOTE]
-> The Scheme functions exist — `(hl-pass W)` and `(hl-send-shortcut MODS KEY W)` — but they currently only reach the **active window** (pass `#f`). Targeting a window that is *not* focused (e.g. OBS in the background) needs the window-selector API, which is not in Scheme yet (tracked in the project TODO); until then these binds are written on the Lua side of your config.
+In Scheme:
+
+```scheme
+;; pass SUPER + F10 to OBS, focused or not
+(hl-bind "SUPER" "F10" (lambda ()
+  (let ((obs (hl-window-from "class:^com\.obsproject\.Studio$")))
+    (when obs (hl-pass obs)))))
+```
+
+`(hl-window-from SELECTOR)` resolves a window by selector (anchored regex on `class:`/`title:`, plus `pid:`, `address:`, `floating`, ... — see [[scheme-utilities]]). The window handle drives `hl-pass`/`hl-send-shortcut`, so global keybinds to *background* windows work from Scheme.
 
 Let's take OBS as an example: the "Start/Stop Recording" keybind is set to SUPER + F10, to make it work globally, pass the press to the OBS window (matched with the window selector `class:com\.obsproject\.Studio`). `pass` will pass the `PRESS` and `RELEASE` events by itself, no need for a release flag. This also means that push-to-talk will work flawlessly with one `pass`, e.g. passing `mouse:276` (MOUSE5) to TeamSpeak 3.
 
