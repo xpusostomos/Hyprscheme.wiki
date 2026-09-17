@@ -124,3 +124,7 @@ For animation styles `popin` in `windows`, you can specify a minimum percentage 
 For animation styles `slide`, `slidevert`, `slidefade` and `slidefadevert` in `workspaces`, you can specify a movement percentage. For example, a `workspaces` animation with the style `slidefade 20%` will make windows move 20% of the screen width.
 
 For animation styles `slide` in `windows` and `layers` you can specify a forced side. You can choose between `top`, `bottom`, `left` or `right`, e.g. the style `slide left`.
+
+---
+
+*Upstream page: [Configuring — animations](https://wiki.hypr.land/configuring/core/animations/)*

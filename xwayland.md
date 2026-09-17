@@ -11,7 +11,12 @@ This problem is mitigated by setting the `force_zero_scaling` option to true, wh
 This will get rid of the pixelated look, but will not scale applications properly. To do this, each toolkit has its own mechanism. A typical setup scales the monitor to `2`, forces zero scaling for Xwayland, and doubles the toolkit scale:
 
 > [!NOTE]
-> **Not yet available in Scheme.** Setting monitor options (e.g. a scale of `2`) and config options like `xwayland:force_zero_scaling` needs monitor management and an `hl-config` API — neither exists yet (tracked in the project TODO). Both are currently set on the Lua side of your config.
+In Scheme:
+
+```scheme
+(hl-monitor "eDP-1" '((scale . "2")))
+(hl-config "xwayland:force_zero_scaling" #t)
+```
 
 The toolkit-specific scale comes from environment variables, which must be set before Hyprland starts:
 
@@ -32,3 +37,7 @@ X11 applications use Unix domain sockets to communicate with Xwayland. On Linux,
 To help address these issues, we provide the `create_abstract_socket` option. When the abstract socket is disabled, only the regular Unix domain socket will be created.
 
 *Abstract Unix domain sockets are available only on Linux-based systems.*
+
+---
+
+*Upstream page: [Configuring — xwayland](https://wiki.hypr.land/configuring/extra/xwayland/)*

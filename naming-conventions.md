@@ -179,3 +179,7 @@ Monitors can be selected by:
 - Output selector
 - Direction
 - `current`
+
+---
+
+*Upstream page: [Configuring — naming-conventions](https://wiki.hypr.land/configuring/naming-conventions/)*

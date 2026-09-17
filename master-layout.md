@@ -68,4 +68,12 @@ Note that `swapwithmaster master` behaves like xmonads promote feature.
 | orientation = [o] | Sets the orientation of a workspace. For available orientations, see orientation | string |
 
 > [!NOTE]
-> **Not yet available in Scheme.** Workspace rules cannot be created from Scheme yet (no rules API), so the `hl.workspace_rule({ workspace = "2", layout_opts = { orientation = "top" } })` example is still written on the Lua side of your config.
+In Scheme:
+
+```scheme
+(hl-workspace-rule "2" '((layout_opts . ((orientation . "top")))))
+```
+
+---
+
+*Upstream page: [Configuring — master-layout](https://wiki.hypr.land/configuring/layouts/master-layout/)*

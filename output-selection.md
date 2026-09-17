@@ -26,3 +26,7 @@ Monitor eDP-1 (ID 0):
 ```
 
 In the example, portname is `eDP-1` and description is `Chimei Innolux Corporation 0x150C`, so the monitor rule can use either `output = "eDP-1"` or `output = "desc:Chimei Innolux Corporation 0x150C"`.
+
+---
+
+*Upstream page: [Configuring — output-selection](https://wiki.hypr.land/configuring/core/monitors/output-selection/)*

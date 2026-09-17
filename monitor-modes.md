@@ -41,3 +41,7 @@ Available values:
 - `1` - on
 - `2` - fullscreen only
 - `3` - fullscreen with `video` or `game` content type
+
+---
+
+*Upstream page: [Configuring — monitor-modes](https://wiki.hypr.land/configuring/core/monitors/modes/)*

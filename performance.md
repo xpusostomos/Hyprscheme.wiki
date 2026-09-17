@@ -7,7 +7,11 @@ This page documents known tricks and fixes to boost performance, in case you run
 Wayland fractional scaling is a lot better than before, but it is not perfect. Some applications do not support it yet or the support is experimental at best. If you have problems with your graphics card having high usage or Hyprland feeling laggy, try setting the scaling to integer numbers such as `1` or `2` in your monitor configuration.
 
 > [!NOTE]
-> **Not yet available in Scheme.** Setting monitors from Scheme needs a monitor management API (an `hl-monitor`) that does not exist yet (tracked in the project TODO) — monitors are currently configured on the Lua side of your config.
+In Scheme:
+
+```scheme
+(hl-monitor "eDP-1" '((scale . "2")))
+```
 
 ## Low FPS/stutter/FPS drops on Intel iGPU with TLP (mainly laptops)
 
@@ -18,8 +22,16 @@ The TLP defaults are rather aggressive. Setting `INTEL_GPU_MIN_FREQ_ON_AC` and/o
 Set `decoration:blur:enabled` to `false` to disable fancy, but hungry effects.
 
 > [!NOTE]
-> **Not yet available in Scheme.** Setting config options like `decoration:blur:enabled` needs an `hl-config` API that does not exist yet (tracked in the project TODO) — config options are currently set on the Lua side of your config.
+In Scheme:
+
+```scheme
+(hl-config "decoration:blur:enabled" #f)
+```
 
 ## My games work poorly, especially Proton ones
 
 Using `gamescope` tends to fix any and all issues with Wayland/Hyprland.
+
+---
+
+*Upstream page: [Configuring — performance](https://wiki.hypr.land/configuring/extra/performance/)*

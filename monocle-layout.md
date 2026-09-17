@@ -14,3 +14,7 @@ Dispatcher `hl.dsp.layout(msg)` params:
 |---|---|---|
 | cyclenext | cycle to the next window | none |
 | cycleprev | cycle to the previous window | none |
+
+---
+
+*Upstream page: [Configuring — monocle-layout](https://wiki.hypr.land/configuring/layouts/monocle-layout/)*

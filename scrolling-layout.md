@@ -25,7 +25,11 @@ Path: `scrolling`
 | direction | Same as hl.config({ scrolling{ direction } }) | str |
 
 > [!NOTE]
-> **Not yet available in Scheme.** Workspace rules cannot be created from Scheme yet (no rules API), so the `hl.workspace_rule({ workspace = "2", layout_opts = { direction = "right" } })` example is still written on the Lua side of your config.
+In Scheme:
+
+```scheme
+(hl-workspace-rule "2" '((layout_opts . ((direction . "right")))))
+```
 
 ## Layout messages
 
@@ -59,7 +63,13 @@ Dispatcher `hl.dsp.layout(msg)` params:
 With the static rule scrolling_width you can set a starting column width for a window.
 
 > [!NOTE]
-> **Not yet available in Scheme.** Window rules cannot be created from Scheme yet (no rules API), so the `hl.window_rule({ name = "kitty_starting_width", match = { class = "kitty" }, scrolling_width = 0.5 })` example is still written on the Lua side of your config.
+In Scheme:
+
+```scheme
+(hl-window-rule "kitty_starting_width"
+  '((match . ((class . "^kitty$")))
+    (scrolling_width . 0.5)))
+```
 
 ## Layout-Handled Fullscreen
 
@@ -68,3 +78,7 @@ Scrolling has an optional layout-handled fullscreen behavior, which uses its own
 You can use it by using `layout_aware = true` (or not specifying `layout_aware` option at all) in your fullscreen dispatches when on a scrolling layout workspace. It also works with existing window/workspace fullscreen-related selectors.
 
 Learn more about Fullscreen Handlers here.
+
+---
+
+*Upstream page: [Configuring — scrolling-layout](https://wiki.hypr.land/configuring/layouts/scrolling-layout/)*

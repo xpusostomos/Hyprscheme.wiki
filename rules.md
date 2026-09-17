@@ -38,3 +38,7 @@ Read more about rules in the following pages:
 - [[window-rules|Window Rules]]
 - [[workspace-rules|Workspace Rules]]
 - [[layer-rules|Layer rules]]
+
+---
+
+*Upstream page: [Configuring — rules](https://wiki.hypr.land/configuring/core/rules/)*

@@ -95,3 +95,7 @@ When rendering the configuration with Nix itself, string interpolation can also 
 On some **BSD** systems paths might not work. In such cases, you might want to disable permissions altogether, with `(hl-config "ecosystem:enforce_permissions" #f)`.
 
 Otherwise, you will have no *config* control over permissions (popups will still work, although they will not show paths, and "remember" will not be available).
+
+---
+
+*Upstream page: [Configuring — permissions](https://wiki.hypr.land/configuring/core/advanced-configuration/permissions/)*

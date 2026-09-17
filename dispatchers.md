@@ -78,7 +78,7 @@ Available in Scheme today:
 > [!NOTE]
 > **Scheme equivalents:** `exec_cmd` → `(hl-exec CMD)`; `focus` by direction / monitor / workspace → `(hl-focus-direction DIR)`, `(hl-focus-monitor NAME)`, `(hl-focus-workspace WS)`; `focus` on the last or urgent window → `(hl-focus-last)`, `(hl-focus-urgent)`; `exit` → `(hl-exit)`; `reload_config` → `(hl-reload-config)`; `pass` → `(hl-pass W)`; `send_shortcut` → `(hl-send-shortcut MODS KEY W)`; `send_key_state` → `(hl-send-key-state MODS KEY STATE W)`; `layout` → `(hl-layout-msg MSG)`; `dpms` → `(hl-dpms ACT MON)`; `event` → `(hl-event STR)`; `global` → `(hl-global STR)`; `force_idle` → `(hl-force-idle SECONDS)`; `force_renderer_reload` → `(hl-force-renderer-reload)`; `release_input_capture` → `(hl-release-input-capture)`.
 >
-> **Not yet available in Scheme:** `exec_raw` and the `rules` parameter of `exec_cmd` (exec-with-rules) — tracked in the project TODO.
+**Scheme equivalents:** `exec_raw` → `(hl-exec-raw CMD)` (no shell, execvp-style); the `rules` parameter of `exec_cmd` → `(hl-exec-with-rules "[rules] cmd")` (the classic inline exec-rules syntax).
 
 > [!WARNING]
 > It is NOT recommended to set DPMS or force_idle with a keybind directly, as it might cause undefined behavior. Instead, consider something like:
@@ -220,8 +220,7 @@ The `exec_cmd` dispatcher supports adding rules. Please note some windows might 
 
 **Example**
 
-> [!NOTE]
-> **Not yet available in Scheme.** Executing a command with window-rule effects needs an exec-with-rules API that does not exist yet; `(hl-exec "cmd")` runs a plain command with no rule effects (tracked in the project TODO).
+> **Scheme equivalent:** `(hl-exec-with-rules "[float size 800 500] mygame")` — the classic inline exec-rules syntax, parsed the same way.
 
 ## set_prop
 
@@ -272,5 +271,8 @@ You can use both layout-handled and default-handled fullscreen modes in these la
 
 Scheme code cannot currently see which fullscreen handler a given window is using. For example, the Lua API allows:
 
-> [!NOTE]
-> **Not yet available in Scheme.** Querying the fullscreen handler of a window needs a `hl-window-fullscreen-handler` accessor that does not exist yet (tracked in the project TODO).
+> **Scheme equivalent:** `(hl-window-fullscreen-handler W)` returns the handler name as a string.
+
+---
+
+*Upstream page: [Configuring — dispatchers](https://wiki.hypr.land/configuring/core/dispatchers/)*

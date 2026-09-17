@@ -91,3 +91,7 @@ Now it is possible to use the new symlink in the `AQ_DRM_DEVICES` environment va
 ```
 export AQ_DRM_DEVICES="/dev/dri/amd-igpu"
 ```
+
+---
+
+*Upstream page: [Configuring — multi-gpu](https://wiki.hypr.land/configuring/extra/multi-gpu/)*

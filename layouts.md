@@ -7,3 +7,7 @@ This section is for layouts - different layout engines supported in Hyprland.
 - [[master-layout|Master layout]]
 - [[monocle-layout|Monocle layout]]
 - [[custom-layouts|Custom layouts]]
+
+---
+
+*Upstream page: [Configuring — layouts](https://wiki.hypr.land/configuring/layouts/)*

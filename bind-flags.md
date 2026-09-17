@@ -73,3 +73,7 @@ You can describe your keybind with the `description` option. Your description al
 ```
 
 To access your binds' descriptions, use `hyprctl binds` — scheme binds appear with the description you set. For more information, have a look at [[using-hyprctl]].
+
+---
+
+*Upstream page: [Configuring — bind-flags](https://wiki.hypr.land/configuring/core/binds/flags/)*

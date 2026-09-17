@@ -25,3 +25,7 @@ It links to other pages where necessary, and will walk you through:
 It also contains some sample configurations you can take inspiration from.
 
 Start in the [[core]] page.
+
+---
+
+*Upstream page: [Configuring](https://wiki.hypr.land/configuring/)*

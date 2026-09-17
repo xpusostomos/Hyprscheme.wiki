@@ -25,7 +25,14 @@ Path: `dwindle`
 | precise_mouse_move | bindm movewindow will drop the window more precisely depending on where your mouse is. | bool | false |  |
 
 > [!NOTE]
-> **Not yet available in Scheme.** Setting config options from Scheme needs an `hl-config` API that does not exist yet (tracked in the project TODO), so the `hl.config({ dwindle = { ... } })` example is still written on the Lua side of your config.
+In Scheme:
+
+```scheme
+(hl-config "dwindle:pseudotile" #t)
+(hl-config "dwindle:force_split" 2)
+```
+
+(see the option table below for the full set — keys are `dwindle:<option>`)
 
 ## Dispatchers
 
@@ -66,3 +73,7 @@ Dispatcher `hl.dsp.layout(msg)` params:
 > Likewise, `"splitratio -0.5"` will move it to the left by 0.5.
 >
 > Finally, we can use the `exact` keyword after a value to specifically set the split ratio to that value. `"splitratio 1.0 exact"` will *always* put the split in the exact center.
+
+---
+
+*Upstream page: [Configuring — dwindle-layout](https://wiki.hypr.land/configuring/layouts/dwindle-layout/)*

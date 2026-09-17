@@ -54,7 +54,8 @@ The supported fields for the `match` table are:
 > Instead, use a dispatch triggered by an event listener to apply the effect after the window has been created:
 
 > [!NOTE]
-> **Not yet available in Scheme.** This workaround needs an event listener for title changes and a dispatcher API such as `hl.dsp.window.float` — Scheme currently has only four events (window open/close, workspace activation and submap) — title changes are not among them; float-with-explicit-action exists as `(hl-window-float w 'on)` (tracked in the project TODO).
+> [!NOTE]
+> **Not yet available in Scheme.** This workaround hinges on a window **title-change event**, which Scheme does not have yet — the current event list (see [[events]]) covers window open/close, title-less window state, workspace activation and submaps, but not titles. The float-with-explicit-action part exists as `(hl-window-float w 'on)` (tracked in the project TODO).
 
 Static effects are evaluated once when the window is opened and never again. This essentially means that it is always the `initialTitle` and `initialClass` which will be found when matching on `title` and `class`, respectively.
 
@@ -170,7 +171,7 @@ The `border_color` rule can also be used in conjunction with the `focus` prop in
 
 Window tags can be static or dynamic. Dynamic tags have a suffix of `*`. Check window tags with `hyprctl clients`.
 
-To add a static tag, use the `hl.dsp.window.tag` dispatcher (from hyprctl or the Lua side — dispatcher calls have no Scheme binding yet). To add a dynamic tag, use the `tag` window rule.
+To add a static tag from Scheme, use `(hl-window-tag W "tag")` (and `(hl-window-clear-tags W)` to clear). To add a dynamic tag, use the `tag` window rule.
 
 The `tag` rule can only manipulate dynamic tags, and the `hl.dsp.window.tag` only works with static tags (dynamic tags are cleared when the dispatcher is called).
 
@@ -195,4 +196,8 @@ Here, all non-fullscreen kitty windows have `opacity 0.8`, except when floating 
 
 ### Dynamically enabling / disabling / changing rules
 
-Only named rules can be dynamically changed, enabled, or disabled. `hl.window_rule()` returns a handle object with `set_enabled()` / `is_enabled()` methods (currently Lua-side, like the rules themselves).
+Only named rules can be dynamically changed, enabled, or disabled. `hl-window-rule` returns a rule handle — toggle it with `hl-rule-set-enabled` / `hl-rule-enabled?` (see [[rules]]).
+
+---
+
+*Upstream page: [Configuring — window-rules](https://wiki.hypr.land/configuring/core/rules/window-rules/)*

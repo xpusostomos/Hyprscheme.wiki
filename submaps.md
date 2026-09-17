@@ -60,8 +60,11 @@ This works because the binds are executed in the order they appear, and assignin
 
 You can set a keybind that will be active no matter the current submap with the submap universal bind flag.
 
-> [!NOTE]
-> **Not yet available in Scheme.** The submap-universal bind flag (upstream `submap_universal = true`) has no Scheme bind option yet, so a bind cannot be made active outside every submap (tracked in the project TODO).
+In Scheme:
+
+```scheme
+(hl-bind "SUPER" "M" thunk 'submap-universal #t)
+```
 
 ### Nesting
 
@@ -132,3 +135,7 @@ If you want to disable all keybinds with another keybind (making a keybind toggl
 (hl-submap "clean" (lambda ()
     (hl-bind "SUPER" "X" (lambda () (hl-exit-submap)))))
 ```
+
+---
+
+*Upstream page: [Configuring — submaps](https://wiki.hypr.land/configuring/core/binds/submaps/)*

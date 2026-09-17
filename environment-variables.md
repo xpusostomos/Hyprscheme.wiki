@@ -61,3 +61,7 @@ See the NVIDIA page on the upstream Hyprland wiki.
 - `QT_QPA_PLATFORM=wayland;xcb` - Qt: Use Wayland if available, fall back to X11 if not.
 - `SDL_VIDEODRIVER=wayland` - Run SDL2 applications on Wayland. Remove or set to `x11` if games that provide older versions of SDL cause compatibility issues.
 - `CLUTTER_BACKEND=wayland` - Clutter package already has Wayland enabled, this variable will force Clutter applications to try and use the Wayland backend.
+
+---
+
+*Upstream page: [Configuring — environment-variables](https://wiki.hypr.land/configuring/core/environment-variables/)*

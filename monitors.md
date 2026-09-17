@@ -111,3 +111,7 @@ See [[workspace-rules]].
 ### Binding workspaces to a monitor
 
 See [[workspace-rules]].
+
+---
+
+*Upstream page: [Configuring — monitors](https://wiki.hypr.land/configuring/core/monitors/)*

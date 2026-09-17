@@ -42,3 +42,7 @@ The options alist takes `icon` (`none`, `warn`, `info`, `hint`, `error`, `questi
 ### Hyprctl
 
 To create a notification from hyprctl, you can use `hyprctl notify` command. It takes the same information as the notification API, but in a slightly different format. See more about it here.
+
+---
+
+*Upstream page: [Configuring — notifications](https://wiki.hypr.land/configuring/core/advanced-configuration/notifications/)*

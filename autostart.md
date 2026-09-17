@@ -25,3 +25,7 @@ spawn the app again.
 
 In the same vein, spawn processes on exit with `hl-on-shutdown` — e.g. to
 stop user services started at startup. See more over at [[events]].
+
+---
+
+*Upstream page: [Configuring — autostart](https://wiki.hypr.land/configuring/core/autostart/)*

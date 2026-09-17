@@ -42,3 +42,7 @@ Field names use underscores (`gaps_in`, `on_created_empty`, ...). Gap fields tak
 ### Per-workspace layouts
 
 Use workspace rules to set per-workspace layouts, e.g. the scrolling layout on workspace 2.
+
+---
+
+*Upstream page: [Configuring — workspace-rules](https://wiki.hypr.land/configuring/core/rules/workspace-rules/)*

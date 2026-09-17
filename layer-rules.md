@@ -37,4 +37,8 @@ Some things in Wayland are not windows, but layers — app launchers, status bar
 | order | Sets the space-reservation order relative to other layers. A higher order layer takes priority when trying to reserve space over other lower order layers. Can be negative | int |  |
 | xray | Sets the blur xray mode for the layer | bool |  |
 
-Layer rules also return a handle with `set_enabled()`/`is_enabled()` (currently Lua-side, like the rules themselves).
+Layer rules also return a rule handle — toggle them with `hl-rule-set-enabled` / `hl-rule-enabled?` (see [[rules]]).
+
+---
+
+*Upstream page: [Configuring — layer-rules](https://wiki.hypr.land/configuring/core/rules/layer-rules/)*

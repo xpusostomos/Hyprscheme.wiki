@@ -18,7 +18,7 @@ To enable tearing:
 Example snippet:
 
 > [!NOTE]
-> **Not yet available in Scheme.** Setting `general.allow_tearing` needs an `hl-config` API and adding window rules (the `immediate` flag) needs a rules API — neither exists yet (tracked in the project TODO). Both are currently set on the Lua side of your config: enable the master toggle and add an `immediate` windowrule matching your game’s class.
+Both are set from Scheme: enable the master toggle and add an `immediate` window rule matching your game's class.
 
 ## Common issues
 
@@ -39,3 +39,7 @@ Please *do not* report issues if this is the culprit.
 Likely issue with your graphics driver.
 
 Please *do not* report issues if this is the culprit. Unfortunately, it’s most likely your GPU driver’s fault.
+
+---
+
+*Upstream page: [Configuring — tearing](https://wiki.hypr.land/configuring/extra/tearing/)*

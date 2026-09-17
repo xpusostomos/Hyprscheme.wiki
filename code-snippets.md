@@ -6,36 +6,73 @@ Code snippets provided on this page may prove useful as inspiration or straight-
 
 ### Per-layout binds
 
-> [!NOTE]
-> **Not yet available in Scheme.** This recipe reads the active workspace's layout and sends layout messages — `(hl-layout-msg ...)` exists, but the active-workspace *query* it needs does not yet (tracked in the project TODO).
+```scheme
+(define (layout-bind table)
+  (lambda ()
+    (let* ((info   (hl-workspace-info (hl-active-workspace)))
+           (layout (and info (cdr (assq 'layout info)))))
+      (let ((msg (and layout (cdr (or (assq (string->symbol layout) table)
+                                      (assq 'other table))))))
+        (when msg (hl-layout-msg msg))))))
+
+(hl-bind "SUPER" "A" (layout-bind
+  '((scrolling . "swapcol l")
+    (dwindle   . "swapsplit")
+    (monocle   . "cycleprev")
+    (other     . "cycleprev"))))
+```
 
 ### Minimize windows using special workspaces
 
 This approach uses special workspaces to mimic the “minimize window” function, by using a single keybind to toggle the minimized state. Note that one keybind can only handle one window.
 
-> [!NOTE]
-> **Not yet available in Scheme.** Toggling a “minimized” state needs window tags and the window-move dispatcher; the only window actions in Scheme are the `hl-window-*` functions (tracked in the project TODO).
+```scheme
+(hl-bind "SUPER" "X" (lambda ()
+  (if (not (null? (hl-workspace-windows "special:minimized")))
+      ;; restore: move tagged windows back, clear the tag
+      (let loop ((wins (filter (lambda (w) (hl-window-alive? w)) (hl-workspace-windows "special:minimized"))))
+        (unless (null? wins)
+          (hl-window-move-to-workspace (car wins) (hl-active-workspace))
+          (loop (cdr wins))))
+      ;; minimize: tag the focused window, park it in the special workspace
+      (let ((w (hl-active-window)))
+        (when w
+          (hl-window-tag w "minimized")
+          (hl-window-move-to-workspace w "special:minimized"))))))
+```
+
+One keybind handles one window at a time, like the upstream note says.
 
 ### Smart gaps
 
 To replicate “smart gaps”/“no gaps when only” from other WMs/compositors:
 
-> [!NOTE]
-> **Not yet available in Scheme.** Setting workspace and window rules needs a rules API that does not exist yet (tracked in the project TODO) — configure these rules on the Lua side for now.
+```scheme
+(hl-workspace-rule "w[tv1]" '((gaps_out . 0) (gaps_in . 0)))
+(hl-workspace-rule "f[1]" '((gaps_out . 0) (gaps_in . 0)))
+(hl-window-rule #f '((match . ((floating . #f) (workspace . "w[tv1]"))) (border_size . 0)))
+(hl-window-rule #f '((match . ((floating . #f) (workspace . "w[tv1]"))) (rounding . 0)))
+(hl-window-rule #f '((match . ((floating . #f) (workspace . "f[1]"))) (border_size . 0)))
+(hl-window-rule #f '((match . ((floating . #f) (workspace . "f[1]"))) (rounding . 0)))
+```
 
 #### Smart gaps (ignoring special workspaces)
 
 You can combine workspace selectors for more fine-grained control, for example, to ignore special workspaces:
 
-> [!NOTE]
-> **Not yet available in Scheme.** Same as above — no rules API yet (tracked in the project TODO).
+The special-workspace-ignoring variant combines workspace selectors the same way:
+
+```scheme
+(hl-workspace-rule "w[tv1]s[false]" '((gaps_out . 0) (gaps_in . 0)))
+(hl-workspace-rule "f[1]s[false]" '((gaps_out . 0) (gaps_in . 0)))
+```
 
 ### Float browsers’ extension windows
 
 All known browsers have the annoying “feature” of setting extension window titles to the browser’s own name. This function listens to opened windows and floats the matches:
 
 > [!NOTE]
-> **Not yet available in Scheme.** The recipe hinges on a window title-change event, which Scheme does not have yet (only window open/close, workspace activation and submap); the resize/center actions themselves exist (`hl-window-resize`, `hl-window-center`) (tracked in the project TODO).
+> **Not yet available in Scheme.** The recipe hinges on a window **title-change event**, which Scheme does not have yet (see [[events]] for the current list); the resize/center actions themselves exist (`hl-window-resize`, `hl-window-center`) (tracked in the project TODO).
 
 ### Open Tor Browser and Mullvad Browser at their default window size
 
@@ -43,8 +80,16 @@ Tor Browser and Mullvad Browser open at a window size shared by all their users,
 
 Float them so they keep their default size:
 
-> [!NOTE]
-> **Not yet available in Scheme.** Creating window rules needs a rules API that does not exist yet (tracked in the project TODO).
+```scheme
+(hl-window-rule "privacy-browsers-float"
+  '((match . ((class . "^(Tor Browser|Mullvad Browser)$")))
+    (float . #t)
+    (center . #t)
+    (fullscreen_state . "0 0")
+    (suppress_event . "maximize")))
+```
+
+Do not add a `size` rule for these windows.
 
 Do not add a `size` rule for these windows.
 
@@ -54,8 +99,11 @@ Some updates add breaking changes, which can be anticipated by looking at the Hy
 
 You can make your configs conditional by checking the Hyprland version, e.g.:
 
-> [!NOTE]
-> **Not yet available in Scheme.** There is no version query, config setter, or notification API in Scheme yet (tracked in the project TODO).
+```scheme
+(if (equal? (hl-version) "0.55.2")
+    (hl-config "general:changed_property" "value")
+    (hl-notify (string-append "You're using: " (hl-version)) 10000))
+```
 
 ### “Starts with” helper function
 
@@ -69,29 +117,63 @@ You can make your configs conditional by checking the Hyprland version, e.g.:
 
 Easily toggling animations and other effects with a bind could be useful for temporarily having less distractions, or for saving battery on a laptop:
 
-> [!NOTE]
-> **Not yet available in Scheme.** Reading and setting config options needs `hl-config`-style APIs that do not exist yet (tracked in the project TODO).
+```scheme
+(hl-bind "SUPER" "F1" (lambda ()
+  (if (equal? (hl-config-get "animations:enabled") #f)
+      (hl-exec "hyprctl reload")   ; game mode off — restore defaults
+      (begin
+        (hl-config "general:gaps_in" 0)
+        (hl-config "general:gaps_out" 0)
+        (hl-config "general:border_size" 0)
+        (hl-config "animations:enabled" #f)
+        (hl-config "decoration:shadow:enabled" #f)
+        (hl-config "decoration:blur:enabled" #f)
+        (hl-config "decoration:rounding" 0)))))
+```
 
 ### Per workspace layouts
 
 You can use workspace rules to set per-workspace layouts:
 
-> [!NOTE]
-> **Not yet available in Scheme.** Setting workspace rules needs a rules API that does not exist yet (tracked in the project TODO).
+```scheme
+(hl-workspace-rule "2" '((layout . "scrolling")))
+(hl-workspace-rule "3" '((layout . "dwindle")))
+```
 
 ### Cycle layout for current workspace
 
 To change the layout of the current workspace, you can use this bind:
 
-> [!NOTE]
-> **Not yet available in Scheme.** Querying the active workspace and its layout, and setting workspace rules, are not possible in Scheme yet (tracked in the project TODO).
+```scheme
+(hl-bind "SUPER" "tab" (lambda ()
+  (let* ((layouts '("scrolling" "dwindle" "master" "monocle"))
+         (current (hl-active-workspace))
+         (info    (and current (hl-workspace-info current)))
+         (now     (and info (cdr (assq 'layout info)))))
+    (let loop ((rest layouts) (prev "dwindle"))
+      (cond ((null? rest)
+             (hl-workspace-rule current '((layout . "dwindle"))))
+            ((equal? (car rest) now)
+             (hl-workspace-rule current
+               `((layout . ,(if (null? (cdr rest)) (car layouts) (cadr rest))))))
+            (else (loop (cdr rest) (car rest))))))))
+```
 
 ### Windows Magnifier-like cursor zoom
 
 These binds adjust the zoom factor, which zooms into your entire screen and moves to keep the cursor in view. This acts similarly to Windows Magnifier, in its full-screen mode.
 
-> [!NOTE]
-> **Not yet available in Scheme.** Reading and setting config options (`cursor:zoom_factor`) needs config APIs that do not exist yet (tracked in the project TODO).
+```scheme
+(hl-bind "SUPER" "PLUS" (lambda ()
+  (let ((current (or (hl-config-get "cursor:zoom_factor") 1)))
+    (when (< current 3) (hl-config "cursor:zoom_factor" (+ current 0.25))))))
+(hl-bind "SUPER" "MINUS" (lambda ()
+  (let ((current (or (hl-config-get "cursor:zoom_factor") 1)))
+    (when (> current 1) (hl-config "cursor:zoom_factor" (- current 0.25))))))
+(hl-bind "SUPER" "EQUAL" (lambda ()
+  (let ((current (or (hl-config-get "cursor:zoom_factor") 1)))
+    (hl-config "cursor:zoom_factor" (if (>= current 1.25) 1 1.5)))))
+```
 
 ### Move focus between tiled and floating windows
 
@@ -202,3 +284,7 @@ In Scheme, the whole recipe translates:
                (lambda () (move-windows-current-workspace (number->string i) #f))))
     (loop (+ i 1))))
 ```
+
+---
+
+*Upstream page: [Configuring — code-snippets](https://wiki.hypr.land/configuring/code-snippets/)*

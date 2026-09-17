@@ -108,8 +108,12 @@ To view all available options, run:
 cat /usr/share/X11/xkb/rules/base.lst
 ```
 
-> [!NOTE]
-> **Not yet available in Scheme.** `kb_options` are a config option — setting them from Scheme needs a `hl-config` API that does not exist yet (tracked in the project TODO); they are currently set on the Lua side of your config. For example, `kb_options = "ctrl:nocaps"` remaps Caps Lock to Ctrl, and `kb_options = "caps:swapescape"` swaps Caps Lock and Escape.
+In Scheme (they are config options):
+
+```scheme
+(hl-config "input:kb_options" "ctrl:nocaps")     ; Caps Lock → Ctrl
+(hl-config "input:kb_options" "caps:swapescape") ; swap Caps and Escape
+```
 
 ## Binding quirks
 
@@ -150,3 +154,7 @@ This is the same distinction the Lua docs draw between a dispatcher evaluated at
 Normally, systemd-logind will handle hardware events such as the power button or lid switch. While this can be disabled globally by editing its config file, a better option is to block that handling specifically while Hyprland is running.
 
 This can be accomplished using `systemd-inhibit`. For example, you might launch Hyprland via `systemd-inhibit --what=handle-power-key Hyprland`, and then create a bind to the relevant key event (`XF86PowerOff` in this case).
+
+---
+
+*Upstream page: [Configuring — binds](https://wiki.hypr.land/configuring/core/binds/)*

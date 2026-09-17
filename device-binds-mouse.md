@@ -41,7 +41,11 @@ The `'mouse`, `'click` and `'drag` bind options also exist (`'click` and `'drag`
 `binds.drag_threshold` config option can be used to differentiate between clicks and drags with the same button:
 
 > [!NOTE]
-> **Not yet available in Scheme.** Setting `binds.drag_threshold` (and other config options) from Scheme needs an `hl-config` API that does not exist yet (tracked in the project TODO).
+In Scheme:
+
+```scheme
+(hl-config "binds:drag_threshold" 10)
+```
 
 A click-only bind you can use today:
 
@@ -63,3 +67,7 @@ Selectors work in binds too — e.g. scroll-wheel focus cycling with `(hl-window
 
 > [!NOTE]
 > There is a cooldown between consecutive scroll events. You can control this with the `binds.scroll_event_delay` config value.
+
+---
+
+*Upstream page: [Configuring — device-binds-mouse](https://wiki.hypr.land/configuring/core/binds/devices/mouse/)*

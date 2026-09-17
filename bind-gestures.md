@@ -4,8 +4,28 @@
 
 Hyprland supports 1:1 gestures for the trackpad for some operations.
 
-> [!NOTE]
-> **Not yet available in Scheme.** Defining gestures from Scheme needs an `hl-gesture` API that does not exist yet (tracked in the project TODO). Until then, gestures are still defined on the Lua side with `hl.gesture` — the syntax descriptions and option tables below document that API; the Lua code examples have been left out.
+Gestures are defined with `hl-gesture`:
+
+```scheme
+;; 4-finger left swipe toggles a group; fires when the gesture ends
+(hl-gesture 4 "left" (lambda ()
+  (hl-layout-msg "cyclenext")))
+
+;; options: 'mods "SUPER", 'scale 1.0, 'disable-inhibit #t
+(hl-gesture 3 "swipe" (lambda () (hl-exec "notify-send '3-finger swipe'"))
+           'mods "SUPER")
+```
+
+A **live** variant receives the gesture stream as it happens — `on-update` gets `(dx dy scale)` on every frame:
+
+```scheme
+(hl-gesture-live 4 "left"
+  (lambda () #f)                                  ; begin
+  (lambda (dx dy scale) (hl-layout-msg "colresize")) ; update
+  (lambda () #f))                                 ; end
+```
+
+Directions: `"swipe"`, `"l"`, `"r"`, `"u"`/`"t"`, `"d"`/`"b"` and the bare `"swipe"`/`"pinch"` families — see the direction and field tables below.
 
 You can restrict gestures to a modifier with `mods`, or scale the animation speed with `scale`.
 
@@ -89,3 +109,7 @@ Some gestures might have their own additional fields, which are described in the
 - Run a Lua lambda function, open a terminal with a 4-finger swipe up.
 - Toggle a special workspace with a 4-finger swipe down, only when holding SUPER, bypassing inhibitors (`workspace_name = "scratchpad"`, `disable_inhibit = true`).
 - Zoom into the cursor with a pinch, using a multiplier instead of a fixed zoom level (`zoom_level = 2.0`, `mode = "mult"`).
+
+---
+
+*Upstream page: [Configuring — bind-gestures](https://wiki.hypr.land/configuring/core/binds/gestures/)*

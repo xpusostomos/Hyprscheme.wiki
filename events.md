@@ -76,3 +76,7 @@ Hyprland exposes the following events internally. The ones above have Scheme reg
 | config.props_refreshed | Emitted when a prop refresh event is executed. | Bool: true if the prop refresh event is being executed as scheduled, false if executed prematurely |
 | screenshare.state | Emitted when a screenshare session starts or stops. | Bool: Active, Integer: Type, String: Name |
 | input.keyboard.key | Emitted when a key is pressed or released. | Integer: XKB keycode, Integer: Unix timestamp that the event occurred, Integer: Can be released (0), pressed (1), or repeated (2) |
+
+---
+
+*Upstream page: [Configuring — events](https://wiki.hypr.land/configuring/core/advanced-configuration/events/)*

@@ -132,8 +132,11 @@ For example, setting `active_opacity` to `0.5` and `opacity` window rule to `0.5
 
 **Examples**
 
-> [!NOTE]
-> **Not yet available in Scheme.** Creating window rules from Scheme needs a rules API that does not exist yet (tracked in the project TODO); rules such as the `opacity` override above are currently written on the Lua side of the config.
+In Scheme:
+
+```scheme
+(hl-window-rule #f '((match . ((class . "^kitty$"))) (opacity . "0.8 0.7")))
+```
 
 #### Blur
 
@@ -821,3 +824,7 @@ Path: `experimental`
 ### More
 
 There are more config options described on other pages, which are layout- or circumstance-specific. See the sidebar for more pages, especially layout ones.
+
+---
+
+*Upstream page: [Configuring — config-options](https://wiki.hypr.land/configuring/core/config-options/)*

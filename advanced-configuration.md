@@ -9,3 +9,7 @@ Read more about it in the following pages:
 - [[using-hyprctl|Using hyprctl]]
 - [[notifications|Notifications]]
 - [[permissions|Permissions]]
+
+---
+
+*Upstream page: [Configuring — advanced-configuration](https://wiki.hypr.land/configuring/core/advanced-configuration/)*

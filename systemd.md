@@ -30,3 +30,7 @@ Setting `HYPRLAND_NO_SD_TARGET` will avoid this, but also prevent *starting* `hy
 UWSM starts `graphical-session.target` automatically.
 
 If you are interested in using advanced systemd functionalities, you could check out UWSM.
+
+---
+
+*Upstream page: [Configuring — systemd](https://wiki.hypr.land/configuring/extra/systemd/)*

@@ -98,3 +98,7 @@ All timers are cancelled and re-created on every config (re)load, so edits apply
 ## Sockets (IPC)
 
 It's recommended to use Scheme in most cases. It runs inside the compositor, is less error-prone, and is generally more integrated. However, if you want to use IPC from external programs instead, see the IPC documentation on the Hyprland wiki.
+
+---
+
+*Upstream page: [Configuring — scheme-utilities](https://wiki.hypr.land/configuring/core/advanced-configuration/lua-utilities/)*

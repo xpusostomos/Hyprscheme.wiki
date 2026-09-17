@@ -48,3 +48,7 @@ Please note:
 - Having an ICC applied will automatically force `sdr_eotf` to `sRGB` for that monitor (for color accuracy).
 - Having an ICC applied overrides the CM preset.
 - ICCs are fundamentally incompatible with HDR gaming. Funky stuff may happen.
+
+---
+
+*Upstream page: [Configuring — monitor-colors](https://wiki.hypr.land/configuring/core/monitors/colors/)*

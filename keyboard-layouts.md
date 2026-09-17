@@ -13,8 +13,15 @@ For example: if your layouts are `us,fr` and you have a bind for `"SUPER + A"`, 
 
 ### XKB
 
-> [!NOTE]
-> **Not yet available in Scheme.** XKB settings (`kb_layout`, `kb_variant`, `kb_options`) are config options — setting them from Scheme needs a `hl-config` API that does not exist yet (tracked in the project TODO); they are currently set on the Lua side of your config. Variants are set per layout, so the number and order of variants must match those of the layouts you want them to apply to. A common setup is `kb_layout = "us,cz"` with `kb_variant = ",qwerty"` and `kb_options = "grp:alt_shift_toggle"`.
+XKB settings are config options — set them with `hl-config`:
+
+```scheme
+(hl-config "input:kb_layout" "us,cz")
+(hl-config "input:kb_variant" ",qwerty")
+(hl-config "input:kb_options" "grp:alt_shift_toggle")
+```
+
+Variants are set per layout, so the number and order of variants must match those of the layouts you want them to apply to.
 
 ### Hyprctl
 
@@ -59,5 +66,12 @@ For instance, the French AZERTY layout uses SHIFT + *`unmodified key`* to write 
 (hl-bind "SUPER" "ampersand" (lambda () (hl-exec "notify-send 'workspace 1'")))
 ```
 
-> [!NOTE]
-> **Not yet available in Scheme.** The upstream example switches *to workspace 1* — workspace focusing has no Scheme function yet (tracked in the project TODO); the example above notifies instead.
+The full example in Scheme:
+
+```scheme
+(hl-bind "SUPER" "ampersand" (lambda () (hl-focus-workspace 1)))
+```
+
+---
+
+*Upstream page: [Configuring — keyboard-layouts](https://wiki.hypr.land/configuring/core/binds/keyboard-layouts/)*

@@ -20,3 +20,7 @@ Switches are useful for binding events like closing and opening a laptop's lid. 
 ;; Trigger when the switch is turning off.
 (hl-bind "" "switch:off:[switch name]" (lambda () (hl-exec "notify-send 'among us'")) 'locked #t)
 ```
+
+---
+
+*Upstream page: [Configuring — bind-switches](https://wiki.hypr.land/configuring/core/binds/switches/)*

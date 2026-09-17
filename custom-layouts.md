@@ -85,7 +85,13 @@ If state should survive config reloads, store it with `hl-state-set!` / `hl-stat
 A layout is selected by setting `general:layout` to `scheme:NAME` — for the example above, `scheme:columns`. Selection is read at config load, and workspace rules may override it per workspace.
 
 > [!NOTE]
-> **Not yet available in Scheme.** Setting config options from Scheme needs an `hl-config` API that does not exist yet (tracked in the project TODO), so the layout is currently selected from the Lua side of your config, e.g. `hl.config({ general = { layout = "scheme:columns" } })`.
+Select it from Scheme:
+
+```scheme
+(hl-config "general:layout" "scheme:columns")
+```
+
+(the write propagates immediately — the workspaces switch to the layout on the spot).
 
 ## Layout messages
 
@@ -97,3 +103,7 @@ The `layout-msg` callback receives the messages sent to your layout with `(hl-la
 ```scheme
 (hl-bind "SUPER" "W" (lambda () (hl-layout-msg "wider")))
 ```
+
+---
+
+*Upstream page: [Configuring — custom-layouts](https://wiki.hypr.land/configuring/layouts/custom-layouts/)*

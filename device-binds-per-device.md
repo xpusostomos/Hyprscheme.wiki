@@ -19,7 +19,18 @@ The device list is a Scheme list of strings. Device tags (set via a per-device c
 (hl-bind "SUPER" "Q" (lambda () (hl-exec "kitty")) 'device-inclusive #t 'devices '("example-keyboard-1"))
 ```
 
-> [!NOTE]
-> **Not yet available in Scheme.** Exclusive binds (upstream `device = { inclusive = false, ... }`, triggering on every device except the listed ones) are not exposed yet — the Scheme API only documents the `'device-inclusive #t` form (tracked in the project TODO).
+Exclusive binds are the default polarity in Scheme: with `'devices` set and no `'device-inclusive #t`, the bind triggers on every device **except** the listed ones.
+
+```scheme
+;; triggers on every keyboard EXCEPT the gamepad
+(hl-bind "" "ESCAPE" (lambda () (hl-exec "notify-send 'esc'"))
+         'devices '("my-gamepad"))
+```
+
+Add `'device-inclusive #t` to restrict the bind to the listed devices only.
 
 You can check device names with `hyprctl devices`.
+
+---
+
+*Upstream page: [Configuring — device-binds-per-device](https://wiki.hypr.land/configuring/core/binds/devices/per-device/)*

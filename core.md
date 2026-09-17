@@ -8,10 +8,9 @@ The Scheme config is loaded by the Hyprscheme plugin from
 `~/.config/hypr/hyprland.scm`.
 
 > [!NOTE]
-> Setting general config *options* (monitors, decoration, input, ...) is not
-> yet possible from Scheme — those are still set on the Lua side of your
-> config. Scheme today owns scripting: binds, timers, layouts, events,
-> queries and state. A `hl-config` API is planned (see the project TODO).
+> Config options (general, decoration, input, ...) are set from Scheme with
+> `(hl-config KEY VALUE)` — see [[config-options]]. Scheme owns scripting:
+> binds, timers, layouts, events, queries and state.
 
 You can pass arguments while starting Hyprland (`start-hyprland`), but you must pass your arguments after `--`. For instance, to use `--config` (or `-c`) to make Hyprland load a non-default config, you might use `start-hyprland -- --config ~/myRices/medium_rare/hyprland.scm`.
 
@@ -82,3 +81,7 @@ hyprctl scheme '(hl-active-title)'
 ```
 
 evaluates forms in the running compositor and prints the last value.
+
+---
+
+*Upstream page: [Configuring — core](https://wiki.hypr.land/configuring/core/)*

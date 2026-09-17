@@ -38,3 +38,7 @@ Choose whichever you like, for example `coolApp:myToggle`, and bind it to whatev
 
 > [!NOTE]
 > **Scheme equivalent:** `(hl-global "coolApp:myToggle")` inside a bind thunk.
+
+---
+
+*Upstream page: [Configuring — bind-globals](https://wiki.hypr.land/configuring/core/binds/globals/)*

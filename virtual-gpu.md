@@ -125,3 +125,7 @@ Run-once autostart uses the start event:
 > config) — handlers registered after the session has started never fire.
 
 Congratulations on obtaining your very own virtual Hyprland desktop.
+
+---
+
+*Upstream page: [Configuring — virtual-gpu](https://wiki.hypr.land/configuring/extra/virtual-gpu/)*

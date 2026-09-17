@@ -47,3 +47,7 @@ Transform values have the following meanings:
 - 5: flipped + 90 degrees
 - 6: flipped + 180 degrees
 - 7: flipped + 270 degrees
+
+---
+
+*Upstream page: [Configuring — monitor-positioning](https://wiki.hypr.land/configuring/core/monitors/positioning/)*

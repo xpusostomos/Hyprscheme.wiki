@@ -11,3 +11,7 @@ As clicking and moving the mouse on a touchpad is unergonomic, you can also use 
 (hl-bind "SUPER" "CTRL_L" (lambda () (hl-mouse "drag")) 'mouse #t)
 (hl-bind "SUPER" "ALT_L"  (lambda () (hl-mouse "resize")) 'mouse #t)
 ```
+
+---
+
+*Upstream page: [Configuring — device-binds-touchpad](https://wiki.hypr.land/configuring/core/binds/devices/touchpad/)*

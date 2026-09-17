@@ -8,3 +8,7 @@ This section is for extras — things you might find useful.
 - [[tearing]]
 - [[xwayland]]
 - [[systemd]]
+
+---
+
+*Upstream page: [Configuring — extra](https://wiki.hypr.land/configuring/extra/)*

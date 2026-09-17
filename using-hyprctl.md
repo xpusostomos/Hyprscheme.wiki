@@ -83,7 +83,7 @@ hyprctl output remove test
 
 Sets the XKB layout index for a keyboard.
 
-If your keyboard has multiple layouts configured (configured on the Lua side of your config — see the gap note in [[keyboard-layouts]]), you can use this command to switch between them.
+If your keyboard has multiple layouts configured (see [[keyboard-layouts]]), you can use this command to switch between them.
 
 ```sh
 hyprctl switchxkblayout <DEVICE> <CMD>
@@ -215,3 +215,7 @@ Flag list:
 - `j` - output in JSON
 - `i` - select instance (id or index in hyprctl instances)
 - `r` - force state refresh after issuing commands (e.g., layout or rule changes)
+
+---
+
+*Upstream page: [Configuring — using-hyprctl](https://wiki.hypr.land/configuring/core/advanced-configuration/using-hyprctl/)*
