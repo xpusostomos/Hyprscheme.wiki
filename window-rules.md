@@ -3,7 +3,18 @@
 ## Syntax
 
 > [!NOTE]
-> **Not yet available in Scheme.** Defining window rules from Scheme needs a window-rule API that does not exist yet (tracked in the project TODO) — window rules are currently defined on the Lua side of your config (`hyprland.lua`).
+Window rules are defined with `hl-window-rule` — the match properties and effect names are the same as in the tables on this page, given as an alist:
+
+```scheme
+(hl-window-rule "term" '((match . ((class . "^foot$")))
+                         (float . #t)))
+(hl-window-rule "game" '((match . ((class . "(?i)games")))
+                         (workspace . "game")
+                         (opacity . "0.95 0.75")
+                         (monitor . "DP-1")))
+```
+
+Named rules return a handle — toggle them at runtime with `hl-rule-set-enabled` (see [[rules]]). Match values are regexes (anchored); effect values take the config's value forms as strings, numbers or booleans.
 
 ## Window Rules
 

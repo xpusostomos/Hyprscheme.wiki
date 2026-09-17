@@ -3,7 +3,25 @@
 Rules can be used to enforce specific options for matched windows/workspaces/layers.
 
 > [!NOTE]
-> **Not yet available in Scheme.** Defining rules from Scheme needs a rules API (window rules, workspace rules and layer rules) that does not exist yet (tracked in the project TODO) — rules are currently defined on the Lua side of your config (`hyprland.lua`).
+All three rule kinds are defined with `hl-window-rule` / `hl-workspace-rule` / `hl-layer-rule`. Window and layer rules return **rule handles** you can enable and disable at runtime with `hl-rule-set-enabled` / `hl-rule-enabled?`.
+
+```scheme
+;; window rule: match properties + effects
+(hl-window-rule "term" '((match . ((class . "^foot$"))) (float . #t)))
+
+;; anonymous rule (no name; re-created on each config reload)
+(hl-window-rule #f '((match . ((class . "(?i)games"))) (monitor . "DP-1")))
+
+;; toggle a rule at runtime
+(define r (hl-window-rule "gamerules" '((match . ((class . "^games$"))) (workspace . "game"))))
+(hl-bind "SUPER" "G" (lambda ()
+  (hl-rule-set-enabled r (not (hl-rule-enabled? r)))))
+```
+
+A rule spec is an alist: the `match` key holds an alist of match properties (see [[window-rules]] for the full property and effect lists), `name`/`enabled` are optional, and every other key is an **effect** with its config value form (numbers, booleans and strings are accepted — strings give you the full config syntax like `"opacity 0.5 0.3"` style values where the effect takes multiple values).
+
+> [!NOTE]
+> Match patterns are **anchored regexes**, exactly like the config's window rules: `"^foot$"` matches the class `foot` exactly, `"foot"` would not match `footclient`. Scheme rules re-register on every config reload; rules defined from `hyprctl scheme` at runtime die with the next reload, like everything else runtime.
 
 Rules can be either named or anonymous.
 

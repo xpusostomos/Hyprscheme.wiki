@@ -3,7 +3,14 @@
 ## Syntax
 
 > [!NOTE]
-> **Not yet available in Scheme.** Defining layer rules from Scheme needs a layer-rule API that does not exist yet (tracked in the project TODO) — layer rules are currently defined on the Lua side of your config (`hyprland.lua`).
+Layer rules are defined with `hl-layer-rule` — matching by `namespace`, with the effects from the table below:
+
+```scheme
+(hl-layer-rule "barblur" '((match . ((namespace . "waybar")))
+                           (blur . #t)))
+```
+
+Like window rules, named layer rules return handles for runtime toggling.
 
 ## Layer Rules
 
