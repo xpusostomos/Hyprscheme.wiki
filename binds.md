@@ -57,6 +57,8 @@ Two functions convert key specification strings into `(mods . key)` pairs for `h
 
 Modifier prefixes: `C` (Control), `M` (Meta/Alt), `S` (Shift), `s` (Super), `A` (Alt), `H` (Hyper/MOD3). Dash-separated, consumed greedily from the left; the remainder is the key. Special names: `RET`→Return, `SPC`→space, `ESC`→Escape, `TAB`→Tab, `DEL`→Delete, `LFD`→Return. Bracketed names have the brackets stripped and dashes replaced with underscores: `<f1>`→F1, `<left>`→Left, `<kp-1>`→KP_1.
 
+Mouse events map to Hyprland's `mouse:CODE` format: `<down-mouse-1>`→mouse:272, `<down-mouse-2>`→mouse:274 (middle), `<down-mouse-3>`→mouse:273 (right), `<mouse-4>`→mouse:275, `<mouse-5>`→mouse:276. Modifiers combine as usual: `(kbd "C-<down-mouse-1>")` → CTRL+left button.
+
 Both return a **list of key tokens** — the last element is the key, the rest are modifiers.
 
 ### hl-kbd — lua/hyprland syntax
