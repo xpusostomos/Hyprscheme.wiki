@@ -137,10 +137,16 @@ You can trigger multiple actions with the same keybind by putting them all in th
 (hl-unbind move-left)
 ```
 
-Note that all binds are cleared and re-registered on every config (re)load, so unbinding is mainly useful for binds created dynamically (e.g. from `hyprctl scheme`).
+Unbinding *by key* removes all binds registered on a key string:
 
-> [!NOTE]
-> **Not yet available in Scheme.** Unbinding *by key* (upstream's `hl.unbind("key")`, removing all binds registered on a key) has no Scheme equivalent yet (tracked in the project TODO).
+```scheme
+(hl-unbind-key "SUPER L")     ; removes all SUPER+L binds
+(hl-unbind-key "C-M-x")       ; removes all CTRL+ALT+x binds
+```
+
+Matching is case-insensitive and whitespace-insensitive — `"super l"` works the same as `"SUPER L"`. Returns `#t` if binds were removed, `#f` if none matched.
+
+Note that all binds are cleared and re-registered on every config (re)load, so unbinding is mainly useful for binds created dynamically (e.g. from `hyprctl scheme`).
 
 ## XKB options
 
