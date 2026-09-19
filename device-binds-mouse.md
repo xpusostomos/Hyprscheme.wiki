@@ -27,13 +27,13 @@ Some dispatchers rely on mouse movement and need to have `mouse` flag set to `tr
 | window.resize({ keep_aspect_ratio }) | resizes the active window, overriding the window’s keep_aspect_ratio prop temporarily |
 
 > [!NOTE]
-> Drag-to-move and drag-to-resize binds are available — `(hl-mouse "drag")` and `(hl-mouse "resize")` inside a mouse bind:
+> Drag-to-move and drag-to-resize binds are available — `(hl-mouse-action! "drag")` and `(hl-mouse-action! "resize")` inside a mouse bind:
 
 ```scheme
 ;; SUPER + LMB: drag to move the window under the cursor
-(hl-bind "SUPER" "mouse:272" (lambda () (hl-mouse "drag")) 'mouse #t)
+(hl-bind "SUPER" "mouse:272" (lambda () (hl-mouse-action! "drag")) 'mouse #t)
 ;; SUPER + RMB: drag to resize it
-(hl-bind "SUPER" "mouse:273" (lambda () (hl-mouse "resize")) 'mouse #t)
+(hl-bind "SUPER" "mouse:273" (lambda () (hl-mouse-action! "resize")) 'mouse #t)
 ```
 
 The `'mouse`, `'click` and `'drag` bind options also exist (`'click` and `'drag` are mutually exclusive).

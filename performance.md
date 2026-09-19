@@ -10,7 +10,7 @@ Wayland fractional scaling is a lot better than before, but it is not perfect. S
 In Scheme:
 
 ```scheme
-(hl-monitor "eDP-1" '((scale . "2")))
+(hl-monitor-rule-add! "eDP-1" '((scale . "2")))
 ```
 
 ## Low FPS/stutter/FPS drops on Intel iGPU with TLP (mainly laptops)
