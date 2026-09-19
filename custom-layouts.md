@@ -101,7 +101,7 @@ The `layout-msg` callback receives the messages sent to your layout with `(hl-la
 > Sending one from Scheme:
 
 ```scheme
-(hl-bind "SUPER" "W" (lambda () (hl-layout-msg "wider")))
+(hl-bind (kbd "s-W") (lambda () (hl-layout-msg "wider")))
 ```
 
 ---

@@ -14,11 +14,11 @@ Switches are useful for binding events like closing and opening a laptop's lid. 
 
 ```scheme
 ;; Trigger when the switch is toggled.
-(hl-bind "" "switch:[switch name]" (lambda () (hl-exec "swaylock")) 'locked #t)
+(hl-bind (kbd "switch:[switch name]") (lambda () (hl-exec "swaylock")) 'locked #t)
 ;; Trigger when the switch is turning on.
-(hl-bind "" "switch:on:[switch name]" (lambda () (hl-exec "notify-send 'yooo'")) 'locked #t)
+(hl-bind (kbd "switch:on:[switch name]") (lambda () (hl-exec "notify-send 'yooo'")) 'locked #t)
 ;; Trigger when the switch is turning off.
-(hl-bind "" "switch:off:[switch name]" (lambda () (hl-exec "notify-send 'among us'")) 'locked #t)
+(hl-bind (kbd "switch:off:[switch name]") (lambda () (hl-exec "notify-send 'among us'")) 'locked #t)
 ```
 
 ---

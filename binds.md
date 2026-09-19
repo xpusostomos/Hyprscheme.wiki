@@ -8,27 +8,43 @@
 
 ## Basics
 
-`hl-bind` accepts a **list of key tokens** as the first argument (from `kbd` or `hl-kbd`), or two separate strings:
+`hl-bind` always takes a **list of key tokens** as its first argument — the modifiers first, then the key — and a thunk as its second:
 
 ```scheme
-(hl-bind '(MOD ... KEY) THUNK [OPTIONS...])  ; list of key tokens
-(hl-bind MODS KEY THUNK [OPTIONS...])        ; two-string shorthand
+(hl-bind '(MOD ... KEY) THUNK [OPTIONS...])
 ```
 
-`MODS` is a string of space-separated modifier names (`"SUPER"`, `"SUPER SHIFT"`, `""` for none), `KEY` is the key name (`"Q"`, `"RETURN"`, `"code:28"`, `"mouse:272"`), and `THUNK` is a zero-argument lambda that runs when the bind fires. Options are covered on the [[bind-flags]] page.
+Build the token list with a helper, or write it out literally:
+
+```scheme
+(hl-bind (kbd "s-S-Q") (lambda () (hl-exec "firefox")))            ; emacs syntax
+(hl-bind (hl-kbd "SUPER+SHIFT+Q") (lambda () (hl-exec "firefox"))) ; lua syntax
+(hl-bind '("SUPER" "SHIFT" "Q") (lambda () (hl-exec "firefox")))   ; the raw list
+```
+
+The tokens are key-name strings exactly as Hyprland spells them — `"SUPER"`, `"ALT"`, `"Q"`, `"RETURN"`, `"code:28"`, `"mouse:272"` — with the **last token as the key** and the rest as modifiers. `THUNK` is a zero-argument lambda that runs when the bind fires. Options are covered on the [[bind-flags]] page.
+
+There is no two-string shorthand: the parser interprets nothing, and modifiers live in the same explicit list as the key. A modless key is a one-element list — `(kbd "g")` → `("g")`. If you miss the shorthand, it's a small wrapper on top:
+
+```scheme
+(define (bind-keys mods key thunk . opts)
+  ;; MODS is "SUPER SHIFT" (or "" for none) — split it on single spaces
+  (define (words s)
+    (let loop ((i 0) (start 0) (acc '()))
+      (if (= i (string-length s))
+          (reverse (cons (substring s start i) acc))
+          (if (char=? (string-ref s i) #\space)
+              (loop (+ i 1) (+ i 1) (cons (substring s start i) acc))
+              (loop (+ i 1) start acc)))))
+  (apply hl-bind (append (if (string=? mods "") '() (words mods)) (list key))
+         thunk opts))
+```
 
 **Examples**
 
 ```scheme
-;; bind SUPER + SHIFT + Q to open Firefox
-(hl-bind "SUPER SHIFT" "Q" (lambda () (hl-exec "firefox")))
-
-;; the same bind using kbd (emacs syntax) or hl-kbd (lua syntax)
-(hl-bind (kbd "C-M-q") (lambda () (hl-exec "firefox")))
-(hl-bind (hl-kbd "SUPER+SHIFT+Q") (lambda () (hl-exec "firefox")))
-
 ;; bind to an anonymous function with logic inside
-(hl-bind "SUPER SHIFT" "X" (lambda ()
+(hl-bind (kbd "s-S-x") (lambda ()
   ;; more logic...
   (let ((w (hl-active-window)))
     (when w (hl-window-float w)))))
@@ -36,26 +52,26 @@
 
 ## Key specification helpers
 
-Two functions convert key specification strings into `(mods . key)` pairs for `hl-bind`:
+Two functions convert key specification strings into the token **list** `hl-bind` expects:
 
 ### kbd — emacs syntax
 
 `kbd` parses the emacs key notation you already know:
 
 ```scheme
-(kbd "C-M-a")      ; → ("CTRL ALT" . "a")
-(kbd "C-x")        ; → ("CTRL" . "x")
-(kbd "s-a")        ; → ("SUPER" . "a")
-(kbd "RET")        ; → ("" . "Return")
-(kbd "SPC")        ; → ("" . "space")
-(kbd "ESC")        ; → ("" . "Escape")
-(kbd "<f1>")       ; → ("" . "F1")
-(kbd "S-<left>")   ; → ("SHIFT" . "left")
-(kbd "<kp-1>")     ; → ("" . "KP_1")
-(kbd "C--")        ; → ("CTRL" . "-")
+(kbd "C-M-a")      ; → ("CTRL" "ALT" "a")
+(kbd "C-x")        ; → ("CTRL" "x")
+(kbd "s-a")        ; → ("SUPER" "a")
+(kbd "RET")        ; → ("Return")
+(kbd "SPC")        ; → ("space")
+(kbd "ESC")        ; → ("Escape")
+(kbd "<f1>")       ; → ("f1") — matching is case-insensitive, see below
+(kbd "S-<left>")   ; → ("SHIFT" "left")
+(kbd "<kp-1>")     ; → ("kp_1")
+(kbd "C--")        ; → ("CTRL" "-")
 ```
 
-Modifier prefixes: `C` (Control), `M` (Meta/Alt), `S` (Shift), `s` (Super), `A` (Alt), `H` (Hyper/MOD3). Dash-separated, consumed greedily from the left; the remainder is the key. Special names: `RET`→Return, `SPC`→space, `ESC`→Escape, `TAB`→Tab, `DEL`→Delete, `LFD`→Return. Bracketed names have the brackets stripped and dashes replaced with underscores: `<f1>`→F1, `<left>`→Left, `<kp-1>`→KP_1.
+Modifier prefixes: `C` (Control), `M` (Meta/Alt), `S` (Shift), `s` (Super), `A` (Alt), `H` (Hyper/MOD3). Dash-separated, consumed greedily from the left; the remainder is the key. Special names: `RET`→Return, `SPC`→space, `ESC`→Escape, `TAB`→Tab, `DEL`→Delete, `LFD`→Return. Bracketed names have the brackets stripped and dashes replaced with underscores: `<f1>`→`"f1"`, `<left>`→`"left"`, `<kp-1>`→`"kp_1"`. Hyprland resolves key names case-insensitively, so `"f1"` and `"F1"` bind the same keysym — emacs' lowercase spelling is safe.
 
 Mouse events map to Hyprland's `mouse:CODE` format: `<down-mouse-1>`→mouse:272, `<down-mouse-2>`→mouse:274 (middle), `<down-mouse-3>`→mouse:273 (right), `<mouse-4>`→mouse:275, `<mouse-5>`→mouse:276. Modifiers combine as usual: `(kbd "C-<down-mouse-1>")` → CTRL+left button.
 
@@ -66,12 +82,12 @@ Both return a **list of key tokens** — the last element is the key, the rest a
 `hl-kbd` parses the upstream Lua display format:
 
 ```scheme
-(hl-kbd "SUPER+SHIFT+Q")     ; → ("SUPER SHIFT" . "Q")
-(hl-kbd "SUPER + ALT + F1")  ; → ("SUPER ALT" . "F1") (spaces around + are trimmed)
-(hl-kbd "Q")                 ; → ("" . "Q")
+(hl-kbd "SUPER+SHIFT+Q")     ; → ("SUPER" "SHIFT" "Q")
+(hl-kbd "SUPER + ALT + F1")  ; → ("SUPER" "ALT" "F1") — spaces around + are trimmed
+(hl-kbd "Q")                 ; → ("Q")
 ```
 
-Both return a `(mods . key)` pair — pass it directly to `hl-bind`.
+Both return the token **list** `hl-bind` expects — pass it directly.
 
 ## Uncommon syms / binding with a keycode
 
@@ -80,23 +96,24 @@ See the xkbcommon-keysyms.h header for all the keysyms. The name you should use 
 To bind a keycode, use the `code:` prefix before the key. For example:
 
 ```scheme
-(hl-bind "SUPER" "code:28" (lambda () (hl-exec "amongus")))
+(hl-bind (kbd "s-code:28") (lambda () (hl-exec "amongus")))
 ```
 
 will bind `SUPER + T`, since `T` is keycode 28.
 
 ## Binding modkeys only
 
-To bind only a modkey, use the appropriate keysym name as the key, with empty mods. Usually it is a `MOD` key, suffixed with `_L` or `_R`. When a keysym is used, the order in which keys are pressed matters because keys are no longer treated as modifiers — the order of the tokens you pass is the order they are registered in.
+To bind only a modkey, use the appropriate keysym name as the key, with no modifiers — `(kbd "Alt_L")` → `("Alt_L")`. Usually it is a `MOD` key, suffixed with `_L` or `_R`. When a keysym is used, the order in which keys are pressed matters because keys are no longer treated as modifiers — the order of the tokens you pass is the order they are registered in.
 
 **Examples**
 
 ```scheme
 ;; bind `amongus` to left alt
-(hl-bind "" "Alt_L" (lambda () (hl-exec "amongus")))
+(hl-bind (kbd "Alt_L") (lambda () (hl-exec "amongus")))
 
 ;; bind left super with left alt to open kitty
-(hl-bind "Super_L" "Alt_L" (lambda () (hl-exec "kitty")))
+;; (Super_L is a key name, not an emacs modifier — write the list literally)
+(hl-bind '("Super_L" "Alt_L") (lambda () (hl-exec "kitty")))
 ```
 
 ## Multiple binds to one key
@@ -108,7 +125,7 @@ You can trigger multiple actions with the same keybind by putting them all in th
 
 ```scheme
 ;; notify and float the focused window with one press
-(hl-bind "SUPER" "Tab" (lambda ()
+(hl-bind (kbd "s-Tab") (lambda ()
   (let ((w (hl-active-window)))
     (when w (hl-window-float w)))
   (hl-exec "notify-send 'toggled'")))
@@ -119,7 +136,7 @@ You can trigger multiple actions with the same keybind by putting them all in th
 
 ```scheme
 ;; To switch between windows in a floating workspace:
-(hl-bind "SUPER" "Tab" (lambda ()
+(hl-bind (kbd "s-Tab") (lambda ()
   ;; Change focus to another window, bring it to the top
   (hl-window-cycle)
   (hl-window-zorder-set! #f 'top)))
@@ -131,7 +148,7 @@ You can trigger multiple actions with the same keybind by putting them all in th
 
 ```scheme
 ;; assign the bind to a variable
-(define move-left (hl-bind "SUPER" "L" (lambda () (hl-exec "notify-send 'left'"))))
+(define move-left (hl-bind (kbd "s-l") (lambda () (hl-exec "notify-send 'left'"))))
 
 ;; unbind it
 (hl-unbind move-left)
@@ -175,7 +192,7 @@ Code outside the thunk runs once, when the config loads; code inside the thunk r
 ;; the condition is evaluated ONCE, when the config loads:
 (let ((foot-focused? (and (hl-active-window)
                           (equal? (hl-window-class (hl-active-window)) "foot"))))
-  (hl-bind "SUPER" "L" (lambda ()
+  (hl-bind (kbd "s-l") (lambda ()
     (if foot-focused?
         (hl-exec "notify-send 'foot was focused at load time'")
         (hl-exec "foot")))))
@@ -184,7 +201,7 @@ Code outside the thunk runs once, when the config loads; code inside the thunk r
 To make the decision on each keypress instead, put the logic inside the thunk:
 
 ```scheme
-(hl-bind "SUPER" "L" (lambda ()
+(hl-bind (kbd "s-l") (lambda ()
   (let ((foot-focused? (and (hl-active-window)
                             (equal? (hl-window-class (hl-active-window)) "foot"))))
     (if foot-focused?

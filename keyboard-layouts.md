@@ -28,7 +28,7 @@ Variants are set per layout, so the number and order of variants must match thos
 You can also bind a key to execute `hyprctl switchxkblayout` for more keybind freedom — from Scheme, through `hl-exec`:
 
 ```scheme
-(hl-bind "SUPER" "SPACE"
+(hl-bind (kbd "s-SPACE")
          (lambda () (hl-exec "hyprctl switchxkblayout current next")))
 ```
 
@@ -61,15 +61,15 @@ For instance, the French AZERTY layout uses SHIFT + *`unmodified key`* to write 
 
 ```scheme
 ;; On a French layout, instead of binding the "1" key:
-;; (hl-bind "SUPER" "1" ...)
+;; (hl-bind (kbd "s-1") ...)
 ;; Use the unmodified key name:
-(hl-bind "SUPER" "ampersand" (lambda () (hl-exec "notify-send 'workspace 1'")))
+(hl-bind (kbd "s-ampersand") (lambda () (hl-exec "notify-send 'workspace 1'")))
 ```
 
 The full example in Scheme:
 
 ```scheme
-(hl-bind "SUPER" "ampersand" (lambda () (hl-workspace-focus! 1)))
+(hl-bind (kbd "s-ampersand") (lambda () (hl-workspace-focus! 1)))
 ```
 
 ---

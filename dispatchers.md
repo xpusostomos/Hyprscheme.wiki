@@ -13,7 +13,7 @@ The tables below are **Scheme-first**: each entry names the Scheme function, wit
 The thunk in this snippet triggers the action itself: Scheme action functions execute immediately when the bind fires.
 
 ```scheme
-(hl-bind "SUPER" "F"
+(hl-bind (kbd "s-F")
   (lambda ()
     (let ((w (hl-active-window)))
       (when w (hl-window-float w)))))
@@ -23,7 +23,7 @@ The thunk in this snippet triggers the action itself: Scheme action functions ex
 > The upstream example in Scheme — direct, immediate action calls:
 
 ```scheme
-(hl-bind "ALT" "Tab" (lambda ()
+(hl-bind (kbd "M-Tab") (lambda ()
   (hl-window-cycle!)
   (hl-window-zorder-set! #f 'top)))
 ```
@@ -42,7 +42,7 @@ The thunk in this snippet triggers the action itself: Scheme action functions ex
 |---|---|
 | `(hl-exec-shell! cmd)` <br> *from lua `hl.dsp.exec_cmd`* | Execute a command through `/bin/sh -c`. The `rules` parameter is spelled `(hl-exec-shell-with-rules! "[rules] cmd")` — the classic inline exec-rules syntax, parsed the same way. |
 | `(hl-exec! cmd)` <br> *from lua `hl.dsp.exec_raw`* | Execute a raw command: no shell, execvp-style (space-split). |
-| `(hl-focus-direction-set! dir)` <br> *from lua `hl.dsp.focus({ direction })`* | Move the focus in a direction. `dir` is `l`/`r`/`u`/`d` — or `'left`/`'right`/`'up`/`'down`. |
+| `(hl-focus-direction-set! dir)` <br> *from lua `hl.dsp.focus({ direction })`* | Move the focus in a direction. `dir` is `'left`, `'right`, `'up` or `'down`. |
 | `(hl-monitor-focus! mon)` <br> *from lua `hl.dsp.focus({ monitor })`* | Move the focus to a monitor. |
 | `(hl-workspace-focus! ws)` <br> *from lua `hl.dsp.focus({ workspace })`* | Move the focus to a workspace. |
 | `(hl-window-focus! w)` <br> *from lua `hl.dsp.focus({ window })`* | Move the focus to a window. |
@@ -67,7 +67,7 @@ The thunk in this snippet triggers the action itself: Scheme action functions ex
 > It is NOT recommended to set DPMS or force_idle with a keybind directly, as it might cause undefined behavior. Instead, consider something like:
 
 ```scheme
-(hl-bind "" "x" (lambda ()
+(hl-bind (kbd "x") (lambda ()
   (hl-after 500 (lambda () (hl-dpms 'off)))))
 ```
 
@@ -82,7 +82,7 @@ The thunk in this snippet triggers the action itself: Scheme action functions ex
 | `(hl-window-fullscreen-toggle! [window])` <br> `(hl-window-fullscreen-set! window on?)` <br> *from lua `hl.dsp.window.fullscreen`* | Set a window's fullscreen state. `mode` "maximized" is `(hl-window-maximize-toggle! [window])` / `(hl-window-maximized-set! window on?)`. |
 | `(hl-window-fullscreen-state window internal client [layout-aware])` <br> *from lua `hl.dsp.window.fullscreen_state`* | Set a window's fullscreen state with remote precision — explicit internal and client modes (0 none / 1 max / 2 full). See fullscreen_state below. |
 | `(hl-window-pseudo-toggle! [window])` <br> `(hl-window-pseudo-set! window on?)` <br> *from lua `hl.dsp.window.pseudo`* | Set a window's pseudotiling state. |
-| `(hl-window-move-direction! window dir)` <br> *from lua `hl.dsp.window.move({ direction })`* | Move a window in a direction. `dir` is `l`/`r`/`u`/`d` — or `'left`/`'right`/`'up`/`'down`. |
+| `(hl-window-move-direction! window dir)` <br> *from lua `hl.dsp.window.move({ direction })`* | Move a window in a direction. `dir` is `'left`, `'right`, `'up` or `'down`. |
 | `(hl-window-workspace-set! window workspace)` <br> *from lua `hl.dsp.window.move({ workspace, follow? })`* | Move a window to a workspace. |
 | `(hl-window-workspace-set! window (hl-monitor-active-workspace mon))` <br> *from lua `hl.dsp.window.move({ monitor, follow? })`* | Move a window to another *monitor* via its active workspace (there is no direct window-to-monitor action — tracked in the project TODO). |
 | `(hl-window-move-xy! window x y [relative])` <br> *from lua `hl.dsp.window.move({ x, y, relative? })`* | Move a window by (relative = true) or to (relative = false) a coordinate. |

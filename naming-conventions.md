@@ -10,7 +10,7 @@
 Text followed by a question mark (`?`) indicates that the parameter is optional and may be omitted. If the question mark is followed by `= data_type`/`= value`, this means that the parameter can only take the specified data type or defaults to the specified value. In Scheme API signatures, optional parameters are shown in square brackets instead.
 **Example**
 
-`(hl-state-ref KEY [DEFAULT])` means that `DEFAULT` is not required — the parameter may simply be omitted. Likewise, `(hl-bind MODS KEY THUNK [OPTIONS...])` may be called with no options at all, or with any subset of the documented option pairs (`'release #t`, `'description "text"`, ...).
+`(hl-state-ref KEY [DEFAULT])` means that `DEFAULT` is not required — the parameter may simply be omitted. Likewise, `(hl-bind TOKENS THUNK [OPTIONS...])` may be called with no options at all, or with any subset of the documented option pairs (`'release #t`, `'description "text"`, ...).
 
 ### Value ranges
 
