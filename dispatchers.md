@@ -4,7 +4,7 @@
 
 In the Lua API, dispatchers return tables that describe an action you want to make. They do not invoke any action immediately; their purpose is to be fed into `hl.bind()` or `hl.dispatch()`.
 
-**Scheme has no dispatcher layer.** Every Scheme action function is called directly and takes effect immediately: inside a bind thunk, a call like `(hl-window-float w)` toggles floating the moment the bind fires. There is no `hl.dispatch()` step and nothing to wrap — the Scheme equivalent of "using a dispatcher" is simply calling the function.
+**Scheme has no dispatcher layer.** Every Scheme action function is called directly and takes effect immediately: inside a bind thunk, a call like `(hl-window-float-set! w)` toggles floating the moment the bind fires. There is no `hl.dispatch()` step and nothing to wrap — the Scheme equivalent of "using a dispatcher" is simply calling the function.
 
 The tables below are **Scheme-first**: each entry names the Scheme function, with the Lua dispatcher it mirrors noted underneath (`from lua hl.dsp.*`). Layout-specific dispatchers are listed in the layout pages (see the sidebar).
 
@@ -16,7 +16,7 @@ The thunk in this snippet triggers the action itself: Scheme action functions ex
 (hl-bind (kbd "s-F")
   (lambda ()
     (let ((w (hl-active-window)))
-      (when w (hl-window-float w)))))
+      (when w (hl-window-float-set! w)))))
 ```
 
 > [!NOTE]
@@ -33,7 +33,7 @@ The thunk in this snippet triggers the action itself: Scheme action functions ex
 | Param type | Description |
 |---|---|
 | window | If not set, defaults to "activewindow". Can be one of window selectors, or a handle |
-| action | If not set, defaults to "toggle". Can be: "toggle", "enable"/"on", "disable"/"off" |
+| action | The optional boolean on toggle-capable setters: no argument → toggle, `#t` → on, `#f` → off |
 | relative | If not set, defaults to "false". Can be: "false", "true" |
 
 ## General
@@ -55,7 +55,7 @@ The thunk in this snippet triggers the action itself: Scheme action functions ex
 | `(hl-window-send-shortcut! mods key [window])` <br> *from lua `hl.dsp.send_shortcut`* | Send a specific shortcut to a window. |
 | `(hl-window-send-key-state! mods key state [window])` <br> *from lua `hl.dsp.send_key_state`* | Same as send-shortcut, but `state` can be controlled with "down"/"up". |
 | `(hl-layout-msg msg)` <br> *from lua `hl.dsp.layout( message )`* | Send a layout message as a string. |
-| `(hl-dpms act [mon])` <br> *from lua `hl.dsp.dpms`* | Toggle monitors on/off (not physically, as in idle-screensaver). `act` is `'toggle`/`'on`/`'off`; `mon` is one monitor or `#f` for all. Do not use with a keybind directly! |
+| `(hl-monitor-power-set! mon [on?])` <br> `(hl-monitor-power? mon)` <br> *from lua `hl.dsp.dpms`* | Switch monitor power (DPMS mode, not physically as in idle-screensaver). `mon` is one monitor or `#f` for all. The optional `on?` encodes the action: no argument → toggle, `#t` → on, `#f` → off. Getter: `hl-monitor-power?`. Do not use with a keybind directly! |
 | `(hl-event! str)` <br> *from lua `hl.dsp.event( string )`* | Send an event to socket2. |
 | `(hl-global! str)` <br> *from lua `hl.dsp.global( string )`* | Activate a D-Bus global shortcut. See [[bind-globals]]. |
 | `(hl-force-idle! seconds)` <br> *from lua `hl.dsp.force_idle`* | Sets elapsed time for all idle timers in seconds, ignoring idle inhibitors. Timers return to normal behavior upon the next activity. Do not use with a keybind directly. |
@@ -68,43 +68,43 @@ The thunk in this snippet triggers the action itself: Scheme action functions ex
 
 ```scheme
 (hl-bind (kbd "x") (lambda ()
-  (hl-after 500 (lambda () (hl-dpms 'off)))))
+  (hl-after 500 (lambda () (hl-monitor-power-set! #f #f)))))
 ```
 
 ## Window
 
-| Function | Description |
-|---|---|
-| `(hl-window-close! [window])` <br> *from lua `hl.dsp.window.close`* | Send a graceful request to close the window. |
-| `(hl-window-kill! [window])` <br> *from lua `hl.dsp.window.kill`* | Kill the process owning the window with a SIGKILL. |
-| `(hl-window-signal! [window] sig)` <br> *from lua `hl.dsp.window.signal`* | Send a POSIX signal to the process owning the window. |
-| `(hl-window-float [window] [action])` <br> *from lua `hl.dsp.window.float`* | Set a window's floating state (`'toggle` default, `'on`, `'off`). |
-| `(hl-window-fullscreen-toggle! [window])` <br> `(hl-window-fullscreen-set! window on?)` <br> *from lua `hl.dsp.window.fullscreen`* | Set a window's fullscreen state. `mode` "maximized" is `(hl-window-maximize-toggle! [window])` / `(hl-window-maximized-set! window on?)`. |
-| `(hl-window-fullscreen-state window internal client [layout-aware])` <br> *from lua `hl.dsp.window.fullscreen_state`* | Set a window's fullscreen state with remote precision — explicit internal and client modes (0 none / 1 max / 2 full). See fullscreen_state below. |
-| `(hl-window-pseudo-toggle! [window])` <br> `(hl-window-pseudo-set! window on?)` <br> *from lua `hl.dsp.window.pseudo`* | Set a window's pseudotiling state. |
-| `(hl-window-move-direction! window dir)` <br> *from lua `hl.dsp.window.move({ direction })`* | Move a window in a direction. `dir` is `'left`, `'right`, `'up` or `'down`. |
-| `(hl-window-workspace-set! window workspace)` <br> *from lua `hl.dsp.window.move({ workspace, follow? })`* | Move a window to a workspace. |
-| `(hl-window-workspace-set! window (hl-monitor-active-workspace mon))` <br> *from lua `hl.dsp.window.move({ monitor, follow? })`* | Move a window to another *monitor* via its active workspace (there is no direct window-to-monitor action — tracked in the project TODO). |
-| `(hl-window-move-xy! window x y [relative])` <br> *from lua `hl.dsp.window.move({ x, y, relative? })`* | Move a window by (relative = true) or to (relative = false) a coordinate. |
-| `(hl-window-group-move-in! window dir)` <br> *from lua `hl.dsp.window.move({ into_group = direction })`* | Move a window into a group in a direction. |
-| `(hl-window-group-move-in-or-create! window dir)` <br> *from lua `hl.dsp.window.move({ into_or_create_group = direction })`* | Move a window into a group in a direction, or create a group if no group exists in that direction. |
-| `(hl-window-group-move-out! window [dir])` <br> *from lua `hl.dsp.window.move({ out_of_group })`* | Move a window out of a group. `#t` for directionless, direction for a direction. |
-| `(hl-window-swap-direction! window dir)` <br> *from lua `hl.dsp.window.swap({ direction })`* | Swap the current window with another one in a given direction. |
-| `(hl-window-swap-with! window other)` <br> *from lua `hl.dsp.window.swap({ target })`* | Swap the current window with another one. |
-| `(hl-window-swap-next! window)` <br> *from lua `hl.dsp.window.swap({ next })`* | Swap the current window with the next one. |
-| `(hl-window-swap-next! window 'prev)` <br> *from lua `hl.dsp.window.swap({ prev })`* | Swap the current window with the previous one. |
-| `(hl-window-center! [window])` <br> *from lua `hl.dsp.window.center`* | Center the current window on screen. |
-| `(hl-window-cycle! ['tiled \| 'floating \| 'prev])` <br> *from lua `hl.dsp.window.cycle_next`* | Focus the next window. Filters with `'tiled` or `'floating`; `'prev` cycles the other way. |
-| `(hl-window-tag-add! window tag)` <br> *from lua `hl.dsp.window.tag`* | Tag a window. |
-| `(hl-window-tags-clear! [window])` <br> *from lua `hl.dsp.window.clear_tags`* | Clear all tags from a window. |
-| `(hl-window-swallow-toggle!)` <br> *from lua `hl.dsp.window.toggle_swallow`* | Toggle all swallowed windows visible. |
-| `(hl-window-pin-toggle! [window])` <br> `(hl-window-pinned-set! window on?)` <br> *from lua `hl.dsp.window.pin`* | Pin a window. |
-| `(hl-window-zorder-set! window mode)` <br> *from lua `hl.dsp.window.alter_zorder`* | `mode` is `'top` or `'bottom`. |
-| `(hl-window-prop-set! window prop val)` <br> *from lua `hl.dsp.window.set_prop`* | Set a window property. |
-| `(hl-window-deny-from-group! [window] [action])` <br> *from lua `hl.dsp.window.deny_from_group`* | Deny a window from entering a group. |
-| `(hl-mouse-action! "drag")` <br> *from lua `hl.dsp.window.drag`* | Begin an interactive drag. To be used with mouse binds. |
-| `(hl-mouse-action! "resize")` <br> *from lua `hl.dsp.window.resize({ keep_aspect_ratio? })`* | Begin an interactive resize. To be used with mouse binds. Overrides window's keep_aspect_ratio prop. |
-| `(hl-window-size-set! window w h [relative])` <br> *from lua `hl.dsp.window.resize({ x, y, relative? })`* | Resize a window. |
+| Function                                                                                                                         | Description                                                                                                                                       |
+| -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `(hl-window-close! [window])` <br> *from lua `hl.dsp.window.close`*                                                              | Send a graceful request to close the window.                                                                                                      |
+| `(hl-window-kill! [window])` <br> *from lua `hl.dsp.window.kill`*                                                                | Kill the process owning the window with a SIGKILL.                                                                                                |
+| `(hl-window-signal! [window] sig)` <br> *from lua `hl.dsp.window.signal`*                                                        | Send a POSIX signal to the process owning the window.                                                                                             |
+| `(hl-window-float-set! [window] [on?])` <br> `(hl-window-floating? [window])` <br> *from lua `hl.dsp.window.float`*                                                    | Set a window's floating state: no `on?` toggles, `#t` floats, `#f` unfloats. Getter: `hl-window-floating?`.                                       |
+| `(hl-window-fullscreen-set! [window] [on?])` <br> `(hl-window-fullscreen-mode window)` <br> `(hl-window-maximized? window)` <br> *from lua `hl.dsp.window.fullscreen`* | Set a window's fullscreen state: no `on?` toggles, `#t`/`#f` set. The maximized variant is `(hl-window-maximized-set! [window] [on?])`; getters are `hl-window-fullscreen-mode` (0/1/2) and `hl-window-maximized?`. |
+| `(hl-window-fullscreen-state window internal client [layout-aware])` <br> *from lua `hl.dsp.window.fullscreen_state`*            | Set a window's fullscreen state with remote precision — explicit internal and client modes (0 none / 1 max / 2 full). See fullscreen_state below. |
+| `(hl-window-pseudo-set! [window] [on?])` <br> `(hl-window-pseudo? [window])` <br> *from lua `hl.dsp.window.pseudo`*                                                  | Set a window's pseudotiling state: no `on?` toggles, `#t`/`#f` set. Getter: `hl-window-pseudo?`.                                                  |
+| `(hl-window-move-direction! window dir)` <br> *from lua `hl.dsp.window.move({ direction })`*                                     | Move a window in a direction. `dir` is `'left`, `'right`, `'up` or `'down`.                                                                       |
+| `(hl-window-workspace-set! window workspace)` <br> *from lua `hl.dsp.window.move({ workspace, follow? })`*                       | Move a window to a workspace.                                                                                                                     |
+| `(hl-window-workspace-set! window (hl-monitor-active-workspace mon))` <br> *from lua `hl.dsp.window.move({ monitor, follow? })`* | Move a window to another *monitor* via its active workspace (there is no direct window-to-monitor action — tracked in the project TODO).          |
+| `(hl-window-position-set! window x y [relative])` <br> *from lua `hl.dsp.window.move({ x, y, relative? })`*                           | Move a window by (relative = true) or to (relative = false) a coordinate.                                                                         |
+| `(hl-window-group-move-in! window dir)` <br> *from lua `hl.dsp.window.move({ into_group = direction })`*                         | Move a window into a group in a direction.                                                                                                        |
+| `(hl-window-group-move-in-or-create! window dir)` <br> *from lua `hl.dsp.window.move({ into_or_create_group = direction })`*     | Move a window into a group in a direction, or create a group if no group exists in that direction.                                                |
+| `(hl-window-group-move-out! window [dir])` <br> *from lua `hl.dsp.window.move({ out_of_group })`*                                | Move a window out of a group. `#t` for directionless, direction for a direction.                                                                  |
+| `(hl-window-swap-direction! window dir)` <br> *from lua `hl.dsp.window.swap({ direction })`*                                     | Swap the current window with another one in a given direction.                                                                                    |
+| `(hl-window-swap-with! window other)` <br> *from lua `hl.dsp.window.swap({ target })`*                                           | Swap the current window with another one.                                                                                                         |
+| `(hl-window-swap-next! window)` <br> *from lua `hl.dsp.window.swap({ next })`*                                                   | Swap the current window with the next one.                                                                                                        |
+| `(hl-window-swap-next! window 'prev)` <br> *from lua `hl.dsp.window.swap({ prev })`*                                             | Swap the current window with the previous one.                                                                                                    |
+| `(hl-window-center! [window])` <br> *from lua `hl.dsp.window.center`*                                                            | Center the current window on screen.                                                                                                              |
+| `(hl-window-cycle! ['tiled \| 'floating \| 'prev])` <br> *from lua `hl.dsp.window.cycle_next`*                                   | Focus the next window. Filters with `'tiled` or `'floating`; `'prev` cycles the other way.                                                        |
+| `(hl-window-tag-add! window tag)` <br> *from lua `hl.dsp.window.tag`*                                                            | Tag a window.                                                                                                                                     |
+| `(hl-window-tags-clear! [window])` <br> *from lua `hl.dsp.window.clear_tags`*                                                    | Clear all tags from a window.                                                                                                                     |
+| `(hl-window-swallow-toggle!)` <br> *from lua `hl.dsp.window.toggle_swallow`*                                                     | Toggle all swallowed windows visible.                                                                                                             |
+| `(hl-window-pinned-set! [window] [on?])` <br> `(hl-window-pinned? [window])` <br> *from lua `hl.dsp.window.pin`*                                                     | Pin a window: no `on?` toggles, `#t` pins, `#f` unpins. Getter: `hl-window-pinned?`.                                                             |
+| `(hl-window-zorder-set! window mode)` <br> *from lua `hl.dsp.window.alter_zorder`*                                               | `mode` is `'top` or `'bottom`.                                                                                                                    |
+| `(hl-window-prop-set! window prop val)` <br> `(hl-window-prop window prop)` <br> *from lua `hl.dsp.window.set_prop`* | Set a window property; read it back with `(hl-window-prop window prop)` — supports `opacity`(+`_inactive`/`_fullscreen`), `border_size`, `rounding`, and the boolean family (`decorate`, `no_blur`, `opaque`, ...) as `#t`/`#f` or a number; `#f` for unknown props. |
+| `(hl-window-deny-from-group-set! [window] [on?])` <br> `(hl-window-deny-from-group? [window])` <br> *from lua `hl.dsp.window.deny_from_group`* | Deny a window from entering a group: no `on?` toggles, `#t`/`#f` set. Getter: `hl-window-deny-from-group?` (its group's denied state). |
+| `(hl-mouse-action! "drag")` <br> *from lua `hl.dsp.window.drag`*                                                                 | Begin an interactive drag. To be used with mouse binds.                                                                                           |
+| `(hl-mouse-action! "resize")` <br> *from lua `hl.dsp.window.resize({ keep_aspect_ratio? })`*                                     | Begin an interactive resize. To be used with mouse binds. Overrides window's keep_aspect_ratio prop.                                              |
+| `(hl-window-size-set! window w h [relative])` <br> *from lua `hl.dsp.window.resize({ x, y, relative? })`*                        | Resize a window.                                                                                                                                  |
 
 Window arguments are opaque handles — get one from `(hl-active-window)`, `(hl-windows)` or a window event.
 
@@ -116,21 +116,21 @@ Window arguments are opaque handles — get one from `(hl-active-window)`, `(hl-
 | `(hl-workspace-name-set! workspace name)` <br> *from lua `hl.dsp.workspace.rename`* | Rename a workspace. The workspace's identity doesn't change, only the display name. Config actions will still refer to it by what it was created as. |
 | `(hl-workspace-monitor-set! workspace monitor)` <br> *from lua `hl.dsp.workspace.move`* | Move a workspace to a monitor. |
 | `(hl-monitor-swap! monitor1 monitor2)` <br> *from lua `hl.dsp.workspace.swap_monitors`* | Swap current workspaces of two monitors. |
-| `(hl-workspace-special-toggle! name)` <br> *from lua `hl.dsp.workspace.toggle_special`* | Toggle a special workspace by name. The explicit set form, opening (creating on demand) or closing on a specific monitor, is `(hl-monitor-special-workspace-set! MON WS-OR-#F)`. |
+| `(hl-workspace-special-set! name [on?])` <br> *from lua `hl.dsp.workspace.toggle_special`* | Open (creating on demand), close — or with no `on?`, toggle — a named special workspace on the focused monitor. The monitor-scoped explicit form is `(hl-monitor-workspace-special-set! MON WS-OR-#F)`. |
 
 ## Group
 
 | Function | Description |
 |---|---|
-| `(hl-group-toggle! [window])` <br> `(hl-group-set! window on?)` <br> *from lua `hl.dsp.group.toggle`* | Toggle a group. |
+| `(hl-window-group-set! window [on?])` <br> `(hl-window-group? window)` <br> *from lua `hl.dsp.group.toggle`* | Toggle/set whether a window is in a group (WINDOW mandatory, `#f` for the active window). Membership getter: `hl-window-group?`. |
 | `(hl-group-cycle! [window])` <br> *from lua `hl.dsp.group.next`* | Switch to the next window in a group. |
 | `(hl-group-cycle! [window] 'prev)` <br> *from lua `hl.dsp.group.prev`* | Switch to the previous window in a group. |
 | `(hl-group-window-active! [window] index)` <br> *from lua `hl.dsp.group.active`* | Switch to a window in a group, indexed. |
 | `(hl-group-window-move-next! [window] ['prev])` <br> *from lua `hl.dsp.group.move_window`* | Move a window in the group order. |
-| `(hl-group-lock! act)` <br> *from lua `hl.dsp.group.lock`* | Lock a group. |
-| `(hl-group-lock-active! act)` <br> *from lua `hl.dsp.group.lock_active`* | Lock the active group. |
+| `(hl-groups-lock-set! [on?])` <br> `(hl-groups-locked?)` <br> *from lua `hl.dsp.group.lock`* | Lock/unlock **all** groups compositor-wide — a global switch, no window involved. Getter: `hl-groups-locked?`. |
+| `(hl-window-group-lock-set! window [on?])` <br> `(hl-window-group-lock? window)` <br> *from lua `hl.dsp.group.lock_active`* | Lock/unlock the group containing a window (WINDOW mandatory, `#f` for the active window; no group → no-op). Getter: `hl-window-group-lock?`. |
 
-`act` is `'toggle`, `'on` or `'off`.
+For all of the above, the optional boolean encodes the action: **no argument → toggle, `#t` → on, `#f` → off**.
 
 ## Cursor
 
@@ -143,16 +143,16 @@ The position can also be queried with `(hl-cursor-pos)`.
 
 ## Grouped (tabbed) windows
 
-Hyprland allows you to make a group from the current active window with `hl-group-toggle!` (the group toggle dispatcher).
+Hyprland allows you to make a group from the current active window with `hl-window-group-set!` (the group toggle dispatcher).
 
 A group is like i3wm's "tabbed" container. It takes the space of one window, and you can toggle the windows within it.
 
-You can lock a group with `hl-group-lock!` in order to stop new windows from entering this group.
+You can lock all groups globally with `(hl-groups-lock-set! #t)`, or lock just the group containing a window with `(hl-window-group-lock-set! w #t)`.
 
-You can prevent a window from being added to a group or becoming a group with `hl-window-deny-from-group!`.
+You can prevent a window from being added to a group or becoming a group with `hl-window-deny-from-group-set!`.
 
 > [!NOTE]
-> **Scheme equivalents for group moves:** `into_group` → `(hl-window-group-move-in! window dir)`; `out_of_group` → `(hl-window-group-move-out! window dir)`; `into_or_create_group` → `(hl-window-group-move-in-or-create! window dir)`; `deny_from_group` → `(hl-window-deny-from-group! window)`.
+> **Scheme equivalents for group moves:** `into_group` → `(hl-window-group-move-in! window dir)`; `out_of_group` → `(hl-window-group-move-out! window dir)`; `into_or_create_group` → `(hl-window-group-move-in-or-create! window dir)`; `deny_from_group` → `(hl-window-deny-from-group-set! window)`.
 
 ## Special workspaces
 
@@ -163,8 +163,8 @@ A special workspace is what is called a "scratchpad" in some other places. It is
 
 | Function | Description |
 |---|---|
-| `(hl-workspace-special-toggle! name)` <br> *from lua `hl.dsp.workspace.toggle_special`* | Toggle a special workspace by name on the focused monitor. |
-| `(hl-monitor-special-workspace-set! monitor workspace-or-#f)` <br> *from lua `mon:set_special_workspace`* | Explicit set: open the special workspace on MON (creating it when missing); `#f` closes whatever is open there. |
+| `(hl-workspace-special-set! name [on?])` <br> *from lua `hl.dsp.workspace.toggle_special`* | Open/close/toggle a named special workspace on the focused monitor: no `on?` toggles, `#t` opens, `#f` closes. |
+| `(hl-monitor-workspace-special-set! monitor workspace-or-#f)` <br> *from lua `mon:set_special_workspace`* | Explicit set: open the special workspace on MON (creating it when missing); `#f` closes whatever is open there. |
 | `(hl-window-workspace-set! window "special:magic")` <br> *from lua `hl.dsp.window.move({ workspace })`* | Move a window to a named special workspace (created if missing). |
 
 > [!NOTE]
@@ -192,7 +192,7 @@ Some props are set according to applied window-rule values:
 ## fullscreen_state
 
 > [!NOTE]
-> **Scheme:** `(hl-window-fullscreen-state window internal client [layout-aware])` — explicit internal and client modes (0 none / 1 max / 2 full). The toggles `(hl-window-fullscreen-toggle! window)` and `(hl-window-maximize-toggle! window)` also exist.
+> **Scheme:** `(hl-window-fullscreen-state window internal client [layout-aware])` — explicit internal and client modes (0 none / 1 max / 2 full). For toggling/boolean convenience, `(hl-window-fullscreen-set! window [on?])` and `(hl-window-maximized-set! window [on?])` wrap the fullscreen (2) and maximized (1) modes.
 
 The `fullscreen_state` dispatcher decouples the state that Hyprland maintains for a window from the fullscreen state that is communicated to the client.
 

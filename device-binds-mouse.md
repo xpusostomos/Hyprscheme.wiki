@@ -50,7 +50,7 @@ A click-only bind you can use today:
 
 ```scheme
 ;; ALT + LMB (click): Floats the active window by clicking.
-(hl-bind (kbd "A-<down-mouse-1>") (lambda () (hl-window-float (hl-active-window))) 'mouse #t 'click #t)
+(hl-bind (kbd "A-<down-mouse-1>") (lambda () (hl-window-float-set! (hl-active-window))) 'mouse #t 'click #t)
 ```
 
 You can also bind mouse wheel events with `mouse_up` and `mouse_down` (or `mouse_left` and `mouse_right` if your mouse supports horizontal scrolling). The wheel buttons have no emacs shorthand, so use `hl-kbd` or a literal token list:

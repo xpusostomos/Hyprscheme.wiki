@@ -44,7 +44,7 @@ In Scheme:
 > In Scheme:
 
 ```scheme
-(hl-bind (kbd "s-P") (lambda () (hl-window-pseudo-toggle! #f)))
+(hl-bind (kbd "s-P") (lambda () (hl-window-pseudo-set! #f)))
 ```
 
 ## Layout Messages

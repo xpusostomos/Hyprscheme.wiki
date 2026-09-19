@@ -55,7 +55,7 @@ The supported fields for the `match` table are:
 
 > [!NOTE]
 > [!NOTE]
-> **Not yet available in Scheme.** This workaround hinges on a window **title-change event**, which Scheme does not have yet — the current event list (see [[events]]) covers window open/close, title-less window state, workspace activation and submaps, but not titles. The float-with-explicit-action part exists as `(hl-window-float w 'on)` (tracked in the project TODO).
+> **Not yet available in Scheme.** This workaround hinges on a window **title-change event**, which Scheme does not have yet — the current event list (see [[events]]) covers window open/close, title-less window state, workspace activation and submaps, but not titles. The float part exists as `(hl-window-float-set! w)` / `(hl-window-float-set! w #t)` (tracked in the project TODO).
 
 Static effects are evaluated once when the window is opened and never again. This essentially means that it is always the `initialTitle` and `initialClass` which will be found when matching on `title` and `class`, respectively.
 

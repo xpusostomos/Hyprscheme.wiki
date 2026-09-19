@@ -12,8 +12,8 @@ Hyprscheme gives you the full Chez Scheme standard library plus the `hl-` API to
 (hl-bind (kbd "s-X") (lambda ()
   (let ((w (hl-active-window)))
     (if (and w (equal? (hl-window-title w) "htop"))
-        (if (not (hl-window-floating? w)) (hl-window-float w))
-        (hl-window-float w)))))
+        (if (not (hl-window-floating? w)) (hl-window-float-set! w))
+        (hl-window-float-set! w)))))
 ```
 
 ### Convenience functions
@@ -28,7 +28,7 @@ The following query and action functions are available:
 - `(hl-cursor-pos)` — `(x . y)`, or `#f`
 - `(hl-current-submap)` — active submap name (empty string for none)
 - `(hl-exec CMD)` — spawn an asynchronous process, so there is no need for `& disown` at the end
-- window accessors and actions: `(hl-window-title w)`, `(hl-window-class w)`, `(hl-window-workspace w)`, `(hl-window-monitor w)`, `(hl-window-floating? w)`, `(hl-window-size w)`, `(hl-window-pid w)`, `(hl-window-focus! w)`, `(hl-window-float w)`, `(hl-window-close! w)`, `(hl-window-workspace-set! w NAME)`, `(hl-window-fullscreen w)`, `(hl-window-maximize w)`, `(hl-window-alive? w)`, `(hl-window=? a b)` — see [[binds]] and [[code-snippets]]
+- window accessors and actions: `(hl-window-title w)`, `(hl-window-class w)`, `(hl-window-workspace w)`, `(hl-window-monitor w)`, `(hl-window-floating? w)`, `(hl-window-size w)`, `(hl-window-pid w)`, `(hl-window-focus! w)`, `(hl-window-float-set! w)`, `(hl-window-close! w)`, `(hl-window-workspace-set! w NAME)`, `(hl-window-fullscreen-mode w)`, `(hl-window-fullscreen-set! w)`, `(hl-window-alive? w)`, `(hl-window=? a b)` — see [[binds]] and [[code-snippets]]
 
 Windows are identified by **handles** returned from queries and events, not by selectors. Each call that hands out a window returns a NEW handle for the same window — compare with `(hl-window=? a b)`. A handle goes stale when its window closes; check with `(hl-window-alive? w)`.
 
@@ -80,9 +80,9 @@ You can spawn timers with two functions:
 
 ```scheme
 (define t (hl-repeat 10000 (lambda () (print "tick"))))
-(hl-timer-set-enabled t #f)   ; pause
+(hl-timer-enabled-set! t #f)   ; pause
 (hl-timer-enabled? t)         ; => #f
-(hl-timer-set-enabled t #t)   ; resume
+(hl-timer-enabled-set! t #t)   ; resume
 (hl-timer-set-timeout t 2000) ; re-tune live
 ```
 

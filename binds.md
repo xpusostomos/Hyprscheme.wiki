@@ -47,7 +47,7 @@ There is no two-string shorthand: the parser interprets nothing, and modifiers l
 (hl-bind (kbd "s-S-x") (lambda ()
   ;; more logic...
   (let ((w (hl-active-window)))
-    (when w (hl-window-float w)))))
+    (when w (hl-window-float-set! w)))))
 ```
 
 ## Key specification helpers
@@ -127,7 +127,7 @@ You can trigger multiple actions with the same keybind by putting them all in th
 ;; notify and float the focused window with one press
 (hl-bind (kbd "s-Tab") (lambda ()
   (let ((w (hl-active-window)))
-    (when w (hl-window-float w)))
+    (when w (hl-window-float-set! w)))
   (hl-exec "notify-send 'toggled'")))
 ```
 

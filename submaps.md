@@ -52,7 +52,7 @@ You can also set the same keybind to perform multiple actions, such as floating 
 
 (hl-submap "resize" (lambda ()
     (hl-bind (kbd "F") (lambda ()
-        (hl-window-float (hl-active-window))
+        (hl-window-float-set! (hl-active-window))
         (hl-exit-submap)))))
 ```
 
@@ -111,7 +111,7 @@ Chaining works with the optional third argument: `(hl-submap NAME THUNK NEXT)` â
 
 ```scheme
 (hl-submap "group" (lambda ()
-  (hl-bind (kbd "g") (lambda () (hl-group-toggle! #f)) 'description "Toggle group"))
+  (hl-bind (kbd "g") (lambda () (hl-window-group-set! #f)) 'description "Toggle group"))
   "reset") ; binds here return to the default submap after dispatch
 ```
 

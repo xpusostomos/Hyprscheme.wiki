@@ -203,7 +203,7 @@ In Scheme, the whole recipe translates:
     (define (map-g key thunk description)
       (hl-bind (list key) (lambda () (thunk) (hl-exit-submap)) 'description description))
 
-    (map-g "g" (lambda () (hl-group-toggle! #f)) "Toggle window group")
+    (map-g "g" (lambda () (hl-window-group-set! #f)) "Toggle window group")
 
     (map-g "h" (lambda () (hl-window-into-group #f "l")) "Move window into a group on the left")
     (map-g "j" (lambda () (hl-window-into-group #f "d")) "Move window into a group on the bottom")
@@ -218,7 +218,7 @@ In Scheme, the whole recipe translates:
     (map-g "f" (lambda () (hl-group-move-window #f)) "Move window forward in the group order")
     (map-g "b" (lambda () (hl-group-move-window #f 'prev)) "Move window backward in the group order")
 
-    (map-g "t" (lambda () (hl-group-lock-active 'toggle)) "Toggle group lock")
+    (map-g "t" (lambda () (hl-window-group-lock-set!)) "Toggle group lock")
 
     ;; focus group member 1-9, 0
     (let loop ((i 1))
