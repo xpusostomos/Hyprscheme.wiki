@@ -14,7 +14,7 @@ For live event handling, see the [[events]] page.
 Evaluate Scheme forms in the running compositor and print the last value — the Scheme counterpart of `eval`/`repl`:
 
 ```sh
-hyprctl scheme '(hl-window-move-to-workspace (hl-active-window) "3")'
+hyprctl scheme '(hl-window-workspace-set! (hl-active-window) "3")'
 hyprctl scheme '(map hl-window-class (hl-windows))'
 ```
 

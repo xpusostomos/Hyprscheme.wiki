@@ -15,7 +15,7 @@ Permission rules are declared with `hl-permission`:
 (hl-permission "/usr/bin/grim" 'screencopy 'allow)
 ```
 
-Type is one of `screencopy`, `cursorpos`, `plugin`, `keyboard`, `input-capture`; mode is `allow`, `ask`, or `deny`. `enforce_permissions` is a config option — set it with `(hl-config "ecosystem:enforce_permissions" #t)`.
+Type is one of `screencopy`, `cursorpos`, `plugin`, `keyboard`, `input-capture`; mode is `allow`, `ask`, or `deny`. `enforce_permissions` is a config option — set it with `(hl-config-add! "ecosystem:enforce_permissions" #t)`.
 
 > [!IMPORTANT]
 > Permission rules only take effect **at startup** — declaring one from a running session reports exactly that (same as the Lua config; the permission system requires a restart for security reasons).
@@ -92,7 +92,7 @@ When rendering the configuration with Nix itself, string interpolation can also 
 
 ### BSD
 
-On some **BSD** systems paths might not work. In such cases, you might want to disable permissions altogether, with `(hl-config "ecosystem:enforce_permissions" #f)`.
+On some **BSD** systems paths might not work. In such cases, you might want to disable permissions altogether, with `(hl-config-add! "ecosystem:enforce_permissions" #f)`.
 
 Otherwise, you will have no *config* control over permissions (popups will still work, although they will not show paths, and "remember" will not be available).
 

@@ -9,7 +9,7 @@ The Scheme config is loaded by the Hyprscheme plugin from
 
 > [!NOTE]
 > Config options (general, decoration, input, ...) are set from Scheme with
-> `(hl-config KEY VALUE)` — see [[config-options]]. Scheme owns scripting:
+> `(hl-config-add! KEY VALUE)` — see [[config-options]]. Scheme owns scripting:
 > binds, timers, layouts, events, queries and state.
 
 You can pass arguments while starting Hyprland (`start-hyprland`), but you must pass your arguments after `--`. For instance, to use `--config` (or `-c`) to make Hyprland load a non-default config, you might use `start-hyprland -- --config ~/myRices/medium_rare/hyprland.scm`.

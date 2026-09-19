@@ -11,62 +11,60 @@ You can bind mouse buttons by prefixing a keycode with `mouse:`. Common mouse bu
 - Right Mouse Button: 273
 - Middle Mouse Button: 274
 
+Bind examples below use the emacs-style `kbd` helper (see [[binds]]); the Lua-style `(hl-kbd …)` helper works the same way.
+
 ```scheme
-;; Bind SUPER + LMB to launch kitty terminal.
-(hl-bind "SUPER" "mouse:272" (lambda () (hl-exec "kitty")))
+;; Bind SUPER + LMB to launch kitty terminal using emacs key format
+(hl-bind (kbd "s-<down-mouse-1>") (lambda () (hl-exec "kitty")))
+;; This code is equivilent using the Hyprland native format
+(hl-bind (hl-kbd "SUPER + mouse:272") (lambda () (hl-exec "kitty")))
 ```
 
 ## Movement
 
-Some dispatchers rely on mouse movement and need to have `mouse` flag set to `true`
+Some actions rely on mouse movement and need the `'mouse` bind flag set to `#t`.
 
-| Name | Description |
+| Function | Description |
 |---|---|
-| window.drag() | moves the active window |
-| window.resize() | resizes the active window |
-| window.resize({ keep_aspect_ratio }) | resizes the active window, overriding the window’s keep_aspect_ratio prop temporarily |
+| `(hl-mouse-action! "drag")` | Move the active window while the button is held. |
+| `(hl-mouse-action! "resize")` | Resize the active window while the button is held. |
 
-> [!NOTE]
-> Drag-to-move and drag-to-resize binds are available — `(hl-mouse-action! "drag")` and `(hl-mouse-action! "resize")` inside a mouse bind:
+Drag-to-move and drag-to-resize binds:
 
 ```scheme
 ;; SUPER + LMB: drag to move the window under the cursor
-(hl-bind "SUPER" "mouse:272" (lambda () (hl-mouse-action! "drag")) 'mouse #t)
+(hl-bind (kbd "s-<down-mouse-1>") (lambda () (hl-mouse-action! "drag")) 'mouse #t)
 ;; SUPER + RMB: drag to resize it
-(hl-bind "SUPER" "mouse:273" (lambda () (hl-mouse-action! "resize")) 'mouse #t)
+(hl-bind (kbd "s-<down-mouse-3>") (lambda () (hl-mouse-action! "resize")) 'mouse #t)
 ```
 
 The `'mouse`, `'click` and `'drag` bind options also exist (`'click` and `'drag` are mutually exclusive).
 
-`binds.drag_threshold` config option can be used to differentiate between clicks and drags with the same button:
-
-> [!NOTE]
-In Scheme:
+`binds:drag_threshold` config option can be used to differentiate between clicks and drags with the same button:
 
 ```scheme
-(hl-config "binds:drag_threshold" 10)
+(hl-config-add! "binds:drag_threshold" 10)
 ```
 
 A click-only bind you can use today:
 
 ```scheme
 ;; ALT + LMB (click): Floats the active window by clicking.
-(hl-bind "ALT" "mouse:272" (lambda () (hl-window-float (hl-active-window))) 'mouse #t 'click #t)
+(hl-bind (kbd "A-<down-mouse-1>") (lambda () (hl-window-float (hl-active-window))) 'mouse #t 'click #t)
 ```
 
-You can also bind mouse wheel events with `mouse_up` and `mouse_down` (or `mouse_left` and `mouse_right` if your mouse supports horizontal scrolling):
-
-> [!NOTE]
-> In Scheme:
+You can also bind mouse wheel events with `mouse_up` and `mouse_down` (or `mouse_left` and `mouse_right` if your mouse supports horizontal scrolling). The wheel buttons have no emacs shorthand, so use `hl-kbd` or the two-string form:
 
 ```scheme
-(hl-bind "SUPER" "mouse:276" (lambda () (hl-focus-workspace 3)))
+;; SUPER + wheel-up: focus workspace 3
+(hl-bind (hl-kbd "SUPER+mouse:276") (lambda () (hl-workspace-focus! 3)))
+;; equivalently: (hl-bind "SUPER" "mouse:276" (lambda () (hl-workspace-focus! 3)))
 ```
 
-Selectors work in binds too — e.g. scroll-wheel focus cycling with `(hl-window-from ...)` + `(hl-window-focus ...)`.
+Selectors work in binds too — e.g. scroll-wheel focus cycling with `(hl-window-from ...)` + `(hl-window-focus! ...)`.
 
 > [!NOTE]
-> There is a cooldown between consecutive scroll events. You can control this with the `binds.scroll_event_delay` config value.
+> There is a cooldown between consecutive scroll events. You can control this with the `binds:scroll_event_delay` config value.
 
 ---
 

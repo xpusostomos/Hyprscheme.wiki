@@ -42,7 +42,7 @@ The thunk in this snippet triggers the action itself: Scheme action functions ex
 |---|---|
 | `(hl-exec-shell! cmd)` <br> *from lua `hl.dsp.exec_cmd`* | Execute a command through `/bin/sh -c`. The `rules` parameter is spelled `(hl-exec-shell-with-rules! "[rules] cmd")` — the classic inline exec-rules syntax, parsed the same way. |
 | `(hl-exec! cmd)` <br> *from lua `hl.dsp.exec_raw`* | Execute a raw command: no shell, execvp-style (space-split). |
-| `(hl-focus-direction-set! dir)` <br> *from lua `hl.dsp.focus({ direction })`* | Move the focus in a direction. |
+| `(hl-focus-direction-set! dir)` <br> *from lua `hl.dsp.focus({ direction })`* | Move the focus in a direction. `dir` is `l`/`r`/`u`/`d` — or `'left`/`'right`/`'up`/`'down`. |
 | `(hl-monitor-focus! mon)` <br> *from lua `hl.dsp.focus({ monitor })`* | Move the focus to a monitor. |
 | `(hl-workspace-focus! ws)` <br> *from lua `hl.dsp.focus({ workspace })`* | Move the focus to a workspace. |
 | `(hl-window-focus! w)` <br> *from lua `hl.dsp.focus({ window })`* | Move the focus to a window. |
@@ -55,7 +55,7 @@ The thunk in this snippet triggers the action itself: Scheme action functions ex
 | `(hl-window-send-shortcut! mods key [window])` <br> *from lua `hl.dsp.send_shortcut`* | Send a specific shortcut to a window. |
 | `(hl-window-send-key-state! mods key state [window])` <br> *from lua `hl.dsp.send_key_state`* | Same as send-shortcut, but `state` can be controlled with "down"/"up". |
 | `(hl-layout-msg msg)` <br> *from lua `hl.dsp.layout( message )`* | Send a layout message as a string. |
-| `(hl-dpms act [mon])` <br> *from lua `hl.dsp.dpms`* | Toggle monitors on/off (not physically, as in idle-screensaver). Do not use with a keybind directly! |
+| `(hl-dpms act [mon])` <br> *from lua `hl.dsp.dpms`* | Toggle monitors on/off (not physically, as in idle-screensaver). `act` is `'toggle`/`'on`/`'off`; `mon` is one monitor or `#f` for all. Do not use with a keybind directly! |
 | `(hl-event! str)` <br> *from lua `hl.dsp.event( string )`* | Send an event to socket2. |
 | `(hl-global! str)` <br> *from lua `hl.dsp.global( string )`* | Activate a D-Bus global shortcut. See [[bind-globals]]. |
 | `(hl-force-idle! seconds)` <br> *from lua `hl.dsp.force_idle`* | Sets elapsed time for all idle timers in seconds, ignoring idle inhibitors. Timers return to normal behavior upon the next activity. Do not use with a keybind directly. |
@@ -82,7 +82,7 @@ The thunk in this snippet triggers the action itself: Scheme action functions ex
 | `(hl-window-fullscreen-toggle! [window])` <br> `(hl-window-fullscreen-set! window on?)` <br> *from lua `hl.dsp.window.fullscreen`* | Set a window's fullscreen state. `mode` "maximized" is `(hl-window-maximize-toggle! [window])` / `(hl-window-maximized-set! window on?)`. |
 | `(hl-window-fullscreen-state window internal client [layout-aware])` <br> *from lua `hl.dsp.window.fullscreen_state`* | Set a window's fullscreen state with remote precision — explicit internal and client modes (0 none / 1 max / 2 full). See fullscreen_state below. |
 | `(hl-window-pseudo-toggle! [window])` <br> `(hl-window-pseudo-set! window on?)` <br> *from lua `hl.dsp.window.pseudo`* | Set a window's pseudotiling state. |
-| `(hl-window-move-direction! window dir)` <br> *from lua `hl.dsp.window.move({ direction })`* | Move a window in a direction. |
+| `(hl-window-move-direction! window dir)` <br> *from lua `hl.dsp.window.move({ direction })`* | Move a window in a direction. `dir` is `l`/`r`/`u`/`d` — or `'left`/`'right`/`'up`/`'down`. |
 | `(hl-window-workspace-set! window workspace)` <br> *from lua `hl.dsp.window.move({ workspace, follow? })`* | Move a window to a workspace. |
 | `(hl-window-workspace-set! window (hl-monitor-active-workspace mon))` <br> *from lua `hl.dsp.window.move({ monitor, follow? })`* | Move a window to another *monitor* via its active workspace (there is no direct window-to-monitor action — tracked in the project TODO). |
 | `(hl-window-move-xy! window x y [relative])` <br> *from lua `hl.dsp.window.move({ x, y, relative? })`* | Move a window by (relative = true) or to (relative = false) a coordinate. |
@@ -94,12 +94,12 @@ The thunk in this snippet triggers the action itself: Scheme action functions ex
 | `(hl-window-swap-next! window)` <br> *from lua `hl.dsp.window.swap({ next })`* | Swap the current window with the next one. |
 | `(hl-window-swap-next! window 'prev)` <br> *from lua `hl.dsp.window.swap({ prev })`* | Swap the current window with the previous one. |
 | `(hl-window-center! [window])` <br> *from lua `hl.dsp.window.center`* | Center the current window on screen. |
-| `(hl-window-cycle! [tiled \| floating])` <br> *from lua `hl.dsp.window.cycle_next`* | Focus the next window. |
+| `(hl-window-cycle! ['tiled \| 'floating \| 'prev])` <br> *from lua `hl.dsp.window.cycle_next`* | Focus the next window. Filters with `'tiled` or `'floating`; `'prev` cycles the other way. |
 | `(hl-window-tag-add! window tag)` <br> *from lua `hl.dsp.window.tag`* | Tag a window. |
 | `(hl-window-tags-clear! [window])` <br> *from lua `hl.dsp.window.clear_tags`* | Clear all tags from a window. |
 | `(hl-window-swallow-toggle!)` <br> *from lua `hl.dsp.window.toggle_swallow`* | Toggle all swallowed windows visible. |
 | `(hl-window-pin-toggle! [window])` <br> `(hl-window-pinned-set! window on?)` <br> *from lua `hl.dsp.window.pin`* | Pin a window. |
-| `(hl-window-zorder-set! window mode)` <br> *from lua `hl.dsp.window.alter_zorder`* | Mode can be "top" or "bottom". |
+| `(hl-window-zorder-set! window mode)` <br> *from lua `hl.dsp.window.alter_zorder`* | `mode` is `'top` or `'bottom`. |
 | `(hl-window-prop-set! window prop val)` <br> *from lua `hl.dsp.window.set_prop`* | Set a window property. |
 | `(hl-window-deny-from-group! [window] [action])` <br> *from lua `hl.dsp.window.deny_from_group`* | Deny a window from entering a group. |
 | `(hl-mouse-action! "drag")` <br> *from lua `hl.dsp.window.drag`* | Begin an interactive drag. To be used with mouse binds. |

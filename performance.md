@@ -25,7 +25,7 @@ Set `decoration:blur:enabled` to `false` to disable fancy, but hungry effects.
 In Scheme:
 
 ```scheme
-(hl-config "decoration:blur:enabled" #f)
+(hl-config-add! "decoration:blur:enabled" #f)
 ```
 
 ## My games work poorly, especially Proton ones

@@ -9,8 +9,7 @@ Code snippets provided on this page may prove useful as inspiration or straight-
 ```scheme
 (define (layout-bind table)
   (lambda ()
-    (let* ((info   (hl-workspace-info (hl-active-workspace)))
-           (layout (and info (cdr (assq 'layout info)))))
+    (let ((layout (hl-workspace-tiled-layout (hl-active-workspace))))
       (let ((msg (and layout (cdr (or (assq (string->symbol layout) table)
                                       (assq 'other table))))))
         (when msg (hl-layout-msg msg))))))
@@ -32,13 +31,13 @@ This approach uses special workspaces to mimic the “minimize window” functio
       ;; restore: move tagged windows back, clear the tag
       (let loop ((wins (filter (lambda (w) (hl-window-alive? w)) (hl-workspace-windows "special:minimized"))))
         (unless (null? wins)
-          (hl-window-move-to-workspace (car wins) (hl-active-workspace))
+          (hl-window-workspace-set! (car wins) (hl-active-workspace))
           (loop (cdr wins))))
       ;; minimize: tag the focused window, park it in the special workspace
       (let ((w (hl-active-window)))
         (when w
-          (hl-window-tag w "minimized")
-          (hl-window-move-to-workspace w "special:minimized"))))))
+          (hl-window-tag-add! w "minimized")
+          (hl-window-workspace-set! w "special:minimized"))))))
 ```
 
 One keybind handles one window at a time, like the upstream note says.
@@ -48,12 +47,12 @@ One keybind handles one window at a time, like the upstream note says.
 To replicate “smart gaps”/“no gaps when only” from other WMs/compositors:
 
 ```scheme
-(hl-workspace-rule "w[tv1]" '((gaps_out . 0) (gaps_in . 0)))
-(hl-workspace-rule "f[1]" '((gaps_out . 0) (gaps_in . 0)))
-(hl-window-rule #f '((match . ((floating . #f) (workspace . "w[tv1]"))) (border_size . 0)))
-(hl-window-rule #f '((match . ((floating . #f) (workspace . "w[tv1]"))) (rounding . 0)))
-(hl-window-rule #f '((match . ((floating . #f) (workspace . "f[1]"))) (border_size . 0)))
-(hl-window-rule #f '((match . ((floating . #f) (workspace . "f[1]"))) (rounding . 0)))
+(hl-workspace-rule-add! "w[tv1]" '((gaps_out . 0) (gaps_in . 0)))
+(hl-workspace-rule-add! "f[1]" '((gaps_out . 0) (gaps_in . 0)))
+(hl-window-rule-add! #f '((match . ((floating . #f) (workspace . "w[tv1]"))) (border_size . 0)))
+(hl-window-rule-add! #f '((match . ((floating . #f) (workspace . "w[tv1]"))) (rounding . 0)))
+(hl-window-rule-add! #f '((match . ((floating . #f) (workspace . "f[1]"))) (border_size . 0)))
+(hl-window-rule-add! #f '((match . ((floating . #f) (workspace . "f[1]"))) (rounding . 0)))
 ```
 
 #### Smart gaps (ignoring special workspaces)
@@ -63,8 +62,8 @@ You can combine workspace selectors for more fine-grained control, for example, 
 The special-workspace-ignoring variant combines workspace selectors the same way:
 
 ```scheme
-(hl-workspace-rule "w[tv1]s[false]" '((gaps_out . 0) (gaps_in . 0)))
-(hl-workspace-rule "f[1]s[false]" '((gaps_out . 0) (gaps_in . 0)))
+(hl-workspace-rule-add! "w[tv1]s[false]" '((gaps_out . 0) (gaps_in . 0)))
+(hl-workspace-rule-add! "f[1]s[false]" '((gaps_out . 0) (gaps_in . 0)))
 ```
 
 ### Float browsers’ extension windows
@@ -81,7 +80,7 @@ Tor Browser and Mullvad Browser open at a window size shared by all their users,
 Float them so they keep their default size:
 
 ```scheme
-(hl-window-rule "privacy-browsers-float"
+(hl-window-rule-add! "privacy-browsers-float"
   '((match . ((class . "^(Tor Browser|Mullvad Browser)$")))
     (float . #t)
     (center . #t)
@@ -101,8 +100,8 @@ You can make your configs conditional by checking the Hyprland version, e.g.:
 
 ```scheme
 (if (equal? (hl-version) "0.55.2")
-    (hl-config "general:changed_property" "value")
-    (hl-notify (string-append "You're using: " (hl-version)) 10000))
+    (hl-config-add! "general:changed_property" "value")
+    (hl-notify! (string-append "You're using: " (hl-version)) 10000))
 ```
 
 ### “Starts with” helper function
@@ -122,13 +121,13 @@ Easily toggling animations and other effects with a bind could be useful for tem
   (if (equal? (hl-config-get "animations:enabled") #f)
       (hl-exec "hyprctl reload")   ; game mode off — restore defaults
       (begin
-        (hl-config "general:gaps_in" 0)
-        (hl-config "general:gaps_out" 0)
-        (hl-config "general:border_size" 0)
-        (hl-config "animations:enabled" #f)
-        (hl-config "decoration:shadow:enabled" #f)
-        (hl-config "decoration:blur:enabled" #f)
-        (hl-config "decoration:rounding" 0)))))
+        (hl-config-add! "general:gaps_in" 0)
+        (hl-config-add! "general:gaps_out" 0)
+        (hl-config-add! "general:border_size" 0)
+        (hl-config-add! "animations:enabled" #f)
+        (hl-config-add! "decoration:shadow:enabled" #f)
+        (hl-config-add! "decoration:blur:enabled" #f)
+        (hl-config-add! "decoration:rounding" 0)))))
 ```
 
 ### Per workspace layouts
@@ -136,8 +135,8 @@ Easily toggling animations and other effects with a bind could be useful for tem
 You can use workspace rules to set per-workspace layouts:
 
 ```scheme
-(hl-workspace-rule "2" '((layout . "scrolling")))
-(hl-workspace-rule "3" '((layout . "dwindle")))
+(hl-workspace-rule-add! "2" '((layout . "scrolling")))
+(hl-workspace-rule-add! "3" '((layout . "dwindle")))
 ```
 
 ### Cycle layout for current workspace
@@ -148,8 +147,7 @@ To change the layout of the current workspace, you can use this bind:
 (hl-bind "SUPER" "tab" (lambda ()
   (let* ((layouts '("scrolling" "dwindle" "master" "monocle"))
          (current (hl-active-workspace))
-         (info    (and current (hl-workspace-info current)))
-         (now     (and info (cdr (assq 'layout info)))))
+         (now     (and current (hl-workspace-tiled-layout current))))
     (let loop ((rest layouts) (prev "dwindle"))
       (cond ((null? rest)
              (hl-workspace-rule current '((layout . "dwindle"))))
@@ -166,13 +164,13 @@ These binds adjust the zoom factor, which zooms into your entire screen and move
 ```scheme
 (hl-bind "SUPER" "PLUS" (lambda ()
   (let ((current (or (hl-config-get "cursor:zoom_factor") 1)))
-    (when (< current 3) (hl-config "cursor:zoom_factor" (+ current 0.25))))))
+    (when (< current 3) (hl-config-add! "cursor:zoom_factor" (+ current 0.25))))))
 (hl-bind "SUPER" "MINUS" (lambda ()
   (let ((current (or (hl-config-get "cursor:zoom_factor") 1)))
-    (when (> current 1) (hl-config "cursor:zoom_factor" (- current 0.25))))))
+    (when (> current 1) (hl-config-add! "cursor:zoom_factor" (- current 0.25))))))
 (hl-bind "SUPER" "EQUAL" (lambda ()
   (let ((current (or (hl-config-get "cursor:zoom_factor") 1)))
-    (hl-config "cursor:zoom_factor" (if (>= current 1.25) 1 1.5)))))
+    (hl-config-add! "cursor:zoom_factor" (if (>= current 1.25) 1 1.5)))))
 ```
 
 ### Move focus between tiled and floating windows
@@ -182,8 +180,8 @@ This functions similarly to the i3 `focus mode_toggle` bind.
 ```scheme
 (hl-bind "SUPER" "space" (lambda ()
   (if (and (hl-active-window) (hl-window-floating? (hl-active-window)))
-      (hl-window-cycle 'tiled)
-      (hl-window-cycle 'floating)))
+      (hl-window-cycle! 'tiled)
+      (hl-window-cycle! 'floating)))
   'description "Switch focus between tiled and floating windows")
 ```
 
@@ -196,7 +194,7 @@ Here’s an example of managing window groups this way:
 In Scheme, the whole recipe translates:
 
 ```scheme
-(hl-bind "SUPER" "G" (lambda () (hl-enter-submap "group_management"))
+(hl-bind "SUPER" "G" (lambda () (hl-submap-activate! "group_management"))
          'description "Enter a group management submap")
 
 ;; each action bind runs its action, then returns to the global submap
@@ -205,7 +203,7 @@ In Scheme, the whole recipe translates:
     (define (map-g key thunk description)
       (hl-bind "" key (lambda () (thunk) (hl-exit-submap)) 'description description))
 
-    (map-g "g" (lambda () (hl-group-toggle #f)) "Toggle window group")
+    (map-g "g" (lambda () (hl-group-toggle! #f)) "Toggle window group")
 
     (map-g "h" (lambda () (hl-window-into-group #f "l")) "Move window into a group on the left")
     (map-g "j" (lambda () (hl-window-into-group #f "d")) "Move window into a group on the bottom")
@@ -239,7 +237,7 @@ In Scheme, the whole recipe translates:
 
 ```scheme
 (define (close-all-windows)
-  (for-each hl-window-close (hl-windows)))
+  (for-each hl-window-close! (hl-windows)))
 
 (define (close-all-windows-current-workspace)
   ;; There is no active-workspace query, so the active window's
@@ -249,7 +247,7 @@ In Scheme, the whole recipe translates:
       (let ((ws (hl-window-workspace active)))
         (for-each (lambda (w)
                     (when (string=? (hl-window-workspace w) ws)
-                      (hl-window-close w)))
+                      (hl-window-close! w)))
                   (hl-windows))))))
 
 (hl-bind "SUPER" "BackSpace" close-all-windows-current-workspace)
@@ -269,11 +267,11 @@ In Scheme, the whole recipe translates:
     (when current
       (for-each (lambda (w)
                   (when (string=? (hl-window-workspace w) current)
-                    (hl-window-move-to-workspace w target)
+                    (hl-window-workspace-set! w target)
                     (set! moved (cons w moved))))
                 (hl-windows))
       (when (and follow? (pair? moved))
-        (hl-window-focus (car moved))))))
+        (hl-window-focus! (car moved))))))
 
 (let loop ((i 1))
   (when (<= i 10)

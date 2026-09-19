@@ -13,7 +13,7 @@ In Scheme:
 ;; pass SUPER + F10 to OBS, focused or not
 (hl-bind "SUPER" "F10" (lambda ()
   (let ((obs (hl-window-from "class:^com\.obsproject\.Studio$")))
-    (when obs (hl-pass obs)))))
+    (when obs (hl-window-pass-shortcut! obs)))))
 ```
 
 `(hl-window-from SELECTOR)` resolves a window by selector (anchored regex on `class:`/`title:`, plus `pid:`, `address:`, `floating`, ... — see [[scheme-utilities]]). The window handle drives `hl-pass`/`hl-send-shortcut`, so global keybinds to *background* windows work from Scheme.

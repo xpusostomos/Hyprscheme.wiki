@@ -16,9 +16,9 @@ For example: if your layouts are `us,fr` and you have a bind for `"SUPER + A"`, 
 XKB settings are config options — set them with `hl-config`:
 
 ```scheme
-(hl-config "input:kb_layout" "us,cz")
-(hl-config "input:kb_variant" ",qwerty")
-(hl-config "input:kb_options" "grp:alt_shift_toggle")
+(hl-config-add! "input:kb_layout" "us,cz")
+(hl-config-add! "input:kb_variant" ",qwerty")
+(hl-config-add! "input:kb_options" "grp:alt_shift_toggle")
 ```
 
 Variants are set per layout, so the number and order of variants must match those of the layouts you want them to apply to.
@@ -69,7 +69,7 @@ For instance, the French AZERTY layout uses SHIFT + *`unmodified key`* to write 
 The full example in Scheme:
 
 ```scheme
-(hl-bind "SUPER" "ampersand" (lambda () (hl-focus-workspace 1)))
+(hl-bind "SUPER" "ampersand" (lambda () (hl-workspace-focus! 1)))
 ```
 
 ---

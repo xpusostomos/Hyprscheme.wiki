@@ -122,7 +122,7 @@ You can trigger multiple actions with the same keybind by putting them all in th
 (hl-bind "SUPER" "Tab" (lambda ()
   ;; Change focus to another window, bring it to the top
   (hl-window-cycle)
-  (hl-window-zorder #f 'top)))
+  (hl-window-zorder-set! #f 'top)))
 ```
 
 ## Unbind
@@ -161,8 +161,8 @@ cat /usr/share/X11/xkb/rules/base.lst
 In Scheme (they are config options):
 
 ```scheme
-(hl-config "input:kb_options" "ctrl:nocaps")     ; Caps Lock → Ctrl
-(hl-config "input:kb_options" "caps:swapescape") ; swap Caps and Escape
+(hl-config-add! "input:kb_options" "ctrl:nocaps")     ; Caps Lock → Ctrl
+(hl-config-add! "input:kb_options" "caps:swapescape") ; swap Caps and Escape
 ```
 
 ## Binding quirks

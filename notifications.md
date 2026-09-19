@@ -33,8 +33,8 @@ Icon can be one of the following, selected by hyprctl ID:
 Notifications are created with `hl-notify`:
 
 ```scheme
-(hl-notify "Hello from Scheme!" 5000)
-(hl-notify "Something happened" 8000 '((icon . "info") (color . "0x80FFFF") (font-size . 14)))
+(hl-notify! "Hello from Scheme!" 5000)
+(hl-notify! "Something happened" 8000 '((icon . "info") (color . "0x80FFFF") (font-size . 14)))
 ```
 
 The options alist takes `icon` (`none`, `warn`, `info`, `hint`, `error`, `question`, `ok`), `color` (a `0xAARRGGBB` hex string; `0` means the icon's default color) and `font-size`. The parameters table below documents all fields.

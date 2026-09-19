@@ -28,7 +28,7 @@ Path: `scrolling`
 In Scheme:
 
 ```scheme
-(hl-workspace-rule "2" '((layout_opts . ((direction . "right")))))
+(hl-workspace-rule-add! "2" '((layout_opts . ((direction . "right")))))
 ```
 
 ## Layout messages
@@ -66,7 +66,7 @@ With the static rule scrolling_width you can set a starting column width for a w
 In Scheme:
 
 ```scheme
-(hl-window-rule "kitty_starting_width"
+(hl-window-rule-add! "kitty_starting_width"
   '((match . ((class . "^kitty$")))
     (scrolling_width . 0.5)))
 ```

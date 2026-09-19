@@ -88,7 +88,7 @@ A layout is selected by setting `general:layout` to `scheme:NAME` — for the ex
 Select it from Scheme:
 
 ```scheme
-(hl-config "general:layout" "scheme:columns")
+(hl-config-add! "general:layout" "scheme:columns")
 ```
 
 (the write propagates immediately — the workspaces switch to the layout on the spot).

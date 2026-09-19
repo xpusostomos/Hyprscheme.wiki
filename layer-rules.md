@@ -6,7 +6,7 @@
 Layer rules are defined with `hl-layer-rule` — matching by `namespace`, with the effects from the table below:
 
 ```scheme
-(hl-layer-rule "barblur" '((match . ((namespace . "waybar")))
+(hl-layer-rule-add! "barblur" '((match . ((namespace . "waybar")))
                            (blur . #t)))
 ```
 

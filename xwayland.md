@@ -15,7 +15,7 @@ In Scheme:
 
 ```scheme
 (hl-monitor-rule-add! "eDP-1" '((scale . "2")))
-(hl-config "xwayland:force_zero_scaling" #t)
+(hl-config-add! "xwayland:force_zero_scaling" #t)
 ```
 
 The toolkit-specific scale comes from environment variables, which must be set before Hyprland starts:

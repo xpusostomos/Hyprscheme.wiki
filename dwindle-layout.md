@@ -28,8 +28,8 @@ Path: `dwindle`
 In Scheme:
 
 ```scheme
-(hl-config "dwindle:pseudotile" #t)
-(hl-config "dwindle:force_split" 2)
+(hl-config-add! "dwindle:pseudotile" #t)
+(hl-config-add! "dwindle:force_split" 2)
 ```
 
 (see the option table below for the full set — keys are `dwindle:<option>`)
@@ -44,7 +44,7 @@ In Scheme:
 > In Scheme:
 
 ```scheme
-(hl-bind "SUPER" "P" (lambda () (hl-window-pseudo #f)))
+(hl-bind "SUPER" "P" (lambda () (hl-window-pseudo-toggle! #f)))
 ```
 
 ## Layout Messages

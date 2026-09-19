@@ -6,9 +6,9 @@
 Window rules are defined with `hl-window-rule` — the match properties and effect names are the same as in the tables on this page, given as an alist:
 
 ```scheme
-(hl-window-rule "term" '((match . ((class . "^foot$")))
+(hl-window-rule-add! "term" '((match . ((class . "^foot$")))
                          (float . #t)))
-(hl-window-rule "game" '((match . ((class . "(?i)games")))
+(hl-window-rule-add! "game" '((match . ((class . "(?i)games")))
                          (workspace . "game")
                          (opacity . "0.95 0.75")
                          (monitor . "DP-1")))

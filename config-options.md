@@ -9,15 +9,15 @@ For [[binds]], [[monitors]], [[animations]], etc., see the other pages in Core.
 Set a config option with `hl-config`:
 
 ```scheme
-(hl-config "general:gaps_in" 5)
-(hl-config "decoration:blur:enabled" #f)
-(hl-config "general:layout" "dwindle")
+(hl-config-add! "general:gaps_in" 5)
+(hl-config-add! "decoration:blur:enabled" #f)
+(hl-config-add! "general:layout" "dwindle")
 ```
 
 The key accepts `section:option` or `section.option`. The value is a number, string, boolean, list (a vec2-style array), or alist (a hash table — e.g. per-side gaps):
 
 ```scheme
-(hl-config "general:gaps_in" '((top . 12) (bottom . 12)))
+(hl-config-add! "general:gaps_in" '((top . 12) (bottom . 12)))
 ```
 
 Each call updates only the options passed to it. Writes propagate immediately — the affected subsystems refresh, exactly like a runtime `hl.config` on the Lua side. An invalid key or value raises an error with the config system's own message.
@@ -135,7 +135,7 @@ For example, setting `active_opacity` to `0.5` and `opacity` window rule to `0.5
 In Scheme:
 
 ```scheme
-(hl-window-rule #f '((match . ((class . "^kitty$"))) (opacity . "0.8 0.7")))
+(hl-window-rule-add! #f '((match . ((class . "^kitty$"))) (opacity . "0.8 0.7")))
 ```
 
 #### Blur

@@ -7,13 +7,13 @@ All three rule kinds are defined with `hl-window-rule` / `hl-workspace-rule` / `
 
 ```scheme
 ;; window rule: match properties + effects
-(hl-window-rule "term" '((match . ((class . "^foot$"))) (float . #t)))
+(hl-window-rule-add! "term" '((match . ((class . "^foot$"))) (float . #t)))
 
 ;; anonymous rule (no name; re-created on each config reload)
-(hl-window-rule #f '((match . ((class . "(?i)games"))) (monitor . "DP-1")))
+(hl-window-rule-add! #f '((match . ((class . "(?i)games"))) (monitor . "DP-1")))
 
 ;; toggle a rule at runtime
-(define r (hl-window-rule "gamerules" '((match . ((class . "^games$"))) (workspace . "game"))))
+(define r (hl-window-rule-add! "gamerules" '((match . ((class . "^games$"))) (workspace . "game"))))
 (hl-bind "SUPER" "G" (lambda ()
   (hl-rule-set-enabled r (not (hl-rule-enabled? r)))))
 ```
