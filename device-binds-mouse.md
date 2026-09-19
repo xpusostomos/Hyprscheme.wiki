@@ -14,7 +14,7 @@ You can bind mouse buttons by prefixing a keycode with `mouse:`. Common mouse bu
 Bind examples below use the emacs-style `kbd` helper (see [[binds]]); the Lua-style `(hl-kbd …)` helper works the same way.
 
 ```scheme
-;; Bind SUPER + LMB to launch kitty terminal using emacs key format
+;; Bind SUPER + Left mouse button to launch kitty terminal using emacs key format
 (hl-bind (kbd "s-<down-mouse-1>") (lambda () (hl-exec "kitty")))
 ;; This code is equivilent using the Hyprland native format
 (hl-bind (hl-kbd "SUPER + mouse:272") (lambda () (hl-exec "kitty")))
@@ -58,7 +58,6 @@ You can also bind mouse wheel events with `mouse_up` and `mouse_down` (or `mouse
 ```scheme
 ;; SUPER + wheel-up: focus workspace 3
 (hl-bind (hl-kbd "SUPER+mouse:276") (lambda () (hl-workspace-focus! 3)))
-;; equivalently: (hl-bind "SUPER" "mouse:276" (lambda () (hl-workspace-focus! 3)))
 ```
 
 Selectors work in binds too — e.g. scroll-wheel focus cycling with `(hl-window-from ...)` + `(hl-window-focus! ...)`.
