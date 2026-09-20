@@ -47,12 +47,12 @@ One keybind handles one window at a time, like the upstream note says.
 To replicate “smart gaps”/“no gaps when only” from other WMs/compositors:
 
 ```scheme
-(hl-workspace-rule-add! "w[tv1]" '((gaps_out . 0) (gaps_in . 0)))
-(hl-workspace-rule-add! "f[1]" '((gaps_out . 0) (gaps_in . 0)))
-(hl-window-rule-add! #f '((match . ((floating . #f) (workspace . "w[tv1]"))) (border_size . 0)))
-(hl-window-rule-add! #f '((match . ((floating . #f) (workspace . "w[tv1]"))) (rounding . 0)))
-(hl-window-rule-add! #f '((match . ((floating . #f) (workspace . "f[1]"))) (border_size . 0)))
-(hl-window-rule-add! #f '((match . ((floating . #f) (workspace . "f[1]"))) (rounding . 0)))
+(hl-workspace-rule-add! "w[tv1]" 'gaps_out 0 'gaps_in 0)
+(hl-workspace-rule-add! "f[1]" 'gaps_out 0 'gaps_in 0)
+(hl-window-rule-add! #f 'match '(floating #f workspace "w[tv1]") 'border_size 0)
+(hl-window-rule-add! #f 'match '(floating #f workspace "w[tv1]") 'rounding 0)
+(hl-window-rule-add! #f 'match '(floating #f workspace "f[1]") 'border_size 0)
+(hl-window-rule-add! #f 'match '(floating #f workspace "f[1]") 'rounding 0)
 ```
 
 #### Smart gaps (ignoring special workspaces)
@@ -62,16 +62,25 @@ You can combine workspace selectors for more fine-grained control, for example, 
 The special-workspace-ignoring variant combines workspace selectors the same way:
 
 ```scheme
-(hl-workspace-rule-add! "w[tv1]s[false]" '((gaps_out . 0) (gaps_in . 0)))
-(hl-workspace-rule-add! "f[1]s[false]" '((gaps_out . 0) (gaps_in . 0)))
+(hl-workspace-rule-add! "w[tv1]s[false]" 'gaps_out 0 'gaps_in 0)
+(hl-workspace-rule-add! "f[1]s[false]" 'gaps_out 0 'gaps_in 0)
 ```
 
 ### Float browsers’ extension windows
 
 All known browsers have the annoying “feature” of setting extension window titles to the browser’s own name. This function listens to opened windows and floats the matches:
 
-> [!NOTE]
-> **Not yet available in Scheme.** The recipe hinges on a window **title-change event**, which Scheme does not have yet (see [[events]] for the current list); the resize/center actions themselves exist (`hl-window-resize`, `hl-window-center`) (tracked in the project TODO).
+The event exists (`hl-on-window-title`, see [[events]]), and the resize/center actions exist — the recipe is buildable:
+
+```scheme
+;; float a window whose title changes to match its class (extension popups get
+;; the browser's own title)
+(hl-on-window-title (lambda (w)
+  (let ((title (hl-window-title w))
+        (class (hl-window-class w)))
+    (when (and title class (string=? title class))
+      (hl-window-float-set! w #t)))))
+```
 
 ### Open Tor Browser and Mullvad Browser at their default window size
 
@@ -81,11 +90,8 @@ Float them so they keep their default size:
 
 ```scheme
 (hl-window-rule-add! "privacy-browsers-float"
-  '((match . ((class . "^(Tor Browser|Mullvad Browser)$")))
-    (float . #t)
-    (center . #t)
-    (fullscreen_state . "0 0")
-    (suppress_event . "maximize")))
+  'match '(class "^(Tor Browser|Mullvad Browser)$")
+  'float #t 'center #t 'fullscreen_state "0 0" 'suppress_event "maximize")
 ```
 
 Do not add a `size` rule for these windows.
@@ -135,8 +141,8 @@ Easily toggling animations and other effects with a bind could be useful for tem
 You can use workspace rules to set per-workspace layouts:
 
 ```scheme
-(hl-workspace-rule-add! "2" '((layout . "scrolling")))
-(hl-workspace-rule-add! "3" '((layout . "dwindle")))
+(hl-workspace-rule-add! "2" 'layout "scrolling")
+(hl-workspace-rule-add! "3" 'layout "dwindle")
 ```
 
 ### Cycle layout for current workspace
@@ -150,10 +156,10 @@ To change the layout of the current workspace, you can use this bind:
          (now     (and current (hl-workspace-tiled-layout current))))
     (let loop ((rest layouts) (prev "dwindle"))
       (cond ((null? rest)
-             (hl-workspace-rule current '((layout . "dwindle"))))
+             (hl-workspace-rule current 'layout "dwindle"))
             ((equal? (car rest) now)
              (hl-workspace-rule current
-               `((layout . ,(if (null? (cdr rest)) (car layouts) (cadr rest))))))
+               `(layout ,(if (null? (cdr rest)) (car layouts) (cadr rest))))
             (else (loop (cdr rest) (car rest))))))))
 ```
 
@@ -201,7 +207,7 @@ In Scheme, the whole recipe translates:
 (hl-submap "group_management"
   (lambda ()
     (define (map-g key thunk description)
-      (hl-bind (list key) (lambda () (thunk) (hl-exit-submap)) 'description description))
+      (hl-bind (list key) (lambda () (thunk) (hl-submap-exit!)) 'description description))
 
     (map-g "g" (lambda () (hl-window-group-set! #f)) "Toggle window group")
 
@@ -229,7 +235,7 @@ In Scheme, the whole recipe translates:
                  (string-append "Focus window " (number->string idx) " in a group")))
         (loop (+ i 1))))
 
-    (hl-bind (kbd "ESCAPE") (lambda () (hl-exit-submap))
+    (hl-bind (kbd "ESCAPE") (lambda () (hl-submap-exit!))
              'description "Quit submap")))
 ```
 

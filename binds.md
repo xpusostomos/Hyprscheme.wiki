@@ -213,8 +213,16 @@ This is the same distinction the Lua docs draw between a dispatcher evaluated at
 
 ### Auto-consuming binds
 
-> [!NOTE]
-> **Not yet available in Scheme.** Upstream's `auto_consuming` flag and the `return { ok = false }` protocol (passing the keypress to the window when the action didn't succeed) have no Scheme equivalent yet (tracked in the project TODO). The `'transparent` and `'non-consuming` bind options ([[bind-flags]]) cover related pass-through behavior.
+With the `'auto-consuming` bind option ([[bind-flags]]), a binding decides whether the keypress is passed on to the focused window. The rule is the thunk's return value: returning `#f` **declines** the key (it is passed to the window — upstream's `return { ok = false }`); any other return consumes it.
+
+```scheme
+;; press-and-let-through: only claim the key when we actually did something
+(hl-bind (kbd "s-x") (lambda () #f) 'auto-consuming #t)
+```
+
+A thunk that errors is treated as declined too — upstream maps Lua callback errors to `success = false` the same way, so the two behave identically.
+
+The related options cover other pass-through shapes: `'non-consuming` (the bind fires but never consumes) and `'transparent` (a pressed key passes through even when the bind matches).
 
 ### Binding to keys handled by systemd-logind
 

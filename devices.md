@@ -1,17 +1,13 @@
 # Devices
 
-For global device configs, check the [[config-options]] page. This page will focus on per-device configs.
+For global device configs, check the [[config-options]] page. Per-device
+*configuration* is set from Scheme with `(hl-device-add! NAME . FIELDS)` — see
+[[device-config]] for the full field table; per-device **binds** are covered
+on [[device-binds-per-device]].
 
-> [!NOTE]
-> **Not yet available in Scheme.** Per-device *configuration* (`sensitivity`,
-> `enabled`, `keybinds`, `tags`, tablet output binding, ...) is set through
-> the device config API on the Lua side; Scheme has no device-config function
-> yet (tracked in the project TODO). What Scheme *does* have is per-device
-> **binds** — see [[device-binds-per-device]].
-
-Per-device configs are set with the device config function, taking the device
-`name` and the desired options. The `name` can be easily obtained by checking
-the output of `hyprctl devices`.
+Per-device configs are set with `hl-device-add!`, taking the device `name`
+and a plist of options. The `name` can be easily obtained by checking the
+output of `hyprctl devices`.
 
 Any of the `input` options can be set per-device, **EXCEPT**:
 

@@ -5,7 +5,7 @@
 Use the `cm` field to change the default sRGB output preset.
 
 > [!NOTE]
-In Scheme: `(hl-monitor-rule-add! "DP-1" '((cm . "wide") (bitdepth . 10) (sdrbrightness . 1.1)))` — see [[monitors]] for the field list.
+In Scheme: `(hl-monitor-rule-add! "DP-1" 'cm "wide" 'bitdepth 10 'sdrbrightness 1.1)` — see [[monitors]] for the field list.
 
 Supported presets are:
 

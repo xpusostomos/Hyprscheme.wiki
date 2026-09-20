@@ -62,10 +62,12 @@ For fine-grained error handling inside your own code, use Chez's `guard`:
 #### Infinite loops, reentrant events
 
 > [!WARNING]
-> Scheme callbacks currently have **no watchdog**. A callback that never
-> returns (e.g. an infinite loop in a bind or a layout recalculate) will block
-> the compositor. Keep callbacks short and non-blocking. This is tracked in
-> the project TODO.
+> A callback hangs are bounded by the watchdog: a Scheme callback that runs
+> too long (e.g. an infinite loop in a bind or a layout recalculate) is
+> aborted from the compositor event loop and reported. `hl--watchdog-ms`
+> tunes the budget per generation. Keep callbacks short and non-blocking
+> regardless — the watchdog aborts the callback, it cannot fix a wedged
+> call, and recovery is log-only by design.
 
 #### Standard library
 

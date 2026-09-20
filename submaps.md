@@ -20,7 +20,7 @@ For example, if you want to enter a “resize mode” that allows you to resize 
     ;; those binds would use the 'repeat #t bind option)
 
     ;; Use ESCAPE to go back to the global submap
-    (hl-bind (kbd "ESCAPE") (lambda () (hl-exit-submap)))
+    (hl-bind (kbd "ESCAPE") (lambda () (hl-submap-exit!)))
 
 ))
 
@@ -37,13 +37,13 @@ For example, if you want to enter a “resize mode” that allows you to resize 
     (hl-bind (kbd "up")    (lambda () (hl-window-resize #f 0 -20 'relative)) 'repeat #t)
     (hl-bind (kbd "down")  (lambda () (hl-window-resize #f 0 20 'relative)) 'repeat #t)
     ;; Use ESCAPE to go back to the global submap
-    (hl-bind (kbd "ESCAPE") (lambda () (hl-exit-submap)))))
+    (hl-bind (kbd "ESCAPE") (lambda () (hl-submap-exit!)))))
 ```
 
 > [!WARNING]
 > Do not forget a keybind (`ESCAPE`, in this case) to reset the keymap while inside it!
 
-If you get stuck inside a keymap, you can use `hyprctl scheme '(hl-exit-submap)'` to go back. If you do not have a terminal open, open a new TTY and use the `--instance` flag to select which instance of Hyprland to operate on (if you only have one running this is 0). For example: `hyprctl scheme --instance 0 '(hl-exit-submap)'`.
+If you get stuck inside a keymap, you can use `hyprctl scheme '(hl-submap-exit!)'` to go back. If you do not have a terminal open, open a new TTY and use the `--instance` flag to select which instance of Hyprland to operate on (if you only have one running this is 0). For example: `hyprctl scheme --instance 0 '(hl-submap-exit!)'`.
 
 You can also set the same keybind to perform multiple actions, such as floating the active window and closing the submap, like so:
 
@@ -53,7 +53,7 @@ You can also set the same keybind to perform multiple actions, such as floating 
 (hl-submap "resize" (lambda ()
     (hl-bind (kbd "F") (lambda ()
         (hl-window-float-set! (hl-active-window))
-        (hl-exit-submap)))))
+        (hl-submap-exit!)))))
 ```
 
 This works because the binds are executed in the order they appear, and assigning multiple actions per bind is possible.
@@ -86,7 +86,7 @@ Submaps can be nested, see the following example:
 
         ;; ...
 
-        (hl-bind (kbd "S-ESCAPE") (lambda () (hl-exit-submap)))
+        (hl-bind (kbd "S-ESCAPE") (lambda () (hl-submap-exit!)))
         (hl-bind (kbd "ESCAPE") (lambda () (hl-submap-activate! "main_submap")))
 
         ;; nested_two
@@ -95,11 +95,11 @@ Submaps can be nested, see the following example:
 
             ;; ...
 
-            (hl-bind (kbd "S-ESCAPE") (lambda () (hl-exit-submap)))
+            (hl-bind (kbd "S-ESCAPE") (lambda () (hl-submap-exit!)))
             (hl-bind (kbd "ESCAPE") (lambda () (hl-submap-activate! "main_submap")))))))
     ;; /nested_two, /nested_one
 
-    (hl-bind (kbd "ESCAPE") (lambda () (hl-exit-submap)))))
+    (hl-bind (kbd "ESCAPE") (lambda () (hl-submap-exit!)))))
 ;; /main_submap
 ```
 
@@ -121,7 +121,7 @@ You can also define a keybind via the special `catchall` keyword, which activate
 
 ```scheme
 ;; Inside a submap: exit it as soon as any unbound key is pressed.
-(hl-bind (kbd "catchall") (lambda () (hl-exit-submap)))
+(hl-bind (kbd "catchall") (lambda () (hl-submap-exit!)))
 ```
 
 ### Disabling keybinds with one master keybind
@@ -133,7 +133,7 @@ If you want to disable all keybinds with another keybind (making a keybind toggl
 (hl-bind (kbd "s-X") (lambda () (hl-submap-activate! "clean")))
 
 (hl-submap "clean" (lambda ()
-    (hl-bind (kbd "s-X") (lambda () (hl-exit-submap)))))
+    (hl-bind (kbd "s-X") (lambda () (hl-submap-exit!)))))
 ```
 
 ---

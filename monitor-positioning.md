@@ -25,7 +25,7 @@ The direction is always from the center out, so you can specify `auto-up`, then 
 **Examples**
 
 > [!NOTE]
-In Scheme: `(hl-monitor-rule-add! "DP-2" '((position . "1920x0")))` (or `"auto"`) — see [[monitors]].
+In Scheme: `(hl-monitor-rule-add! "DP-2" 'position "1920x0")` (or `"auto"`) — see [[monitors]].
 
 Placing DP-1 at `0x0` and DP-2 at `1920x0` will tell Hyprland to put DP-2 on the *right* of DP-1, while placing DP-1 at `1920x0` and DP-2 at `0x0` will tell Hyprland to put DP-1 on the *right* of DP-2.
 

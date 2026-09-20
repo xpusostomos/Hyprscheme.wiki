@@ -93,7 +93,7 @@ In practice, there is no guaranteed order of which node will be used as the prim
 
 ## Accessing the virtual display
 
-When Hyprland starts without any display output, it will initialize a headless output called `HEADLESS-0` with a `1920x1080@60Hz` resolution and framerate, that you can alter in your monitor configuration (monitor management is not yet available from Scheme).
+When Hyprland starts without any display output, it will initialize a headless output called `HEADLESS-0` with a `1920x1080@60Hz` resolution and framerate, that you can alter in your monitor configuration (monitor rules come from `(hl-monitor-rule-add! ...)` — see [[monitors]]).
 
 You have to use a remote desktop server, supporting the wlroots capture protocol, for accessing the display and interacting with Hyprland.
 

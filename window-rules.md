@@ -3,18 +3,18 @@
 ## Syntax
 
 > [!NOTE]
-Window rules are defined with `hl-window-rule` — the match properties and effect names are the same as in the tables on this page, given as an alist:
+Window rules are defined with `hl-window-rule` — the match properties and effect names are the same as in the tables on this page, given as a **plist** (key value key value ...);
 
 ```scheme
-(hl-window-rule-add! "term" '((match . ((class . "^foot$")))
-                         (float . #t)))
-(hl-window-rule-add! "game" '((match . ((class . "(?i)games")))
-                         (workspace . "game")
-                         (opacity . "0.95 0.75")
-                         (monitor . "DP-1")))
+(hl-window-rule-add! "term" 'match '(class "^foot$")
+                         'float #t)
+(hl-window-rule-add! "game" 'match '(class "(?i)games")
+                         'workspace "game"
+                         'opacity "0.95 0.75"
+                         'monitor "DP-1")
 ```
 
-Named rules return a handle — toggle them at runtime with `hl-rule-set-enabled` (see [[rules]]). Match values are regexes (anchored); effect values take the config's value forms as strings, numbers or booleans.
+Nested tables are plists too: `'match '(class "^foot$")` means `match = { class = "^foot$" }`. Named rules return a handle — toggle them at runtime with `hl-rule-set-enabled` (see [[rules]]). Match values are regexes (anchored); effect values take the config's value forms as strings, numbers or booleans.
 
 ## Window Rules
 
@@ -53,9 +53,14 @@ The supported fields for the `match` table are:
 >
 > Instead, use a dispatch triggered by an event listener to apply the effect after the window has been created:
 
-> [!NOTE]
-> [!NOTE]
-> **Not yet available in Scheme.** This workaround hinges on a window **title-change event**, which Scheme does not have yet — the current event list (see [[events]]) covers window open/close, title-less window state, workspace activation and submaps, but not titles. The float part exists as `(hl-window-float-set! w)` / `(hl-window-float-set! w #t)` (tracked in the project TODO).
+> The window title-change event exists: `(hl-on-window-title t)` (see [[events]]) — register an effect like this:
+
+```scheme
+;; float a window the moment its title becomes "htop"
+(hl-on-window-title (lambda (w)
+  (when (equal? (hl-window-title w) "htop")
+    (hl-window-float-set! w #t))))
+```
 
 Static effects are evaluated once when the window is opened and never again. This essentially means that it is always the `initialTitle` and `initialClass` which will be found when matching on `title` and `class`, respectively.
 

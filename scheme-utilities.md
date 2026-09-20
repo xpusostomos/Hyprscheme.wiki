@@ -42,8 +42,11 @@ Reading and writing config options is available:
 
 ```scheme
 (hl-config-add! "general:gaps_in" 5)            ; set (propagates immediately)
-(hl-config-get "general:gaps_in")          ; read → 3 or a gap alist
+(hl-config-get "general:gaps_in")          ; read → a number, or a plist for tables
 ```
+
+Per-device input overrides (`sensitivity`, `enabled`, `natural_scroll`, ...)
+are set with `(hl-device-add! NAME . FIELDS)` — see [[device-config]].
 
 See [[config-options]] for the full option reference and value shapes.
 

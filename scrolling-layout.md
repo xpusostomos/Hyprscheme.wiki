@@ -28,7 +28,7 @@ Path: `scrolling`
 In Scheme:
 
 ```scheme
-(hl-workspace-rule-add! "2" '((layout_opts . ((direction . "right")))))
+(hl-workspace-rule-add! "2" 'layout_opts '(direction "right"))
 ```
 
 ## Layout messages
@@ -67,8 +67,7 @@ In Scheme:
 
 ```scheme
 (hl-window-rule-add! "kitty_starting_width"
-  '((match . ((class . "^kitty$")))
-    (scrolling_width . 0.5)))
+  'match '(class "^kitty$") 'scrolling_width 0.5)
 ```
 
 ## Layout-Handled Fullscreen

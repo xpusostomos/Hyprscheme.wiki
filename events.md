@@ -37,7 +37,11 @@ Handlers are registered during config load and re-registered on each reload.
 | `(hl-on-submap FN)` | the active submap changes; an empty string means the default submap was restored | String: submap name |
 | `(hl-on-start FN)` | the session starts (its first render frame) | — |
 | `(hl-on-shutdown FN)` | just before Hyprland exits | — |
+| `(hl-on-window-destroy FN)` | a window is removed from the compositor (for windows with a close animation: after it completes) | — |
 | `(hl-on-config-reloaded FN)` | the config has been reloaded and applied | — |
+| `(hl-on-config-unload FN)` | just before a config reload (upstream maps `config.unload` onto `preReload`) | — |
+| `(hl-on-layer-open FN)` | a layer surface is opened | String: layer namespace |
+| `(hl-on-layer-close FN)` | a layer surface is closed | String: layer namespace |
 
 Window parameters in callbacks are window handles; query them with the `hl-window-*` functions — see [[scheme-utilities]] for the query API and [[code-snippets]] for examples.
 
@@ -50,30 +54,17 @@ Window parameters in callbacks are window handles; query them with the `hl-windo
 > `hl-on-config-reloaded` handlers fire on the reload *after* the one that
 > registered them — register them in `hyprland.scm`, not from `hyprctl scheme`
 > (a reload wipes handlers registered at runtime before it can reach them).
+>
+> `hl-on-window-destroy` is the one window event with a **zero-argument**
+> callback — upstream delivers nil here (the bus event is a weak window ref).
+> Window identity belongs to `hl-on-window-close`, which gets a live handle.
 
-## Full Hyprland event list
+## Hyprland events not yet in Scheme
 
-Hyprland exposes the following events internally. The ones above have Scheme registration functions; the rest are planned (tracked in the project TODO):
+The remaining unwired events (tracked in the project TODO):
 
 | Event | Description | Parameters |
 |---|---|---|
-| window.bell | Emitted when a window rings the system bell, even if it's muted. | Window |
-| window.open_early | Emitted when a window is created and mapped, but before window rules are applied. | Window |
-| window.destroy | Emitted when a window is removed from the compositor. For windows with a close animation, fires after the animation completes. | Window |
-| window.kill | Emitted when a window is forcefully killed via hyprctl kill. | Window |
-| window.update_rules | Emitted when a window's rules are re-evaluated, e.g. when its title or class changes. | Window |
-| layer.opened | Emitted when a layer surface is opened. | LayerSurface |
-| layer.closed | Emitted when a layer surface is closed. | LayerSurface |
-| monitor.added | Emitted when a monitor is connected and ready. | Monitor |
-| monitor.removed | Emitted when a monitor is disconnected and removed. | Monitor |
-| monitor.focused | Emitted when the active monitor changes. | Monitor |
-| monitor.layout_changed | Emitted when the monitor arrangement changes. This occurs when a monitor is added or removed, a monitor's resolution or refresh rate is changed, or the config is reloaded with different rules. | None |
-| workspace.special_active | Emitted when the opened special workspace on a monitor changes. Workspace of nil means no special workspace is open. | Workspace, Monitor |
-| workspace.created | Emitted when a workspace is created. | Workspace |
-| workspace.removed | Emitted when a workspace is removed. | Workspace |
-| workspace.move_to_monitor | Emitted when a workspace is moved to a different monitor. | Workspace, Monitor |
-| config.unload | Emitted just before the config is unloaded, i.e. on reload or shutdown, to close or save things before they are lost. | None |
-| config.props_refreshed | Emitted when a prop refresh event is executed. | Bool: true if the prop refresh event is being executed as scheduled, false if executed prematurely |
 | screenshare.state | Emitted when a screenshare session starts or stops. | Bool: Active, Integer: Type, String: Name |
 | input.keyboard.key | Emitted when a key is pressed or released. | Integer: XKB keycode, Integer: Unix timestamp that the event occurred, Integer: Can be released (0), pressed (1), or repeated (2) |
 

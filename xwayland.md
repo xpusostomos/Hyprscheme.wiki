@@ -14,7 +14,7 @@ This will get rid of the pixelated look, but will not scale applications properl
 In Scheme:
 
 ```scheme
-(hl-monitor-rule-add! "eDP-1" '((scale . "2")))
+(hl-monitor-rule-add! "eDP-1" 'scale "2")
 (hl-config-add! "xwayland:force_zero_scaling" #t)
 ```
 

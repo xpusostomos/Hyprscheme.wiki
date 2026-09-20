@@ -32,7 +32,7 @@ Available options are:
 | `'devices '("name")` | Allow binds to be set per device. See [[device-binds-per-device]]. |
 | `'device-inclusive #t` | Make a devices-scoped bind inclusive rather than exclusive. |
 
-Additional flags — `'submap-universal #t` (active in every submap), `'dont-inhibit #t` (bypass app keybind-inhibit requests) and `'allow-input-capture #t` (still processed during client input capture) — are available. `auto_consuming` is not (tracked in the project TODO).
+Additional flags — `'submap-universal #t` (active in every submap), `'dont-inhibit #t` (bypass app keybind-inhibit requests), `'allow-input-capture #t` (still processed during client input capture) and `'auto-consuming #t` (the bind consumes the key only when its thunk returns non-`#f` — see the auto-consuming section in [[binds]]) — are available.
 
 Device-scoped binds default to **inclusive** (the bind triggers only on the listed devices), like upstream.
 
