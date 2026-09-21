@@ -24,7 +24,7 @@ Exclusive binds are the default polarity in Scheme: with `'devices` set and no `
 ```scheme
 ;; triggers on every keyboard EXCEPT the gamepad
 (hl-bind (kbd "ESCAPE") (lambda () (hl-exec "notify-send 'esc'"))
-         'devices '("my-gamepad"))
+  'devices '("my-gamepad"))
 ```
 
 Add `'device-inclusive #t` to restrict the bind to the listed devices only.

@@ -29,7 +29,7 @@ You can also bind a key to execute `hyprctl switchxkblayout` for more keybind fr
 
 ```scheme
 (hl-bind (kbd "s-SPACE")
-         (lambda () (hl-exec "hyprctl switchxkblayout current next")))
+  (lambda () (hl-exec "hyprctl switchxkblayout current next")))
 ```
 
 See [[using-hyprctl]].

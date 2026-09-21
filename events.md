@@ -6,15 +6,15 @@ With the `hl-on-*` family of functions, you can define callbacks on events. You 
 
 ```scheme
 (hl-on-window-open (lambda (w)
-  (hl-exec (string-append "notify-send 'Window opened: "
-                          (hl-window-class w) "'"))))
+    (hl-exec (string-append "notify-send 'Window opened: "
+        (hl-window-class w) "'"))))
 ```
 
 Or, working with an event that passes a name:
 
 ```scheme
 (hl-on-workspace-active (lambda (name)
-  (hl-exec (string-append "notify-send 'Workspace: " name "'"))))
+    (hl-exec (string-append "notify-send 'Workspace: " name "'"))))
 ```
 
 Handlers are registered during config load and re-registered on each reload.
@@ -42,6 +42,8 @@ Handlers are registered during config load and re-registered on each reload.
 | `(hl-on-config-unload FN)` | just before a config reload (upstream maps `config.unload` onto `preReload`) | — |
 | `(hl-on-layer-open FN)` | a layer surface is opened | String: layer namespace |
 | `(hl-on-layer-close FN)` | a layer surface is closed | String: layer namespace |
+| `(hl-on-screenshare-state FN)` | a screenshare session starts or stops | Bool: active, Int: type, String: name |
+| `(hl-on-keyboard-key FN)` | a key is pressed, released or repeated — **high-frequency, keep handlers trivial** (observe-only: Scheme listeners never intercept) | Int: xkb keycode (+8), Int: timestamp ms, Int: 0 released / 1 pressed / 2 repeated |
 
 Window parameters in callbacks are window handles; query them with the `hl-window-*` functions — see [[scheme-utilities]] for the query API and [[code-snippets]] for examples.
 
@@ -59,14 +61,8 @@ Window parameters in callbacks are window handles; query them with the `hl-windo
 > callback — upstream delivers nil here (the bus event is a weak window ref).
 > Window identity belongs to `hl-on-window-close`, which gets a live handle.
 
-## Hyprland events not yet in Scheme
-
-The remaining unwired events (tracked in the project TODO):
-
-| Event | Description | Parameters |
-|---|---|---|
-| screenshare.state | Emitted when a screenshare session starts or stops. | Bool: Active, Integer: Type, String: Name |
-| input.keyboard.key | Emitted when a key is pressed or released. | Integer: XKB keycode, Integer: Unix timestamp that the event occurred, Integer: Can be released (0), pressed (1), or repeated (2) |
+(no events remain unwired — the Scheme surface covers the full upstream
+event bus. See the project TODO for future extension candidates.)
 
 ---
 

@@ -6,8 +6,8 @@ reload the config.
 
 ```scheme
 (hl-on-start (lambda ()
-  (hl-exec "nm-applet")
-  (hl-exec "waybar")))
+    (hl-exec "nm-applet")
+    (hl-exec "waybar")))
 ```
 
 > [!IMPORTANT]

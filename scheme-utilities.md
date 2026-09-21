@@ -10,8 +10,8 @@ Hyprscheme gives you the full Chez Scheme standard library plus the `hl-` API to
 ;; bind to toggle floating, unless the window is htop,
 ;; then only float it
 (hl-bind (kbd "s-X") (lambda ()
-  (let ((w (hl-active-window)))
-    (if (and w (equal? (hl-window-title w) "htop"))
+    (let ((w (hl-active-window)))
+      (if (and w (equal? (hl-window-title w) "htop"))
         (if (not (hl-window-floating? w)) (hl-window-float-set! w))
         (hl-window-float-set! w)))))
 ```
@@ -45,7 +45,7 @@ Reading and writing config options is available:
 (hl-config-get "general:gaps_in")          ; read → a number, or a plist for tables
 ```
 
-Per-device input overrides (`sensitivity`, `enabled`, `natural_scroll`, ...)
+Per-device input overrides (`'sensitivity`, `'enabled`, `'natural_scroll`, ...)
 are set with `(hl-device-add! NAME . FIELDS)` — see [[device-config]].
 
 See [[config-options]] for the full option reference and value shapes.
@@ -94,10 +94,10 @@ All timers are cancelled and re-created on every config (re)load, so edits apply
 ```scheme
 ;; a heartbeat you can silence without editing the file
 (hl-repeat 10000 (lambda ()
-  (when (hl-state-ref 'heartbeat #t)
-    (hl-exec "notify-send 'heartbeat'"))))
+    (when (hl-state-ref 'heartbeat #t)
+      (hl-exec "notify-send 'heartbeat'"))))
 (hl-bind (kbd "s-H") (lambda ()
-  (hl-state-set! 'heartbeat (not (hl-state-ref 'heartbeat #t)))))
+    (hl-state-set! 'heartbeat (not (hl-state-ref 'heartbeat #t)))))
 ```
 
 ## Sockets (IPC)

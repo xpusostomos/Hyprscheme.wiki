@@ -44,15 +44,15 @@ These binds set the expected behavior for regular keyboard media volume keys, in
 
 ```scheme
 (hl-bind (kbd "XF86AudioRaiseVolume")
-         (lambda () (hl-exec "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"))
-         'repeat #t)
+  (lambda () (hl-exec "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"))
+  'repeat #t)
 ;; Example volume button that will activate even while an input inhibitor is active
 (hl-bind (kbd "XF86AudioLowerVolume")
-         (lambda () (hl-exec "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"))
-         'repeat #t 'locked #t)
+  (lambda () (hl-exec "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"))
+  'repeat #t 'locked #t)
 (hl-bind (kbd "XF86AudioMute")
-         (lambda () (hl-exec "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"))
-         'locked #t)
+  (lambda () (hl-exec "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"))
+  'locked #t)
 
 ;; Requires playerctl
 (hl-bind (kbd "XF86AudioPlay") (lambda () (hl-exec "playerctl play-pause")) 'locked #t)

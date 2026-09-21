@@ -6,11 +6,11 @@ Hyprland has simple built-in notification system. Notifications are simple text 
 
 | Name | Description | Type | Default | Limits |
 |---|---|---|---|---|
-| text | Text of the notification | str | (empty) |  |
-| timeout | Timeout/duration in ms | int | [[Required]] |  |
-| icon | Icon type, see below | str | "none" |  |
-| color | Notification color. 0 means "default color for icon" | color | 0 |  |
-| font_size | Size of the font used to display the notification | int | 13 |  |
+| 'text | Text of the notification | str | (empty) |  |
+| 'timeout | Timeout/duration in ms | int | [[Required]] |  |
+| 'icon | Icon type, see below | str | "none" |  |
+| 'color | Notification color. 0 means "default color for icon" | color | 0 |  |
+| 'font_size | Size of the font used to display the notification | int | 13 |  |
 
 ### Icon
 

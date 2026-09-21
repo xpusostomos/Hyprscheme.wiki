@@ -4,32 +4,23 @@
 
 Hyprland supports 1:1 gestures for the trackpad for some operations.
 
-Gestures are defined with `hl-gesture`:
+Gestures are defined with `hl-gesture-add!` — it takes an **arbitrary plist** of fields, mirroring upstream's `hl.gesture({...})` table (the keys `'fingers`, `'direction`, `'action`, `'mods`, `'scale`, `'disable-inhibit`). `'fingers` and `'direction` are required; the action is either a **procedure** (fires zero-argument when the gesture ends) or a set of three procedures for a **live** gesture that reacts to the gesture stream (see Live gestures below):
 
 ```scheme
-;; 4-finger left swipe toggles a group; fires when the gesture ends
-(hl-gesture 4 "left" (lambda ()
-  (hl-layout-msg "cyclenext")))
+;; 4-finger left swipe: fires when the gesture ends
+(hl-gesture-add! 'fingers 4 'direction "left"
+  'action (lambda ()
+    (hl-layout-msg "cyclenext")))
 
-;; options: 'mods "SUPER", 'scale 1.0, 'disable-inhibit #t
-(hl-gesture 3 "swipe" (lambda () (hl-exec "notify-send '3-finger swipe'"))
-           'mods "SUPER")
+;; restrict to a modifier with 'mods, or scale the motion with 'scale
+(hl-gesture-add! 'fingers 3 'direction "swipe"
+  'action (lambda () (hl-exec "notify-send '3-finger swipe'"))
+  'mods "SUPER")
 ```
 
-A **live** variant receives the gesture stream as it happens — `on-update` gets `(dx dy scale)` on every frame:
+Unknown fields, missing `'fingers`/`'direction`, and a missing action are all rejected with an error.
 
-```scheme
-(hl-gesture-live 4 "left"
-  (lambda () #f)                                  ; begin
-  (lambda (dx dy scale) (hl-layout-msg "colresize")) ; update
-  (lambda () #f))                                 ; end
-```
-
-Directions: `"swipe"`, `"l"`, `"r"`, `"u"`/`"t"`, `"d"`/`"b"` and the bare `"swipe"`/`"pinch"` families — see the direction and field tables below.
-
-You can restrict gestures to a modifier with `mods`, or scale the animation speed with `scale`.
-
-### Directions
+## Directions
 
 The following directions are supported:
 
@@ -42,13 +33,11 @@ The following directions are supported:
 | pinch | any pinch |
 | pinchin, pinchout | directional pinch |
 
-### Actions
-
-Specifying `unset` as the action will unset a specific gesture that was previously set. Please note it needs to exactly match everything from the original gesture including direction, mods, fingers and scale.
+## Actions
 
 | action | Description | Additional arguments |
 |---|---|---|
-| Lua function | Executes a named Lua function or Lua lambda function. See below. | none |
+| procedure | Fires when the gesture ends (zero-argument, or the live form below) | none |
 | workspace | Workspace swipe gesture, for switching workspaces. | none |
 | move | Moves the active window. | none |
 | resize | Resizes the active window. | none |
@@ -59,57 +48,150 @@ Specifying `unset` as the action will unset a specific gesture that was previous
 | cursor_zoom | Zooms into the cursor. | zoom_level for a zoom factor, mode of "mult" to use a multiplier or "live" to update continuously during the pinch |
 | scroll_move | Scrolls the tape, if the current layout is scrolling | none |
 
+> [!NOTE]
+> **Built-in action strings are not yet available in Scheme** — `'action` currently only accepts a procedure (or the live callback set below). The string forms (`"workspace"`, `"close"`, `"special"`, `"cursor_zoom"`, …) and the `unset` action are tracked in the project TODO.
+
 #### cursor_zoom
 
 `cursor_zoom` toggles by default. `mult` multiplies the current zoom value. `live` adjusts the zoom continuously to the pinch scale and keeps the zoom anchored to the cursor position at the start of the gesture. The numeric argument is currently unused in `live` mode, so `1` is a good placeholder.
 
-#### Lua functions
+## Scheme functions
 
-The Lua function can be named or a lambda.
+The action can be a named or an inline procedure — upstream's "Lua function" form:
 
-#### Live Lua gestures
+```scheme
+;; inline procedure: notify on a 3-finger up swipe
+(hl-gesture-add! 'fingers 3 'direction "up"
+  'action (lambda ()
+    (hl-notify! "I just swiped on my trackpad!" 5000 'icon "ok")))
 
-For live gestures, i.e. ones that react to the gesture state, pass a table instead of a lambda, which has `start`, `update` and `finish` methods.
+;; named procedure: open a terminal with a 4-finger swipe up
+(define open-terminal (lambda () (hl-exec "kitty")))
+(hl-gesture-add! 'fingers 4 'direction "up" 'action open-terminal)
+```
 
-The `start` and `update` methods are passed a table with the following fields:
+## Live gestures
+
+For **live** gestures — ones that react to the gesture state — pass the callbacks as `'start`, `'update` and `'finish` (upstream's `action = { start =, update =, finish = }` shape). Each callback is **applied the event's fields as spread arguments**: a flat plist (`phase value direction value …`) that `hl-plist-get` reads directly:
+
+```scheme
+;; output all events as notifications, for testing
+(hl-gesture-add! 'fingers 3 'direction "horizontal"
+  'start  (lambda args
+    (hl-notify! (format "start: type=~a time-ms=~a fingers=~a delta=~a"
+        (hl-plist-get args 'type "")
+        (hl-plist-get args 'time-ms 0)
+        (hl-plist-get args 'fingers 0)
+        (hl-plist-get args 'delta '(0 . 0))) 1000))
+  'update (lambda args
+    (hl-notify! (format "update: delta=~a scale=~a rotation=~a"
+        (hl-plist-get args 'delta '(0 . 0))
+        (hl-plist-get args 'scale 1)
+        (hl-plist-get args 'rotation 0)) 1000))
+  'finish (lambda args
+    (hl-notify! (format "finish: cancelled=~a" (hl-plist-get args 'cancelled #f)) 1000)))
+```
+
+The `'start` and `'update` callbacks are applied the following fields:
 
 | Field | Type | Description |
 |---|---|---|
-| type | string | Either swipe or pinch |
-| time_ms | integer | The timestamp at which the even occurred, measured from when the system was booted |
-| fingers | integer | Number of fingers (2–9) |
-| delta.x | float | Horizontal motion relative to the last update. Right motion is positive, left is negative |
-| delta.y | float | Vertical motion relative to the last update. Downwards motion is positive, upwards is negative |
-| scale | float | The change in size of the finger arrangement, relative to the start of the gesture. Spread is positive, pinch is negative. Nil if the gesture type is not pinch |
-| rotation | float | The change in angle of the finger arrangement, relative to the last update. Clockwise is positive, counterclockwise is negative. Nil if the gesture type is not pinch |
+| 'phase | string | `"start"` or `"update"` |
+| 'direction | string | the registered direction |
+| 'type | string | Either swipe or pinch |
+| 'time-ms | integer | The timestamp at which the event occurred, measured from when the system was booted |
+| 'fingers | integer | Number of fingers (2–9) |
+| 'delta | pair | `(dx . dy)` — horizontal/vertical motion relative to the last update. Right/down is positive |
+| 'scale | float | The change in size of the finger arrangement, relative to the start of the gesture. Spread is positive, pinch is negative. Present only if the gesture type is pinch |
+| 'rotation | float | The change in angle of the finger arrangement, relative to the last update. Clockwise is positive, counterclockwise is negative. Present only if the gesture type is pinch |
 
-The `finish` method is passed a table with the following fields:
-
-| Field | Type | Description |
-|---|---|---|
-| type | string | Either swipe or pinch |
-| time_ms | integer | The timestamp at which the even occurred, measured from when the system was booted |
-| cancelled | boolean | True if the gesture was ended abnormally by the backend. False otherwise |
-
-### Fields
+The `'finish` callback is applied:
 
 | Field | Type | Description |
 |---|---|---|
-| fingers | integer | Number of fingers (2–9) |
-| direction | string | Gesture direction (see above) |
-| action | string | Action to perform (see above) |
-| mods | string | Optional modifier mask, e.g. "SUPER" or "ALT SHIFT" |
-| scale | float | Optional gesture delta multiplier |
-| disable_inhibit | boolean | If true, allows the gesture to bypass shortcut inhibitors |
+| 'phase | string | `"end"` |
+| 'direction | string | the registered direction |
+| 'type | string | Either swipe or pinch |
+| 'time-ms | integer | The timestamp at which the event occurred, measured from when the system was booted |
+| 'cancelled | boolean | True if the gesture was ended abnormally by the backend. False otherwise |
 
-Some gestures might have their own additional fields, which are described in the Actions table.
+Since the field count varies by gesture type (pinch updates carry two extra fields), **take-all lambdas — `(lambda args …)` — are the reliable form**; positional destructuring is fragile.
 
-### Examples
+## Fields
 
-- Run a Lua lambda function, open a terminal with a 4-finger swipe up.
-- Toggle a special workspace with a 4-finger swipe down, only when holding SUPER, bypassing inhibitors (`workspace_name = "scratchpad"`, `disable_inhibit = true`).
-- Zoom into the cursor with a pinch, using a multiplier instead of a fixed zoom level (`zoom_level = 2.0`, `mode = "mult"`).
+| Field | Type | Description |
+|---|---|---|
+| 'fingers | integer | Number of fingers (2–9) |
+| 'direction | string | Gesture direction (see above) |
+| 'action | procedure | Action to perform (see above) |
+| 'mods | string | Optional modifier mask, e.g. `"SUPER"` or `"ALT SHIFT"` |
+| 'scale | float | Optional gesture delta multiplier |
+| 'disable-inhibit | boolean | If true, allows the gesture to bypass shortcut inhibitors |
+
+## Examples
+
+Run a procedure, open a terminal with a 4-finger swipe up:
+
+```scheme
+(hl-gesture-add! 'fingers 4 'direction "up"
+  'action (lambda () (hl-exec "kitty")))
+```
+
+Toggle the group layout with a 4-finger left swipe:
+
+```scheme
+(hl-gesture-add! 'fingers 4 'direction "left"
+  'action (lambda () (hl-layout-msg "cyclenext")))
+```
+
+The upstream examples using built-in action strings translate 1:1 — these need the built-in gestures wired first (see the Actions note above):
+
+```scheme
+;; workspace swipe, for switching workspaces
+(hl-gesture-add! 'fingers 3 'direction "horizontal" 'action "workspace")
+
+;; close the active window
+(hl-gesture-add! 'fingers 3 'direction "down" 'mods "ALT" 'action "close")
+
+;; fullscreen the active window
+(hl-gesture-add! 'fingers 3 'direction "up" 'mods "SUPER" 'scale 1.5 'action "fullscreen")
+
+;; float the active window
+(hl-gesture-add! 'fingers 3 'direction "left" 'scale 1.5 'action "float")
+```
+
+Zoom into the cursor with a pinch — three `cursor_zoom` modes (also pending the built-in actions):
+
+```scheme
+(hl-gesture-add! 'fingers 2 'direction "pinch" 'action "cursor_zoom"
+  'zoom-level 2)
+
+(hl-gesture-add! 'fingers 2 'direction "pinch" 'action "cursor_zoom"
+  'zoom-level 1.2 'mode "mult")
+
+(hl-gesture-add! 'fingers 2 'direction "pinch" 'action "cursor_zoom"
+  'zoom-level 1 'mode "live")
+```
+
+Output all events as notifications, for testing:
+
+```scheme
+(hl-gesture-add! 'fingers 3 'direction "horizontal"
+  'start (lambda args
+    (hl-notify! (format "start: type=~a time-ms=~a fingers=~a delta=~a"
+        (hl-plist-get args 'type "")
+        (hl-plist-get args 'time-ms 0)
+        (hl-plist-get args 'fingers 0)
+        (hl-plist-get args 'delta '(0 . 0))) 1000))
+  'update (lambda args
+    (hl-notify! (format "update: delta=~a scale=~a rotation=~a"
+        (hl-plist-get args 'delta '(0 . 0))
+        (hl-plist-get args 'scale 1)
+        (hl-plist-get args 'rotation 0)) 1000))
+  'finish (lambda args
+    (hl-notify! (format "finish: cancelled=~a" (hl-plist-get args 'cancelled #f)) 1000)))
+```
 
 ---
 
-*Upstream page: [Configuring — bind-gestures](https://wiki.hypr.land/configuring/core/binds/gestures/)*
+*Upstream page: [Configuring — bind-gestures](https://wiki.hypr.land/configuring/core/binds/gestures/)* — the upstream examples using built-in action strings (`workspace`, `close`, `fullscreen`, `float`, `cursor_zoom`, `special`) translate 1:1 once action strings land.

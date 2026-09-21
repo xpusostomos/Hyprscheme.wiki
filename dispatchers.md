@@ -24,8 +24,8 @@ The thunk in this snippet triggers the action itself: Scheme action functions ex
 
 ```scheme
 (hl-bind (kbd "M-Tab") (lambda ()
-  (hl-window-cycle!)
-  (hl-window-zorder-set! #f 'top)))
+    (hl-window-cycle!)
+    (hl-window-zorder-set! #f 'top)))
 ```
 
 ### Parameter explanation
@@ -40,7 +40,7 @@ The thunk in this snippet triggers the action itself: Scheme action functions ex
 
 | Function | Description |
 |---|---|
-| `(hl-exec-shell! cmd)` <br> *from lua `hl.dsp.exec_cmd`* | Execute a command through `/bin/sh -c`. The `rules` parameter is spelled `(hl-exec-shell-with-rules! "[rules] cmd")` — the classic inline exec-rules syntax, parsed the same way. |
+| `(hl-exec-shell! cmd)` <br> *from lua `hl.dsp.exec_cmd`* | Execute a command through `/bin/sh -c`. The `rules` parameter is spelled `(hl-exec-shell-with-rules! "[rules] cmd")` — the classic inline exec-rules syntax. For a one-shot rule as a **plist**, `(hl-exec-with-rule! "cmd" 'float #t 'workspace "games")` — effects only, no match: the spawned window is tagged by pid itself (upstream `hl.exec` rule-object parity); returns the new process's pid. |
 | `(hl-exec! cmd)` <br> *from lua `hl.dsp.exec_raw`* | Execute a raw command: no shell, execvp-style (space-split). |
 | `(hl-focus-direction-set! dir)` <br> *from lua `hl.dsp.focus({ direction })`* | Move the focus in a direction. `dir` is `'left`, `'right`, `'up` or `'down`. |
 | `(hl-monitor-focus! mon)` <br> *from lua `hl.dsp.focus({ monitor })`* | Move the focus to a monitor. |
@@ -68,7 +68,7 @@ The thunk in this snippet triggers the action itself: Scheme action functions ex
 
 ```scheme
 (hl-bind (kbd "x") (lambda ()
-  (hl-after 500 (lambda () (hl-monitor-power-set! #f #f)))))
+    (hl-after 500 (lambda () (hl-monitor-power-set! #f #f)))))
 ```
 
 ## Window
@@ -175,7 +175,7 @@ A special workspace is what is called a "scratchpad" in some other places. It is
 The `exec_cmd` dispatcher supports adding rules. Please note some windows might work better, some worse. It records the PID of the spawned process and uses that. For example, if your process forks and then the fork opens a window, this will not work.
 
 > [!NOTE]
-> **Scheme:** `(hl-exec-shell-with-rules! "[float size 800 500] mygame")` — the classic inline exec-rules syntax, parsed the same way.
+> **Scheme:** `(hl-exec-shell-with-rules! "[float size 800 500] mygame")` — the classic inline exec-rules syntax, or the plist rule-object form `(hl-exec-with-rule! "mygame" 'float #t)` (effects only; the spawned window is tagged by pid).
 
 ## set_prop
 

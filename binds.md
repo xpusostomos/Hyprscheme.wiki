@@ -32,12 +32,12 @@ There is no two-string shorthand: the parser interprets nothing, and modifiers l
   (define (words s)
     (let loop ((i 0) (start 0) (acc '()))
       (if (= i (string-length s))
-          (reverse (cons (substring s start i) acc))
-          (if (char=? (string-ref s i) #\space)
-              (loop (+ i 1) (+ i 1) (cons (substring s start i) acc))
-              (loop (+ i 1) start acc)))))
+        (reverse (cons (substring s start i) acc))
+        (if (char=? (string-ref s i) #\space)
+          (loop (+ i 1) (+ i 1) (cons (substring s start i) acc))
+          (loop (+ i 1) start acc)))))
   (apply hl-bind (append (if (string=? mods "") '() (words mods)) (list key))
-         thunk opts))
+    thunk opts))
 ```
 
 **Examples**
@@ -45,9 +45,9 @@ There is no two-string shorthand: the parser interprets nothing, and modifiers l
 ```scheme
 ;; bind to an anonymous function with logic inside
 (hl-bind (kbd "s-S-x") (lambda ()
-  ;; more logic...
-  (let ((w (hl-active-window)))
-    (when w (hl-window-float-set! w)))))
+    ;; more logic...
+    (let ((w (hl-active-window)))
+      (when w (hl-window-float-set! w)))))
 ```
 
 ## Key specification helpers
@@ -126,9 +126,9 @@ You can trigger multiple actions with the same keybind by putting them all in th
 ```scheme
 ;; notify and float the focused window with one press
 (hl-bind (kbd "s-Tab") (lambda ()
-  (let ((w (hl-active-window)))
-    (when w (hl-window-float-set! w)))
-  (hl-exec "notify-send 'toggled'")))
+    (let ((w (hl-active-window)))
+      (when w (hl-window-float-set! w)))
+    (hl-exec "notify-send 'toggled'")))
 ```
 
 > [!NOTE]
@@ -137,9 +137,9 @@ You can trigger multiple actions with the same keybind by putting them all in th
 ```scheme
 ;; To switch between windows in a floating workspace:
 (hl-bind (kbd "s-Tab") (lambda ()
-  ;; Change focus to another window, bring it to the top
-  (hl-window-cycle)
-  (hl-window-zorder-set! #f 'top)))
+    ;; Change focus to another window, bring it to the top
+    (hl-window-cycle)
+    (hl-window-zorder-set! #f 'top)))
 ```
 
 ## Unbind
@@ -191,9 +191,9 @@ Code outside the thunk runs once, when the config loads; code inside the thunk r
 ```scheme
 ;; the condition is evaluated ONCE, when the config loads:
 (let ((foot-focused? (and (hl-active-window)
-                          (equal? (hl-window-class (hl-active-window)) "foot"))))
+        (equal? (hl-window-class (hl-active-window)) "foot"))))
   (hl-bind (kbd "s-l") (lambda ()
-    (if foot-focused?
+      (if foot-focused?
         (hl-exec "notify-send 'foot was focused at load time'")
         (hl-exec "foot")))))
 ```
@@ -202,9 +202,9 @@ To make the decision on each keypress instead, put the logic inside the thunk:
 
 ```scheme
 (hl-bind (kbd "s-l") (lambda ()
-  (let ((foot-focused? (and (hl-active-window)
-                            (equal? (hl-window-class (hl-active-window)) "foot"))))
-    (if foot-focused?
+    (let ((foot-focused? (and (hl-active-window)
+            (equal? (hl-window-class (hl-active-window)) "foot"))))
+      (if foot-focused?
         (hl-exec "notify-send 'foot is focused'")
         (hl-exec "foot")))))
 ```

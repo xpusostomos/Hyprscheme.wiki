@@ -10,9 +10,9 @@ A simple example layout:
   (lambda (count W H windows)
     (let loop ((i 0) (x 0) (boxes '()))
       (if (= i count)
-          (reverse boxes)
-          (let ((w (quotient (- W x) (- count i))))
-            (loop (+ i 1) (+ x w) (cons (list x 0 w H) boxes)))))))
+        (reverse boxes)
+        (let ((w (quotient (- W x) (- count i))))
+          (loop (+ i 1) (+ x w) (cons (list x 0 w H) boxes)))))))
 ```
 
 This can then be used as `scheme:columns`.
@@ -39,10 +39,10 @@ Unlike the Lua model, a Scheme layout does not receive a `ctx` object with conve
 
 Only `recalculate` is required; the other callbacks are optional — simply leave them out when you don't need them.
 
-- **`recalculate`** — `(lambda (count W H windows) ...)`: called whenever the layout has to be recomputed. `count` is the number of windows to place, `W` and `H` the size of the work area, and `windows` the list of window handles, where `windows[i]` is the handle for box i. Return a list of `(x y w h)` boxes, one per window, in the work area. Handles may be queried (class, title, ...) mid-recalculate.
-- **`resize`** — `(lambda (count W H windows dx dy corner) ...)`: returns boxes like `recalculate`, or `#f` meaning "state adjusted — re-run recalculate". When absent, resizes re-run `recalculate`.
-- **`window-open` / `window-close`** — `(lambda (w) ...)`: called with the window handle when a window is opened or closed.
-- **`layout-msg`** — `(lambda (msg) ...)`: called when a layout message is sent to the layout. Return `#f` to reject the message, a string for an error message, or anything else to accept it — accepting re-runs `recalculate`.
+- **`'recalculate`** — `(lambda (count W H windows) ...)`: called whenever the layout has to be recomputed. `count` is the number of windows to place, `W` and `H` the size of the work area, and `windows` the list of window handles, where `windows[i]` is the handle for box i. Return a list of `(x y w h)` boxes, one per window, in the work area. Handles may be queried (class, title, ...) mid-recalculate.
+- **`'resize`** — `(lambda (count W H windows dx dy corner) ...)`: returns boxes like `'recalculate`, or `#f` meaning "state adjusted — re-run recalculate". When absent, resizes re-run `recalculate`.
+- **`'window-open` / `'window-close`** — `(lambda (w) ...)`: called with the window handle when a window is opened or closed.
+- **`'layout-msg`** — `(lambda (msg) ...)`: called when a layout message is sent to the layout. Return `#f` to reject the message, a string for an error message, or anything else to accept it — accepting re-runs `'recalculate`.
 
 ## State
 
@@ -54,27 +54,27 @@ Layouts usually need state: a remembered split ratio, per-workspace orientations
     'recalculate
     (lambda (count W H windows)
       (cond ((= count 0) '())
-            ((= count 1) (list (list 0 0 W H)))
-            (else
-             (let* ((mw (exact (floor (* W (vector-ref mfact 0)))))
-                    (slaves (- count 1)))
-               (cons (list 0 0 mw H)
-                     (let loop ((i 0) (y 0) (boxes '()))
-                       (if (= i slaves)
-                           (reverse boxes)
-                           (let ((h (quotient (- H y) (- slaves i))))
-                             (loop (+ i 1) (+ y h)
-                                   (cons (list mw y (- W mw) h)
-                                         boxes))))))))))
+        ((= count 1) (list (list 0 0 W H)))
+        (else
+          (let* ((mw (exact (floor (* W (vector-ref mfact 0)))))
+              (slaves (- count 1)))
+            (cons (list 0 0 mw H)
+              (let loop ((i 0) (y 0) (boxes '()))
+                (if (= i slaves)
+                  (reverse boxes)
+                  (let ((h (quotient (- H y) (- slaves i))))
+                    (loop (+ i 1) (+ y h)
+                      (cons (list mw y (- W mw) h)
+                        boxes))))))))))
     'layout-msg
     (lambda (msg)
       (cond ((equal? msg "wider")
-             (vector-set! mfact 0 (min 0.9 (+ (vector-ref mfact 0) 0.05)))
-             #t)
-            ((equal? msg "narrower")
-             (vector-set! mfact 0 (max 0.1 (- (vector-ref mfact 0) 0.05)))
-             #t)
-            (else #f)))))
+          (vector-set! mfact 0 (min 0.9 (+ (vector-ref mfact 0) 0.05)))
+          #t)
+        ((equal? msg "narrower")
+          (vector-set! mfact 0 (max 0.1 (- (vector-ref mfact 0) 0.05)))
+          #t)
+        (else #f)))))
 ```
 
 If state should survive config reloads, store it with `hl-state-set!` / `hl-state-ref` instead.

@@ -7,11 +7,11 @@ Window rules are defined with `hl-window-rule` — the match properties and effe
 
 ```scheme
 (hl-window-rule-add! "term" 'match '(class "^foot$")
-                         'float #t)
+  'float #t)
 (hl-window-rule-add! "game" 'match '(class "(?i)games")
-                         'workspace "game"
-                         'opacity "0.95 0.75"
-                         'monitor "DP-1")
+  'workspace "game"
+  'opacity "0.95 0.75"
+  'monitor "DP-1")
 ```
 
 Nested tables are plists too: `'match '(class "^foot$")` means `match = { class = "^foot$" }`. Named rules return a handle — toggle them at runtime with `hl-rule-set-enabled` (see [[rules]]). Match values are regexes (anchored); effect values take the config's value forms as strings, numbers or booleans.
@@ -26,23 +26,23 @@ The supported fields for the `match` table are:
 
 | Prop | Description | Type |
 |---|---|---|
-| class | Windows with class matching RegEx | [RegEx] |
-| content | Windows with specified content type (none, photo, video, game) | str |
-| focus | Currently focused window | bool |
-| fullscreen | Fullscreen (covering or non-covering) windows | bool |
-| fullscreen_state_client | Windows with matching fullscreenstate. 0 - none, 1 - maximize, 2 - fullscreen, 3 - maximize and fullscreen | int |
-| fullscreen_state_internal | Windows with matching fullscreenstate. 0 - none, 1 - maximize, 2 - fullscreen, 3 - maximize and fullscreen | int |
-| float | Floating windows | bool |
-| group | Grouped windows | bool |
-| initial_class | Windows with initialClass matching RegEx | [RegEx] |
-| initial_title | Windows with initialTitle matching RegEx | [RegEx] |
-| modal | Modal windows (e.g., “Are you sure” popups) | bool |
-| pin | Pins the window (i.e. show it on all workspaces). Important: pinning is ignored for non-floating windows | bool |
-| tag | Windows with matching tag | str |
-| title | Windows with title matching RegEx | [RegEx] |
-| workspace | Windows on matching workspace. Can be id, "name:string" or a workspace selector | workspace selector |
-| xdg_tag | Match a window by its xdgTag | [RegEx] |
-| xwayland | Xwayland windows | bool |
+| 'class | Windows with class matching RegEx | [RegEx] |
+| 'content | Windows with specified content type (none, photo, video, game) | str |
+| 'focus | Currently focused window | bool |
+| 'fullscreen | Fullscreen (covering or non-covering) windows | bool |
+| 'fullscreen_state_client | Windows with matching fullscreenstate. 0 - none, 1 - maximize, 2 - fullscreen, 3 - maximize and fullscreen | int |
+| 'fullscreen_state_internal | Windows with matching fullscreenstate. 0 - none, 1 - maximize, 2 - fullscreen, 3 - maximize and fullscreen | int |
+| 'float | Floating windows | bool |
+| 'group | Grouped windows | bool |
+| 'initial_class | Windows with initialClass matching RegEx | [RegEx] |
+| 'initial_title | Windows with initialTitle matching RegEx | [RegEx] |
+| 'modal | Modal windows (e.g., “Are you sure” popups) | bool |
+| 'pin | Pins the window (i.e. show it on all workspaces). Important: pinning is ignored for non-floating windows | bool |
+| 'tag | Windows with matching tag | str |
+| 'title | Windows with title matching RegEx | [RegEx] |
+| 'workspace | Windows on matching workspace. Can be id, "name:string" or a workspace selector | workspace selector |
+| 'xdg_tag | Match a window by its xdgTag | [RegEx] |
+| 'xwayland | Xwayland windows | bool |
 
 ## Effects
 
@@ -58,32 +58,32 @@ The supported fields for the `match` table are:
 ```scheme
 ;; float a window the moment its title becomes "htop"
 (hl-on-window-title (lambda (w)
-  (when (equal? (hl-window-title w) "htop")
-    (hl-window-float-set! w #t))))
+    (when (equal? (hl-window-title w) "htop")
+      (hl-window-float-set! w #t))))
 ```
 
 Static effects are evaluated once when the window is opened and never again. This essentially means that it is always the `initialTitle` and `initialClass` which will be found when matching on `title` and `class`, respectively.
 
 | Effect | Description | Type |
 |---|---|---|
-| center | If the window is floating, will center it on the monitor | bool |
-| content | Sets content type: "none", "photo", "video", or "game" | str |
-| float | Floats a window | bool |
-| fullscreen | Fullscreens a window | bool |
-| fullscreen_state | Sets the fullscreen mode for the internal client (e.g., "1 2"). Values: 0 none, 1 maximize, 2 fullscreen, 3 maximize and fullscreen | str |
-| group | Sets window group properties. See group options below | str |
-| maximize | Maximizes a window | bool |
-| monitor | Sets the monitor on which a window should open (e.g., "1", "DP-1"). Can be suffixed with " silent" | str |
-| move | Moves a floating window to the given monitor-local coordinates (e.g., {100, 200}, {"(cursor_x-(window_w*0.5))", "(cursor_y-(window_h*0.5))"}) | str |
-| no_close_for | Makes the window uncloseable with killactive for a given number of ms on open | int |
-| no_initial_focus | Disables the initial focus to the window | bool |
-| pin | Pins the window (i.e. show it on all workspaces). Note: pinning is ignored for non-floating windows. You most likely want to use this together with float = true | bool |
-| pseudo | Pseudotiles a window | bool |
-| scrolling_width | Set column width for window when starting on a workspace with the scrolling layout | float |
-| size | Resizes a floating window (e.g., {800, 600}, {"(monitor_w*0.5)", "(monitor_h*0.5)"}) | str |
-| suppress_event | Ignores specific events. Space-separated: "fullscreen", "maximize", "activate", "activatefocus", "fullscreenoutput", "x11configurerequest" | str |
-| tile | Tiles a window | bool |
-| workspace | Sets the workspace on which a window should open. Can also be "unset" or suffixed with " silent" | str |
+| 'center | If the window is floating, will center it on the monitor | bool |
+| 'content | Sets content type: "none", "photo", "video", or "game" | str |
+| 'float | Floats a window | bool |
+| 'fullscreen | Fullscreens a window | bool |
+| 'fullscreen_state | Sets the fullscreen mode for the internal client (e.g., "1 2"). Values: 0 none, 1 maximize, 2 fullscreen, 3 maximize and fullscreen | str |
+| 'group | Sets window group properties. See group options below | str |
+| 'maximize | Maximizes a window | bool |
+| 'monitor | Sets the monitor on which a window should open (e.g., "1", "DP-1"). Can be suffixed with " silent" | str |
+| 'move | Moves a floating window to the given monitor-local coordinates (e.g., {100, 200}, {"(cursor_x-(window_w*0.5))", "(cursor_y-(window_h*0.5))"}) | str |
+| 'no_close_for | Makes the window uncloseable with killactive for a given number of ms on open | int |
+| 'no_initial_focus | Disables the initial focus to the window | bool |
+| 'pin | Pins the window (i.e. show it on all workspaces). Note: pinning is ignored for non-floating windows. You most likely want to use this together with float = true | bool |
+| 'pseudo | Pseudotiles a window | bool |
+| 'scrolling_width | Set column width for window when starting on a workspace with the scrolling layout | float |
+| 'size | Resizes a floating window (e.g., {800, 600}, {"(monitor_w*0.5)", "(monitor_h*0.5)"}) | str |
+| 'suppress_event | Ignores specific events. Space-separated: "fullscreen", "maximize", "activate", "activatefocus", "fullscreenoutput", "x11configurerequest" | str |
+| 'tile | Tiles a window | bool |
+| 'workspace | Sets the workspace on which a window should open. Can also be "unset" or suffixed with " silent" | str |
 
 #### Expressions
 
@@ -100,48 +100,48 @@ Dynamic effects are re-evaluated every time a property changes.
 
 | Effect | Description | Argument | Limits |
 |---|---|---|---|
-| persistent_size | For floating windows, internally store their size. When a new floating window opens with the same class and title, restore the saved size | bool |  |
-| no_max_size | Removes max size limitations | bool |  |
-| stay_focused | Forces focus on the window as long as it’s visible | bool |  |
-| animation | Forces an animation onto a window with an optional style (e.g., "popin", "popin 80%") | str |  |
-| border_color | Sets the window’s border to a color or gradient. See border_color below | gradient |  |
-| idle_inhibit | Sets an idle inhibit rule. Modes: "none", "always", "focus", "fullscreen" | str |  |
-| opacity | Additional opacity multiplier (e.g., "0.8" overall, "0.9 0.7" active/inactive, "1.0 0.8 0.9" active/inactive/fullscreen). Append " override" after each value to set absolute instead of multiplied | str |  |
-| tag | Applies a tag. Use prefix +/- to set/unset, or no prefix to toggle (e.g., "+myTag") | str |  |
-| max_size | Sets the maximum size for floating windows (e.g., {800, 600}) | vec2 |  |
-| min_size | Sets the minimum size for floating windows (e.g., {200, 150}) | vec2 |  |
-| border_size | Sets the border size | int |  |
-| rounding | Forces X pixels of rounding, ignoring the default | int |  |
-| rounding_power | Overrides the rounding power for the window | float |  |
-| allows_input | Forces an Xwayland window to receive input even if it requests not to | bool |  |
-| dim_around | Dims everything around the window. Meant for floating windows | bool |  |
-| decorate | Whether to draw window decorations. (default: true) | bool |  |
-| focus_on_activate | Whether Hyprland should focus an app that requests to be focused | bool |  |
-| keep_aspect_ratio | Forces aspect ratio when resizing with the mouse | bool |  |
-| nearest_neighbor | Forces nearest-neighbor filtering | bool |  |
-| no_anim | Disables animations for the window | bool |  |
-| no_auto_hdr | Disables AutoHDR for the window. This is useful to stop programs like foot triggering AutoHDR when they are fullscreened | bool |  |
-| no_blur | Disables blur for the window | bool |  |
-| no_dim | Disables window dimming for the window | bool |  |
-| no_focus | Disables focus to the window | bool |  |
-| no_follow_mouse | Prevents the window from being focused when the mouse moves over it when input.follow_mouse=1 is set | bool |  |
-| no_shadow | Disables shadows for the window | bool |  |
-| no_glow | Disables glow for the window | bool |  |
-| no_shortcuts_inhibit | Disallows the app from inhibiting your shortcuts | bool |  |
-| no_screen_share | Hides the window and its popups from screen sharing by drawing black rectangles in their place | bool |  |
-| no_vrr | Disables VRR for the window. Only works when misc.vrr is set to 2 or 3 | bool |  |
-| no_wobble | Disables wobble for the window | bool |  |
-| no_xdg_drags | If true, will disable XDG-driven drags for the window (e.g., dragging a CSD top bar) | bool |  |
-| opaque | Forces the window to be opaque | bool |  |
-| force_rgbx | Forces Hyprland to ignore the alpha channel entirely | bool |  |
-| sync_fullscreen | Whether the fullscreen mode should always be the same as the one sent to the window | bool |  |
-| tonemap | Tonemapping behavior: on (Default), off disables tonemapping, clamp clamps source luminance to target, limited uses a dynamic curve to tonemap only the top end out of bounds content | str |  |
-| immediate | Forces the window to allow tearing | bool |  |
-| xray | Sets blur xray mode for the window | bool |  |
-| render_unfocused | Forces the window to think it’s being rendered when it’s not visible | bool |  |
-| scroll_mouse | Forces the window to override input.scroll_factor | float |  |
-| scroll_touchpad | Forces the window to override input.touchpad.scroll_factor | float |  |
-| confine_pointer | Locks the mouse cursor to the window. Mostly useful for keeping your mouse cursor locked to one monitor during gaming | bool |  |
+| 'persistent_size | For floating windows, internally store their size. When a new floating window opens with the same class and title, restore the saved size | bool |  |
+| 'no_max_size | Removes max size limitations | bool |  |
+| 'stay_focused | Forces focus on the window as long as it’s visible | bool |  |
+| 'animation | Forces an animation onto a window with an optional style (e.g., "popin", "popin 80%") | str |  |
+| 'border_color | Sets the window’s border to a color or gradient. See border_color below | gradient |  |
+| 'idle_inhibit | Sets an idle inhibit rule. Modes: "none", "always", "focus", "fullscreen" | str |  |
+| 'opacity | Additional opacity multiplier (e.g., "0.8" overall, "0.9 0.7" active/inactive, "1.0 0.8 0.9" active/inactive/fullscreen). Append " override" after each value to set absolute instead of multiplied | str |  |
+| 'tag | Applies a tag. Use prefix +/- to set/unset, or no prefix to toggle (e.g., "+myTag") | str |  |
+| 'max_size | Sets the maximum size for floating windows (e.g., {800, 600}) | vec2 |  |
+| 'min_size | Sets the minimum size for floating windows (e.g., {200, 150}) | vec2 |  |
+| 'border_size | Sets the border size | int |  |
+| 'rounding | Forces X pixels of rounding, ignoring the default | int |  |
+| 'rounding_power | Overrides the rounding power for the window | float |  |
+| 'allows_input | Forces an Xwayland window to receive input even if it requests not to | bool |  |
+| 'dim_around | Dims everything around the window. Meant for floating windows | bool |  |
+| 'decorate | Whether to draw window decorations. (default: true) | bool |  |
+| 'focus_on_activate | Whether Hyprland should focus an app that requests to be focused | bool |  |
+| 'keep_aspect_ratio | Forces aspect ratio when resizing with the mouse | bool |  |
+| 'nearest_neighbor | Forces nearest-neighbor filtering | bool |  |
+| 'no_anim | Disables animations for the window | bool |  |
+| 'no_auto_hdr | Disables AutoHDR for the window. This is useful to stop programs like foot triggering AutoHDR when they are fullscreened | bool |  |
+| 'no_blur | Disables blur for the window | bool |  |
+| 'no_dim | Disables window dimming for the window | bool |  |
+| 'no_focus | Disables focus to the window | bool |  |
+| 'no_follow_mouse | Prevents the window from being focused when the mouse moves over it when input.follow_mouse=1 is set | bool |  |
+| 'no_shadow | Disables shadows for the window | bool |  |
+| 'no_glow | Disables glow for the window | bool |  |
+| 'no_shortcuts_inhibit | Disallows the app from inhibiting your shortcuts | bool |  |
+| 'no_screen_share | Hides the window and its popups from screen sharing by drawing black rectangles in their place | bool |  |
+| 'no_vrr | Disables VRR for the window. Only works when misc.vrr is set to 2 or 3 | bool |  |
+| 'no_wobble | Disables wobble for the window | bool |  |
+| 'no_xdg_drags | If true, will disable XDG-driven drags for the window (e.g., dragging a CSD top bar) | bool |  |
+| 'opaque | Forces the window to be opaque | bool |  |
+| 'force_rgbx | Forces Hyprland to ignore the alpha channel entirely | bool |  |
+| 'sync_fullscreen | Whether the fullscreen mode should always be the same as the one sent to the window | bool |  |
+| 'tonemap | Tonemapping behavior: on (Default), off disables tonemapping, clamp clamps source luminance to target, limited uses a dynamic curve to tonemap only the top end out of bounds content | str |  |
+| 'immediate | Forces the window to allow tearing | bool |  |
+| 'xray | Sets blur xray mode for the window | bool |  |
+| 'render_unfocused | Forces the window to think it’s being rendered when it’s not visible | bool |  |
+| 'scroll_mouse | Forces the window to override input.scroll_factor | float |  |
+| 'scroll_touchpad | Forces the window to override input.touchpad.scroll_factor | float |  |
+| 'confine_pointer | Locks the mouse cursor to the window. Mostly useful for keeping your mouse cursor locked to one monitor during gaming | bool |  |
 
 All dynamic effects can be set with `set_prop()`.
 
