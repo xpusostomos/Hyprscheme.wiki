@@ -3,7 +3,7 @@
 Rules can be used to enforce specific options for matched windows/workspaces/layers.
 
 > [!NOTE]
-All three rule kinds are defined with `hl-window-rule` / `hl-workspace-rule` / `hl-layer-rule`. Window and layer rules return **rule handles** you can enable and disable at runtime with `hl-rule-set-enabled` / `hl-rule-enabled?`.
+All three rule kinds are defined with `hl-window-rule-add!` / `hl-workspace-rule-add!` / `hl-layer-rule-add!`. Window and layer rules return **`hl-rule` records** (fields: `kind`, `name`) — the handle, holding the rule's identity. Enable and disable them at runtime with `hl-rule-enabled-set!` / `hl-rule-enabled?` (upstream `hl.rule.set_enabled`-equivalent; absent argument toggles).
 
 ```scheme
 ;; window rule: match properties + effects
@@ -15,7 +15,7 @@ All three rule kinds are defined with `hl-window-rule` / `hl-workspace-rule` / `
 ;; toggle a rule at runtime
 (define r (hl-window-rule-add! "gamerules" 'match '(class "^games$") 'workspace "game"))
 (hl-bind-add! (kbd "s-G") (lambda ()
-    (hl-rule-set-enabled r (not (hl-rule-enabled? r)))))
+    (hl-rule-enabled-set! r (not (hl-rule-enabled? r)))))
 ```
 
 A rule spec is a **plist** (key value key value ...): the `match` key holds a plist of match properties (see [[window-rules]] for the full property and effect lists), `enabled` is optional, and every other key is an **effect** with its config value form (numbers, booleans and strings are accepted — strings give you the full config syntax like `"opacity 0.5 0.3"` style values where the effect takes multiple values).

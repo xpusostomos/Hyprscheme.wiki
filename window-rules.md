@@ -14,7 +14,7 @@ Window rules are defined with `hl-window-rule` — the match properties and effe
   'monitor "DP-1")
 ```
 
-Nested tables are plists too: `'match '(class "^foot$")` means `match = { class = "^foot$" }`. Named rules return a handle — toggle them at runtime with `hl-rule-set-enabled` (see [[rules]]). Match values are regexes (anchored); effect values take the config's value forms as strings, numbers or booleans.
+Nested tables are plists too: `'match '(class "^foot$")` means `match = { class = "^foot$" }`. Named rules return a handle — toggle them at runtime with `hl-rule-enabled-set!` (see [[rules]]). Match values are regexes (anchored); effect values take the config's value forms as strings, numbers or booleans.
 
 ## Window Rules
 
@@ -208,7 +208,7 @@ Here, all non-fullscreen kitty windows have `opacity 0.8`, except when floating 
 
 ### Dynamically enabling / disabling / changing rules
 
-Only named rules can be dynamically changed, enabled, or disabled. `hl-window-rule` returns a rule handle — toggle it with `hl-rule-set-enabled` / `hl-rule-enabled?` (see [[rules]]).
+Only named rules can be dynamically changed, enabled, or disabled. `hl-window-rule` returns a rule handle — toggle it with `hl-rule-enabled-set!` / `hl-rule-enabled?` (see [[rules]]).
 
 ---
 

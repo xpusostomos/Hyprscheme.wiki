@@ -159,8 +159,8 @@ The record is the whole association: `hl-unbind!` finds the bind by its handle e
 Unbinding *by key* removes all binds registered on a key string:
 
 ```scheme
-(hl-unbind!-key!! "SUPER L")     ; removes all SUPER+L binds
-(hl-unbind!-key!! "C-M-x")       ; removes all CTRL+ALT+x binds
+(hl-unbind-key! "SUPER L")     ; removes all SUPER+L binds
+(hl-unbind-key! "C-M-x")       ; removes all CTRL+ALT+x binds
 ```
 
 Matching is case-insensitive and whitespace-insensitive — `"super l"` works the same as `"SUPER L"`. Returns `#t` if binds were removed, `#f` if none matched.

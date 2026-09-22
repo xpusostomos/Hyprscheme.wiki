@@ -98,7 +98,29 @@ All timers are cancelled and re-created on every config (re)load, so edits apply
       (hl-exec "notify-send 'heartbeat'"))))
 (hl-bind-add! (kbd "s-H") (lambda ()
     (hl-state-set! 'heartbeat (not (hl-state-ref 'heartbeat #t)))))
+
+;; remove a key when you're done with it
+(hl-state-remove! 'heartbeat)
 ```
+
+## Cross-reload state
+
+> [!NOTE]
+> **A Hyprscheme extension** — upstream Lua has no cross-reload state: its
+> whole Lua world is rebuilt at every reload, so nothing survives. Ours
+> keeps one small assoc table alive across reloads, for flags and bits of
+> state a config wants to remember about itself.
+
+- `(hl-state-set! KEY VALUE)` — store; a re-set keeps the key's position
+- `(hl-state-ref KEY [DEFAULT])` — read; `#f` when absent (or DEFAULT)
+- `(hl-state-keys)` — the keys, in stored order
+- `(hl-state-remove! KEY)` — delete; `#t` when it was there, `#f` if not
+
+Two honest limits: **stored handles die with their generation** — the state
+survives a reload, but a window/timer handle stored in it does not (its
+getters return `#f` afterwards); and keys are only removed by
+`hl-state-remove!`, so remove what you stop using. Upstream's
+`timer:set_enabled()` is expressible through the heartbeat pattern above.
 
 ## Sockets (IPC)
 
