@@ -53,11 +53,11 @@ The supported fields for the `match` table are:
 >
 > Instead, use a dispatch triggered by an event listener to apply the effect after the window has been created:
 
-> The window title-change event exists: `(hl-on-window-title t)` (see [[events]]) — register an effect like this:
+> The window title-change event exists: `(hl-window-title-notification-add! t)` (see [[events]]) — register an effect like this:
 
 ```scheme
 ;; float a window the moment its title becomes "htop"
-(hl-on-window-title (lambda (w)
+(hl-window-title-notification-add! (lambda (w)
     (when (equal? (hl-window-title w) "htop")
       (hl-window-float-set! w #t))))
 ```
@@ -143,7 +143,14 @@ Dynamic effects are re-evaluated every time a property changes.
 | 'scroll_touchpad | Forces the window to override input.touchpad.scroll_factor | float |  |
 | 'confine_pointer | Locks the mouse cursor to the window. Mostly useful for keeping your mouse cursor locked to one monitor during gaming | bool |  |
 
-All dynamic effects can be set with `set_prop()`.
+All dynamic effects can be set with `set_prop()` — from Scheme, `(hl-window-prop-set! W 'prop "value")` (upstream `hl.window.set_prop`):
+
+```scheme
+;; force an 800x600 max size on the focused window
+(hl-window-prop-set! (hl-active-window) 'max_size "800 600")
+```
+
+Read props back with `(hl-window-prop W 'prop)`.
 
 ### `group` window rule options
 
@@ -176,7 +183,7 @@ The `border_color` rule can also be used in conjunction with the `focus` prop in
 
 Window tags can be static or dynamic. Dynamic tags have a suffix of `*`. Check window tags with `hyprctl clients`.
 
-To add a static tag from Scheme, use `(hl-window-tag W "tag")` (and `(hl-window-clear-tags W)` to clear). To add a dynamic tag, use the `tag` window rule.
+To add a static tag from Scheme, use `(hl-window-tag-add! W "tag")` (and `(hl-window-tags-clear! W)` to clear). To add a dynamic tag, use the `tag` window rule.
 
 The `tag` rule can only manipulate dynamic tags, and the `hl.dsp.window.tag` only works with static tags (dynamic tags are cleared when the dispatcher is called).
 

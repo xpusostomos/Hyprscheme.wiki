@@ -54,8 +54,8 @@ Dispatcher `hl.dsp.layout(msg)` params:
 > In Scheme:
 
 ```scheme
-(hl-bind (kbd "s-period") (lambda () (hl-layout-msg "move +col")))
-(hl-bind (kbd "s-comma")  (lambda () (hl-layout-msg "swapcol l")))
+(hl-bind-add! (kbd "s-period") (lambda () (hl-layout-msg "move +col")))
+(hl-bind-add! (kbd "s-comma")  (lambda () (hl-layout-msg "swapcol l")))
 ```
 
 ## Window rules

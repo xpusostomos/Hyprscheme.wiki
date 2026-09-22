@@ -39,6 +39,40 @@ Notifications are created with `hl-notify`:
 
 The options alist takes `icon` (`none`, `warn`, `info`, `hint`, `error`, `question`, `ok`), `color` (a `0xAARRGGBB` hex string; `0` means the icon's default color) and `font-size`. The parameters table below documents all fields.
 
+### Notification objects
+
+Beyond the one-shot form above, `hl-notification-add!` returns a **live notification handle** — the Scheme mirror of upstream's `HL.Notification` object (upstream's wiki page only documents `create`/`get`; its methods hang off the returned object and are enumerated in `hl.meta.lua`, the Lua language-server stub):
+
+| upstream `obj:method` | Scheme | notes |
+|---|---|---|
+| `hl.notification.create({...})` | `(hl-notification-add! 'text "…" 'timeout ms ['icon "info"] ['color "…"] ['font-size n])` | `'text` and `'timeout` are required; bad fields are rejected with an error |
+| `hl.notification.get()` | `(hl-notifications)` | list of live handles — also how a **reloaded config re-adopts** bubbles it no longer holds handles for |
+| `get_text` / `set_text` | `(hl-notification-text n)` / `(hl-notification-text-set! n "…")` | |
+| `get_timeout` / `set_timeout` | `(hl-notification-timeout n)` / `(hl-notification-timeout-set! n ms)` | ms, ≥ 0 |
+| `get_color` / `set_color` | `(hl-notification-color n)` / `(hl-notification-color-set! n "…")` | readback is the raw `0xAARRGGBB` integer |
+| `get_icon` / `set_icon` | `(hl-notification-icon n)` / `(hl-notification-icon-set! n "warn")` | readback is the hyprctl id (names exist on the write side) |
+| `get_font_size` / `set_font_size` | `(hl-notification-font-size n)` / `(hl-notification-font-size-set! n n)` | > 0 |
+| `pause` / `resume` / `set_paused` / `is_paused` | `(hl-notification-paused-set! n [on?])` / `(hl-notification-paused? n)` | no argument toggles; **pause freezes the timeout timer** — the bubble stays until dismissed |
+| `get_elapsed` | `(hl-notification-elapsed n)` | ms excluding paused spans |
+| `get_elapsed_since_creation` | `(hl-notification-age n)` | wall time since creation |
+| `dismiss` | `(hl-notification-dismiss! n)` | |
+| `is_alive` | `(hl-notification-alive? n)` | |
+| `==` | `(hl-notification=? a b)` | |
+
+Handles follow the standard model — stale (dismissed or expired) handles read `#f` from every getter and mutate as silent no-ops.
+
+```scheme
+;; a backup that reports progress in one pinned notification
+(let ((n (hl-notification-add! 'text "backup: starting…" 'timeout 1000)))
+  (hl-notification-paused-set! n #t)              ; pin: the timeout timer stops
+  ;; ...as the backup runs:
+  (hl-notification-text-set! n "backup: 480/800 files")
+  ;; done — read the true running time, then remove it
+  (hl-notify! (format "backup finished in ~as"
+    (exact (floor (/ (hl-notification-elapsed n) 1000)))) 3000 'icon "ok")
+  (hl-notification-dismiss! n))
+```
+
 ### Hyprctl
 
 To create a notification from hyprctl, you can use `hyprctl notify` command. It takes the same information as the notification API, but in a slightly different format. See more about it here.

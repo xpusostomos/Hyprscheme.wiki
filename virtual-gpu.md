@@ -117,7 +117,7 @@ If everything is configured and working correctly, you can set your server in yo
 Run-once autostart uses the start event:
 
 ```scheme
-(hl-on-start (lambda () (hl-exec "Sunshine")))
+(hl-start-notification-add! (lambda () (hl-exec "Sunshine")))
 ```
 
 > [!IMPORTANT]

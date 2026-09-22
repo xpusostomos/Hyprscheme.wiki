@@ -13,7 +13,7 @@ The tables below are **Scheme-first**: each entry names the Scheme function, wit
 The thunk in this snippet triggers the action itself: Scheme action functions execute immediately when the bind fires.
 
 ```scheme
-(hl-bind (kbd "s-F")
+(hl-bind-add! (kbd "s-F")
   (lambda ()
     (let ((w (hl-active-window)))
       (when w (hl-window-float-set! w)))))
@@ -23,7 +23,7 @@ The thunk in this snippet triggers the action itself: Scheme action functions ex
 > The upstream example in Scheme — direct, immediate action calls:
 
 ```scheme
-(hl-bind (kbd "M-Tab") (lambda ()
+(hl-bind-add! (kbd "M-Tab") (lambda ()
     (hl-window-cycle!)
     (hl-window-zorder-set! #f 'top)))
 ```
@@ -67,7 +67,7 @@ The thunk in this snippet triggers the action itself: Scheme action functions ex
 > It is NOT recommended to set DPMS or force_idle with a keybind directly, as it might cause undefined behavior. Instead, consider something like:
 
 ```scheme
-(hl-bind (kbd "x") (lambda ()
+(hl-bind-add! (kbd "x") (lambda ()
     (hl-after 500 (lambda () (hl-monitor-power-set! #f #f)))))
 ```
 
@@ -82,6 +82,7 @@ The thunk in this snippet triggers the action itself: Scheme action functions ex
 | `(hl-window-fullscreen-set! [window] [on?])` <br> `(hl-window-fullscreen-mode window)` <br> `(hl-window-maximized? window)` <br> *from lua `hl.dsp.window.fullscreen`* | Set a window's fullscreen state: no `on?` toggles, `#t`/`#f` set. The maximized variant is `(hl-window-maximized-set! [window] [on?])`; getters are `hl-window-fullscreen-mode` (0/1/2) and `hl-window-maximized?`. |
 | `(hl-window-fullscreen-state window internal client [layout-aware])` <br> *from lua `hl.dsp.window.fullscreen_state`*            | Set a window's fullscreen state with remote precision — explicit internal and client modes (0 none / 1 max / 2 full). See fullscreen_state below. |
 | `(hl-window-pseudo-set! [window] [on?])` <br> `(hl-window-pseudo? [window])` <br> *from lua `hl.dsp.window.pseudo`*                                                  | Set a window's pseudotiling state: no `on?` toggles, `#t`/`#f` set. Getter: `hl-window-pseudo?`.                                                  |
+| `(hl-window-prop-set! window 'prop "value")` <br> `(hl-window-prop window 'prop)` <br> *from lua `hl.window.set_prop`*                                              | Set a dynamic effect (see [[window-rules]] — the dynamic effects table) on a live window, e.g. `'max_size "800 600"`, `'opacity "0.8"`. Values take the config's value forms as strings (upstream supports window expressions in `move`/`size`). Getter: `hl-window-prop`. |
 | `(hl-window-move-direction! window dir)` <br> *from lua `hl.dsp.window.move({ direction })`*                                     | Move a window in a direction. `dir` is `'left`, `'right`, `'up` or `'down`.                                                                       |
 | `(hl-window-workspace-set! window workspace)` <br> *from lua `hl.dsp.window.move({ workspace, follow? })`*                       | Move a window to a workspace.                                                                                                                     |
 | `(hl-window-monitor-set! window monitor)` <br> *from lua `hl.dsp.window.move({ monitor, follow? })`* | Move a window to another monitor (a convenience: upstream resolves the monitor and moves to its active workspace — LuaBindingsDispatchers.cpp:451). |

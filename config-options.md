@@ -17,7 +17,7 @@ Set a config option with `hl-config`:
 The key accepts `section:option` or `section.option`. The value is a number, string, boolean, list (a vec2-style array), or a plist (a table — e.g. per-side gaps):
 
 ```scheme
-(hl-config-add! "general:gaps_in" '((top . 12) (bottom . 12)))
+(hl-config-add! "general:gaps_in" '(top 12 bottom 12))
 ```
 
 Each call updates only the options passed to it. Writes propagate immediately — the affected subsystems refresh, exactly like a runtime `hl.config` on the Lua side. An invalid key or value raises an error with the config system's own message.
@@ -25,7 +25,7 @@ Each call updates only the options passed to it. Writes propagate immediately �
 Read the current value with `hl-config-get` — it returns the value as Scheme data (numbers, strings, booleans, or plists for tables):
 
 ```scheme
-(hl-config-get "general:gaps_in")          ; => 3, or ((top . 3) (left . 3) ...)
+(hl-config-get "general:gaps_in")          ; => 3, or (top 3 left 3 ...) for per-side gaps
 (hl-config-get "decoration:blur:enabled")  ; => #t
 ```
 

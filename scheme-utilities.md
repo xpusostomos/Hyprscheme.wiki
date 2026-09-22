@@ -9,7 +9,7 @@ Hyprscheme gives you the full Chez Scheme standard library plus the `hl-` API to
 ```scheme
 ;; bind to toggle floating, unless the window is htop,
 ;; then only float it
-(hl-bind (kbd "s-X") (lambda ()
+(hl-bind-add! (kbd "s-X") (lambda ()
     (let ((w (hl-active-window)))
       (if (and w (equal? (hl-window-title w) "htop"))
         (if (not (hl-window-floating? w)) (hl-window-float-set! w))
@@ -28,11 +28,11 @@ The following query and action functions are available:
 - `(hl-cursor-pos)` — `(x . y)`, or `#f`
 - `(hl-current-submap)` — active submap name (empty string for none)
 - `(hl-exec CMD)` — spawn an asynchronous process, so there is no need for `& disown` at the end
-- window accessors and actions: `(hl-window-title w)`, `(hl-window-class w)`, `(hl-window-workspace w)`, `(hl-window-monitor w)`, `(hl-window-floating? w)`, `(hl-window-size w)`, `(hl-window-pid w)`, `(hl-window-focus! w)`, `(hl-window-float-set! w)`, `(hl-window-close! w)`, `(hl-window-workspace-set! w NAME)`, `(hl-window-fullscreen-mode w)`, `(hl-window-fullscreen-set! w)`, `(hl-window-alive? w)`, `(hl-window=? a b)` — see [[binds]] and [[code-snippets]]
+- window accessors and actions: `(hl-window-title w)`, `(hl-window-class w)`, `(hl-window-workspace w)`, `(hl-window-monitor w)`, `(hl-window-floating? w)`, `(hl-window-size w)`, `(hl-window-pid w)`, `(hl-window-focus! w)`, `(hl-window-float-set! w)`, `(hl-window-close! w)`, `(hl-window-workspace-set! w NAME)`, `(hl-window-fullscreen-mode w)`, `(hl-window-fullscreen-set! w)`, `(hl-window-alive? w)`, `(hl-window=? a b)` — the full getter/action table: [[windows]]
 
 Windows are identified by **handles** returned from queries and events, not by selectors. Each call that hands out a window returns a NEW handle for the same window — compare with `(hl-window=? a b)`. A handle goes stale when its window closes; check with `(hl-window-alive? w)`.
 
-Key specification helpers: `(kbd "C-M-a")` and `(hl-kbd "SUPER+SHIFT+Q")` convert emacs and lua key syntax to `hl-bind`'s token list — see [[binds]].
+Key specification helpers: `(kbd "C-M-a")` and `(hl-kbd "SUPER+SHIFT+Q")` convert emacs and lua key syntax to `hl-bind-add!`'s token list — see [[binds]].
 
 Selectors and queries are also available — `(hl-window-from SELECTOR)` resolves a window by selector (`"class:^foot$"`, `"title:foo"`, `"pid:123"`, `"address:0x..."`, `"floating"`, `"tiled"`, `"active"` — patterns are **anchored regexes**); `(hl-urgent-window)`, `(hl-last-window)`, `(hl-active-workspace)`, `(hl-last-workspace)`, `(hl-active-special-workspace)`, `(hl-active-monitor)`, `(hl-monitor-from SELECTOR)`, `(hl-monitor-at X Y)`, `(hl-monitor-at-cursor)`, `(hl-workspace-windows WORKSPACE)`, `(hl-windows-from SELECTOR)` (all matches as handles), `(hl-layers)`, `(hl-is-key-down "Return")`, `(hl-loaded-plugins)`, `(hl-version)`, `(hl-window-fullscreen-handler W)`. The deleted `hl-workspace-info`/`hl-monitor-info` are replaced by the workspace/monitor getters above.
 
@@ -96,7 +96,7 @@ All timers are cancelled and re-created on every config (re)load, so edits apply
 (hl-repeat 10000 (lambda ()
     (when (hl-state-ref 'heartbeat #t)
       (hl-exec "notify-send 'heartbeat'"))))
-(hl-bind (kbd "s-H") (lambda ()
+(hl-bind-add! (kbd "s-H") (lambda ()
     (hl-state-set! 'heartbeat (not (hl-state-ref 'heartbeat #t)))))
 ```
 

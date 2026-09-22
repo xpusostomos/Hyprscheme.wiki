@@ -14,7 +14,7 @@ Code snippets provided on this page may prove useful as inspiration or straight-
                   (assq 'other table))))))
         (when msg (hl-layout-msg msg))))))
 
-(hl-bind (kbd "s-A") (layout-bind
+(hl-bind-add! (kbd "s-A") (layout-bind
     '((scrolling . "swapcol l")
       (dwindle   . "swapsplit")
       (monocle   . "cycleprev")
@@ -26,7 +26,7 @@ Code snippets provided on this page may prove useful as inspiration or straight-
 This approach uses special workspaces to mimic the “minimize window” function, by using a single keybind to toggle the minimized state. Note that one keybind can only handle one window.
 
 ```scheme
-(hl-bind (kbd "s-X") (lambda ()
+(hl-bind-add! (kbd "s-X") (lambda ()
     (if (not (null? (hl-workspace-windows "special:minimized")))
       ;; restore: move tagged windows back, clear the tag
       (let loop ((wins (filter (lambda (w) (hl-window-alive? w)) (hl-workspace-windows "special:minimized"))))
@@ -49,10 +49,10 @@ To replicate “smart gaps”/“no gaps when only” from other WMs/compositors
 ```scheme
 (hl-workspace-rule-add! "w[tv1]" 'gaps_out 0 'gaps_in 0)
 (hl-workspace-rule-add! "f[1]" 'gaps_out 0 'gaps_in 0)
-(hl-window-rule-add! #f 'match '(floating #f workspace "w[tv1]") 'border_size 0)
-(hl-window-rule-add! #f 'match '(floating #f workspace "w[tv1]") 'rounding 0)
-(hl-window-rule-add! #f 'match '(floating #f workspace "f[1]") 'border_size 0)
-(hl-window-rule-add! #f 'match '(floating #f workspace "f[1]") 'rounding 0)
+(hl-window-rule-add! #f 'match '(float #f workspace "w[tv1]") 'border_size 0)
+(hl-window-rule-add! #f 'match '(float #f workspace "w[tv1]") 'rounding 0)
+(hl-window-rule-add! #f 'match '(float #f workspace "f[1]") 'border_size 0)
+(hl-window-rule-add! #f 'match '(float #f workspace "f[1]") 'rounding 0)
 ```
 
 #### Smart gaps (ignoring special workspaces)
@@ -70,12 +70,12 @@ The special-workspace-ignoring variant combines workspace selectors the same way
 
 All known browsers have the annoying “feature” of setting extension window titles to the browser’s own name. This function listens to opened windows and floats the matches:
 
-The event exists (`hl-on-window-title`, see [[events]]), and the resize/center actions exist — the recipe is buildable:
+The event exists (`hl-window-title-notification-add!`, see [[events]]), and the resize/center actions exist — the recipe is buildable:
 
 ```scheme
 ;; float a window whose title changes to match its class (extension popups get
 ;; the browser's own title)
-(hl-on-window-title (lambda (w)
+(hl-window-title-notification-add! (lambda (w)
     (let ((title (hl-window-title w))
         (class (hl-window-class w)))
       (when (and title class (string=? title class))
@@ -123,7 +123,7 @@ You can make your configs conditional by checking the Hyprland version, e.g.:
 Easily toggling animations and other effects with a bind could be useful for temporarily having less distractions, or for saving battery on a laptop:
 
 ```scheme
-(hl-bind (kbd "s-F1") (lambda ()
+(hl-bind-add! (kbd "s-F1") (lambda ()
     (if (equal? (hl-config-get "animations:enabled") #f)
       (hl-exec "hyprctl reload")   ; game mode off — restore defaults
       (begin
@@ -150,7 +150,7 @@ You can use workspace rules to set per-workspace layouts:
 To change the layout of the current workspace, you can use this bind:
 
 ```scheme
-(hl-bind (kbd "s-tab") (lambda ()
+(hl-bind-add! (kbd "s-tab") (lambda ()
   (let* ((layouts '("scrolling" "dwindle" "master" "monocle"))
       (current (hl-active-workspace))
       (now (and current (hl-workspace-tiled-layout current))))
@@ -168,13 +168,13 @@ To change the layout of the current workspace, you can use this bind:
 These binds adjust the zoom factor, which zooms into your entire screen and moves to keep the cursor in view. This acts similarly to Windows Magnifier, in its full-screen mode.
 
 ```scheme
-(hl-bind (kbd "s-PLUS") (lambda ()
+(hl-bind-add! (kbd "s-PLUS") (lambda ()
     (let ((current (or (hl-config-get "cursor:zoom_factor") 1)))
       (when (< current 3) (hl-config-add! "cursor:zoom_factor" (+ current 0.25))))))
-(hl-bind (kbd "s-MINUS") (lambda ()
+(hl-bind-add! (kbd "s-MINUS") (lambda ()
     (let ((current (or (hl-config-get "cursor:zoom_factor") 1)))
       (when (> current 1) (hl-config-add! "cursor:zoom_factor" (- current 0.25))))))
-(hl-bind (kbd "s-EQUAL") (lambda ()
+(hl-bind-add! (kbd "s-EQUAL") (lambda ()
     (let ((current (or (hl-config-get "cursor:zoom_factor") 1)))
       (hl-config-add! "cursor:zoom_factor" (if (>= current 1.25) 1 1.5)))))
 ```
@@ -184,7 +184,7 @@ These binds adjust the zoom factor, which zooms into your entire screen and move
 This functions similarly to the i3 `focus mode_toggle` bind.
 
 ```scheme
-(hl-bind (kbd "s-space") (lambda ()
+(hl-bind-add! (kbd "s-space") (lambda ()
     (if (and (hl-active-window) (hl-window-floating? (hl-active-window)))
       (hl-window-cycle! 'tiled)
       (hl-window-cycle! 'floating)))
@@ -200,14 +200,14 @@ Here’s an example of managing window groups this way:
 In Scheme, the whole recipe translates:
 
 ```scheme
-(hl-bind (kbd "s-G") (lambda () (hl-submap-activate! "group_management"))
+(hl-bind-add! (kbd "s-G") (lambda () (hl-submap-activate! "group_management"))
   'description "Enter a group management submap")
 
 ;; each action bind runs its action, then returns to the global submap
 (hl-submap "group_management"
   (lambda ()
     (define (map-g key thunk description)
-      (hl-bind (list key) (lambda () (thunk) (hl-submap-exit!)) 'description description))
+      (hl-bind-add! (list key) (lambda () (thunk) (hl-submap-exit!)) 'description description))
 
     (map-g "g" (lambda () (hl-window-group-set! #f)) "Toggle window group")
 
@@ -235,7 +235,7 @@ In Scheme, the whole recipe translates:
             (string-append "Focus window " (number->string idx) " in a group")))
         (loop (+ i 1))))
 
-    (hl-bind (kbd "ESCAPE") (lambda () (hl-submap-exit!))
+    (hl-bind-add! (kbd "ESCAPE") (lambda () (hl-submap-exit!))
       'description "Quit submap")))
 ```
 
@@ -256,8 +256,8 @@ In Scheme, the whole recipe translates:
               (hl-window-close! w)))
           (hl-windows))))))
 
-(hl-bind (kbd "s-BackSpace") close-all-windows-current-workspace)
-(hl-bind (kbd "s-Delete") close-all-windows)
+(hl-bind-add! (kbd "s-BackSpace") close-all-windows-current-workspace)
+(hl-bind-add! (kbd "s-Delete") close-all-windows)
 ```
 
 ### Move All Windows In Current Workspace To Another
@@ -282,9 +282,9 @@ In Scheme, the whole recipe translates:
 (let loop ((i 1))
   (when (<= i 10)
     (let ((key (string (integer->char (+ (char->integer #\0) (mod i 10))))))
-      (hl-bind (append '("SUPER" "SHIFT" "ALT") (list key))
+      (hl-bind-add! (append '("SUPER" "SHIFT" "ALT") (list key))
         (lambda () (move-windows-current-workspace (number->string i) #t)))
-      (hl-bind (append '("SUPER" "CTRL" "ALT") (list key))
+      (hl-bind-add! (append '("SUPER" "CTRL" "ALT") (list key))
         (lambda () (move-windows-current-workspace (number->string i) #f))))
     (loop (+ i 1))))
 ```

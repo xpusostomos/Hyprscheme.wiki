@@ -9,10 +9,10 @@ If you have `hyprland-guiutils` installed, you can make use of Hyprland's built-
 
 Permissions work a bit like Android ones. If an app tries to do something sensitive with the compositor (Hyprland), Hyprland will pop up a notification asking you if you want to let it do that.
 
-Permission rules are declared with `hl-permission`:
+Permission rules are declared with `hl-permission-add!`:
 
 ```scheme
-(hl-permission "/usr/bin/grim" 'screencopy 'allow)
+(hl-permission-add! "/usr/bin/grim" 'screencopy 'allow)
 ```
 
 Type is one of `screencopy`, `cursorpos`, `plugin`, `keyboard`, `input-capture`; mode is `allow`, `ask`, or `deny`. `enforce_permissions` is a config option — set it with `(hl-config-add! "ecosystem:enforce_permissions" #t)`.

@@ -2,16 +2,16 @@
 
 ## Bind flags
 
-`hl-bind` supports options as trailing `KEY VALUE` pairs:
+`hl-bind-add!` supports options as trailing `KEY VALUE` pairs:
 
 ```scheme
-(hl-bind (kbd "s-q") THUNK 'release #t 'locked #t)
+(hl-bind-add! (kbd "s-q") THUNK 'release #t 'locked #t)
 ```
 
 For example:
 
 ```scheme
-(hl-bind (kbd "x") (lambda () (hl-exec "amongus")) 'release #t 'locked #t)
+(hl-bind-add! (kbd "x") (lambda () (hl-exec "amongus")) 'release #t 'locked #t)
 ```
 
 Available options are:
@@ -32,7 +32,7 @@ Available options are:
 | `'devices '("name")` | Allow binds to be set per device. See [[device-binds-per-device]]. |
 | `'device-inclusive #t` | Make a devices-scoped bind inclusive rather than exclusive. |
 
-Additional flags — `'submap-universal #t` (active in every submap), `'dont-inhibit #t` (bypass app keybind-inhibit requests), `'allow-input-capture #t` (still processed during client input capture) and `'auto-consuming #t` (the bind consumes the key only when its thunk returns non-`#f` — see the auto-consuming section in [[binds]]) — are available.
+Additional flags — `'submap-universal #t` (active in every submap), `'dont-inhibit #t` (bypass app keybind-inhibit requests), `'allow-input-capture #t` (still processed during client input capture) and `'auto-consuming #t` (the bind consumes the key only when its thunk doesn't decline — `#f`, or a result plist with `'ok #f`; see the auto-consuming section in [[binds]]) — are available.
 
 Device-scoped binds default to **inclusive** (the bind triggers only on the listed devices), like upstream.
 
@@ -43,25 +43,25 @@ Device-scoped binds default to **inclusive** (the bind triggers only on the list
 These binds set the expected behavior for regular keyboard media volume keys, including when the screen is locked:
 
 ```scheme
-(hl-bind (kbd "XF86AudioRaiseVolume")
+(hl-bind-add! (kbd "XF86AudioRaiseVolume")
   (lambda () (hl-exec "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"))
   'repeat #t)
 ;; Example volume button that will activate even while an input inhibitor is active
-(hl-bind (kbd "XF86AudioLowerVolume")
+(hl-bind-add! (kbd "XF86AudioLowerVolume")
   (lambda () (hl-exec "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"))
   'repeat #t 'locked #t)
-(hl-bind (kbd "XF86AudioMute")
+(hl-bind-add! (kbd "XF86AudioMute")
   (lambda () (hl-exec "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"))
   'locked #t)
 
 ;; Requires playerctl
-(hl-bind (kbd "XF86AudioPlay") (lambda () (hl-exec "playerctl play-pause")) 'locked #t)
-(hl-bind (kbd "XF86AudioPrev") (lambda () (hl-exec "playerctl previous"))   'locked #t)
-(hl-bind (kbd "XF86AudioNext") (lambda () (hl-exec "playerctl next"))       'locked #t)
+(hl-bind-add! (kbd "XF86AudioPlay") (lambda () (hl-exec "playerctl play-pause")) 'locked #t)
+(hl-bind-add! (kbd "XF86AudioPrev") (lambda () (hl-exec "playerctl previous"))   'locked #t)
+(hl-bind-add! (kbd "XF86AudioNext") (lambda () (hl-exec "playerctl next"))       'locked #t)
 
 ;; Skip player on long press and only skip 5s on normal press
-(hl-bind (kbd "s-XF86AudioNext") (lambda () (hl-exec "playerctl next"))          'long-press #t)
-(hl-bind (kbd "s-XF86AudioNext") (lambda () (hl-exec "playerctl position +5")))
+(hl-bind-add! (kbd "s-XF86AudioNext") (lambda () (hl-exec "playerctl next"))          'long-press #t)
+(hl-bind-add! (kbd "s-XF86AudioNext") (lambda () (hl-exec "playerctl position +5")))
 ```
 
 ### Description
@@ -69,7 +69,7 @@ These binds set the expected behavior for regular keyboard media volume keys, in
 You can describe your keybind with the `description` option. Your description always goes in the flags section.
 
 ```scheme
-(hl-bind (kbd "s-Q") (lambda () (hl-exec "kitty")) 'description "Open my favourite terminal")
+(hl-bind-add! (kbd "s-Q") (lambda () (hl-exec "kitty")) 'description "Open my favourite terminal")
 ```
 
 To access your binds' descriptions, use `hyprctl binds` — scheme binds appear with the description you set. For more information, have a look at [[using-hyprctl]].

@@ -28,7 +28,6 @@ Path: `dwindle`
 In Scheme:
 
 ```scheme
-(hl-config-add! "dwindle:pseudotile" #t)
 (hl-config-add! "dwindle:force_split" 2)
 ```
 
@@ -44,7 +43,7 @@ In Scheme:
 > In Scheme:
 
 ```scheme
-(hl-bind (kbd "s-P") (lambda () (hl-window-pseudo-set! #f)))
+(hl-bind-add! (kbd "s-P") (lambda () (hl-window-pseudo-set! #f)))
 ```
 
 ## Layout Messages
@@ -55,7 +54,7 @@ Dispatcher `hl.dsp.layout(msg)` params:
 > In Scheme:
 
 ```scheme
-(hl-bind (kbd "s-A") (lambda () (hl-layout-msg "togglesplit")))
+(hl-bind-add! (kbd "s-A") (lambda () (hl-layout-msg "togglesplit")))
 ```
 
 | Param | Description | Args |

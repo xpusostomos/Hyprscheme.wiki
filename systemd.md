@@ -12,12 +12,12 @@ This previously required manual setup, but is now integrated into Hyprland and h
 In Scheme, start/stop user services with the lifecycle events:
 
 ```scheme
-(hl-on-start (lambda () (hl-exec "systemctl --user start hyprland-session.target")))
-(hl-on-shutdown (lambda () (hl-exec "systemctl --user stop hyprland-session.target")))
+(hl-start-notification-add! (lambda () (hl-exec "systemctl --user start hyprland-session.target")))
+(hl-shutdown-notification-add! (lambda () (hl-exec "systemctl --user stop hyprland-session.target")))
 ```
 
 > [!IMPORTANT]
-> `hl-on-start` requires the plugin to be loaded at startup (the plugin load
+> `hl-start-notification-add!` requires the plugin to be loaded at startup (the plugin load
 > line in your config), not via a later `hyprctl plugin load`.
 
 > [!NOTE]

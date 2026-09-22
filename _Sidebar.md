@@ -24,6 +24,7 @@
     - [[device-binds-mouse]]
     - [[device-binds-touchpad]]
     - [[device-binds-per-device]]
+- [[windows]]
 - [[device-config]]
 - [[rules]]
   - [[window-rules]]

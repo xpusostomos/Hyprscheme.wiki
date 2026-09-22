@@ -4,13 +4,13 @@
 
 Keybind submaps allow you to activate a separate set of keybinds.
 
-In Scheme, a submap is defined with `(hl-submap NAME THUNK ...)` — binds created inside THUNK are scoped to it — and entered with `(hl-submap-activate! NAME)`. A bind with no modifiers is simply a one-element token list, e.g. `(hl-bind (kbd "f") THUNK)` → `("f")`.
+In Scheme, a submap is defined with `(hl-submap NAME THUNK ...)` — binds created inside THUNK are scoped to it — and entered with `(hl-submap-activate! NAME)`. A bind with no modifiers is simply a one-element token list, e.g. `(hl-bind-add! (kbd "f") THUNK)` → `("f")`.
 
 For example, if you want to enter a “resize mode” that allows you to resize windows with the arrow keys, you can do it like this:
 
 ```scheme
 ;; Switch to a submap called `resize`.
-(hl-bind (kbd "M-R") (lambda () (hl-submap-activate! "resize")))
+(hl-bind-add! (kbd "M-R") (lambda () (hl-submap-activate! "resize")))
 
 ;; Define a submap called "resize".
 (hl-submap "resize" (lambda ()
@@ -20,7 +20,7 @@ For example, if you want to enter a “resize mode” that allows you to resize 
     ;; those binds would use the 'repeat #t bind option)
 
     ;; Use ESCAPE to go back to the global submap
-    (hl-bind (kbd "ESCAPE") (lambda () (hl-submap-exit!)))
+    (hl-bind-add! (kbd "ESCAPE") (lambda () (hl-submap-exit!)))
 
 ))
 
@@ -32,12 +32,12 @@ For example, if you want to enter a “resize mode” that allows you to resize 
 
 ```scheme
 (hl-submap "resize" (lambda ()
-    (hl-bind (kbd "left")  (lambda () (hl-window-resize #f -20 0 'relative)) 'repeat #t)
-    (hl-bind (kbd "right") (lambda () (hl-window-resize #f 20 0 'relative)) 'repeat #t)
-    (hl-bind (kbd "up")    (lambda () (hl-window-resize #f 0 -20 'relative)) 'repeat #t)
-    (hl-bind (kbd "down")  (lambda () (hl-window-resize #f 0 20 'relative)) 'repeat #t)
+    (hl-bind-add! (kbd "left")  (lambda () (hl-window-resize #f -20 0 'relative)) 'repeat #t)
+    (hl-bind-add! (kbd "right") (lambda () (hl-window-resize #f 20 0 'relative)) 'repeat #t)
+    (hl-bind-add! (kbd "up")    (lambda () (hl-window-resize #f 0 -20 'relative)) 'repeat #t)
+    (hl-bind-add! (kbd "down")  (lambda () (hl-window-resize #f 0 20 'relative)) 'repeat #t)
     ;; Use ESCAPE to go back to the global submap
-    (hl-bind (kbd "ESCAPE") (lambda () (hl-submap-exit!)))))
+    (hl-bind-add! (kbd "ESCAPE") (lambda () (hl-submap-exit!)))))
 ```
 
 > [!WARNING]
@@ -48,10 +48,10 @@ If you get stuck inside a keymap, you can use `hyprctl scheme '(hl-submap-exit!)
 You can also set the same keybind to perform multiple actions, such as floating the active window and closing the submap, like so:
 
 ```scheme
-(hl-bind (kbd "M-R") (lambda () (hl-submap-activate! "resize")))
+(hl-bind-add! (kbd "M-R") (lambda () (hl-submap-activate! "resize")))
 
 (hl-submap "resize" (lambda ()
-    (hl-bind (kbd "F") (lambda ()
+    (hl-bind-add! (kbd "F") (lambda ()
         (hl-window-float-set! (hl-active-window))
         (hl-submap-exit!)))))
 ```
@@ -63,7 +63,7 @@ You can set a keybind that will be active no matter the current submap with the 
 In Scheme:
 
 ```scheme
-(hl-bind (kbd "s-M") thunk 'submap-universal #t)
+(hl-bind-add! (kbd "s-M") thunk 'submap-universal #t)
 ```
 
 ### Nesting
@@ -74,32 +74,32 @@ Submaps can be nested, see the following example:
 > A submap must contain at least one bind — entering a submap with no binds is refused.
 
 ```scheme
-(hl-bind (kbd "s-M") (lambda () (hl-submap-activate! "main_submap")))
+(hl-bind-add! (kbd "s-M") (lambda () (hl-submap-activate! "main_submap")))
 
 (hl-submap "main_submap" (lambda ()
 
     ;; ...
 
     ;; nested_one
-    (hl-bind (kbd "1") (lambda () (hl-submap-activate! "nested_one")))
+    (hl-bind-add! (kbd "1") (lambda () (hl-submap-activate! "nested_one")))
     (hl-submap "nested_one" (lambda ()
 
         ;; ...
 
-        (hl-bind (kbd "S-ESCAPE") (lambda () (hl-submap-exit!)))
-        (hl-bind (kbd "ESCAPE") (lambda () (hl-submap-activate! "main_submap")))
+        (hl-bind-add! (kbd "S-ESCAPE") (lambda () (hl-submap-exit!)))
+        (hl-bind-add! (kbd "ESCAPE") (lambda () (hl-submap-activate! "main_submap")))
 
         ;; nested_two
-        (hl-bind (kbd "2") (lambda () (hl-submap-activate! "nested_two")))
+        (hl-bind-add! (kbd "2") (lambda () (hl-submap-activate! "nested_two")))
         (hl-submap "nested_two" (lambda ()
 
             ;; ...
 
-            (hl-bind (kbd "S-ESCAPE") (lambda () (hl-submap-exit!)))
-            (hl-bind (kbd "ESCAPE") (lambda () (hl-submap-activate! "main_submap")))))))
+            (hl-bind-add! (kbd "S-ESCAPE") (lambda () (hl-submap-exit!)))
+            (hl-bind-add! (kbd "ESCAPE") (lambda () (hl-submap-activate! "main_submap")))))))
     ;; /nested_two, /nested_one
 
-    (hl-bind (kbd "ESCAPE") (lambda () (hl-submap-exit!)))))
+    (hl-bind-add! (kbd "ESCAPE") (lambda () (hl-submap-exit!)))))
 ;; /main_submap
 ```
 
@@ -111,7 +111,7 @@ Chaining works with the optional third argument: `(hl-submap NAME THUNK NEXT)` �
 
 ```scheme
 (hl-submap "group" (lambda ()
-    (hl-bind (kbd "g") (lambda () (hl-window-group-set! #f)) 'description "Toggle group"))
+    (hl-bind-add! (kbd "g") (lambda () (hl-window-group-set! #f)) 'description "Toggle group"))
   "reset") ; binds here return to the default submap after dispatch
 ```
 
@@ -121,7 +121,7 @@ You can also define a keybind via the special `catchall` keyword, which activate
 
 ```scheme
 ;; Inside a submap: exit it as soon as any unbound key is pressed.
-(hl-bind (kbd "catchall") (lambda () (hl-submap-exit!)))
+(hl-bind-add! (kbd "catchall") (lambda () (hl-submap-exit!)))
 ```
 
 ### Disabling keybinds with one master keybind
@@ -130,10 +130,10 @@ If you want to disable all keybinds with another keybind (making a keybind toggl
 
 ```scheme
 ;; Replace "SUPER" "X" with the keybind of your choice.
-(hl-bind (kbd "s-X") (lambda () (hl-submap-activate! "clean")))
+(hl-bind-add! (kbd "s-X") (lambda () (hl-submap-activate! "clean")))
 
 (hl-submap "clean" (lambda ()
-    (hl-bind (kbd "s-X") (lambda () (hl-submap-exit!)))))
+    (hl-bind-add! (kbd "s-X") (lambda () (hl-submap-exit!)))))
 ```
 
 ---

@@ -8,8 +8,8 @@ As clicking and moving the mouse on a touchpad is unergonomic, you can also use 
 > In Scheme:
 
 ```scheme
-(hl-bind (kbd "s-CTRL_L") (lambda () (hl-mouse-action! "drag")) 'mouse #t)
-(hl-bind (kbd "s-ALT_L")  (lambda () (hl-mouse-action! "resize")) 'mouse #t)
+(hl-bind-add! (kbd "s-CTRL_L") (lambda () (hl-mouse-action! "drag")) 'mouse #t)
+(hl-bind-add! (kbd "s-ALT_L")  (lambda () (hl-mouse-action! "resize")) 'mouse #t)
 ```
 
 ---
