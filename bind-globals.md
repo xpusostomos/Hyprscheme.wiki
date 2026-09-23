@@ -11,7 +11,7 @@ In Scheme:
 
 ```scheme
 ;; pass SUPER + F10 to OBS, focused or not
-(hl-bind-add! (kbd "s-F10") (lambda ()
+(hl-bind-add! (hl-kbd "s-F10") (lambda ()
     (let ((obs (hl-window-from "class:^com\\.obsproject\\.Studio$")))
       (when obs (hl-window-pass-shortcut! obs)))))
 ```

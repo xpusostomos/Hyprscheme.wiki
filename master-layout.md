@@ -54,7 +54,7 @@ Parameters for the commands are separated by a single space.
 > In Scheme, a layout message is sent with `(hl-layout-msg MSG)`:
 
 ```scheme
-(hl-bind-add! (kbd "s-J") (lambda () (hl-layout-msg "cyclenext")))
+(hl-bind-add! (hl-kbd "s-J") (lambda () (hl-layout-msg "cyclenext")))
 ```
 
 Note that `swapwithmaster master` behaves like xmonads promote feature.

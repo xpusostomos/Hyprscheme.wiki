@@ -5,13 +5,13 @@
 `hl-bind-add!` supports options as trailing `KEY VALUE` pairs:
 
 ```scheme
-(hl-bind-add! (kbd "s-q") THUNK 'release #t 'locked #t)
+(hl-bind-add! (hl-kbd "s-q") THUNK 'release #t 'locked #t)
 ```
 
 For example:
 
 ```scheme
-(hl-bind-add! (kbd "x") (lambda () (hl-exec "amongus")) 'release #t 'locked #t)
+(hl-bind-add! (hl-kbd "x") (lambda () (hl-exec "amongus")) 'release #t 'locked #t)
 ```
 
 Available options are:
@@ -43,25 +43,25 @@ Device-scoped binds default to **inclusive** (the bind triggers only on the list
 These binds set the expected behavior for regular keyboard media volume keys, including when the screen is locked:
 
 ```scheme
-(hl-bind-add! (kbd "XF86AudioRaiseVolume")
+(hl-bind-add! (hl-kbd "XF86AudioRaiseVolume")
   (lambda () (hl-exec "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"))
   'repeat #t)
 ;; Example volume button that will activate even while an input inhibitor is active
-(hl-bind-add! (kbd "XF86AudioLowerVolume")
+(hl-bind-add! (hl-kbd "XF86AudioLowerVolume")
   (lambda () (hl-exec "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"))
   'repeat #t 'locked #t)
-(hl-bind-add! (kbd "XF86AudioMute")
+(hl-bind-add! (hl-kbd "XF86AudioMute")
   (lambda () (hl-exec "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"))
   'locked #t)
 
 ;; Requires playerctl
-(hl-bind-add! (kbd "XF86AudioPlay") (lambda () (hl-exec "playerctl play-pause")) 'locked #t)
-(hl-bind-add! (kbd "XF86AudioPrev") (lambda () (hl-exec "playerctl previous"))   'locked #t)
-(hl-bind-add! (kbd "XF86AudioNext") (lambda () (hl-exec "playerctl next"))       'locked #t)
+(hl-bind-add! (hl-kbd "XF86AudioPlay") (lambda () (hl-exec "playerctl play-pause")) 'locked #t)
+(hl-bind-add! (hl-kbd "XF86AudioPrev") (lambda () (hl-exec "playerctl previous"))   'locked #t)
+(hl-bind-add! (hl-kbd "XF86AudioNext") (lambda () (hl-exec "playerctl next"))       'locked #t)
 
 ;; Skip player on long press and only skip 5s on normal press
-(hl-bind-add! (kbd "s-XF86AudioNext") (lambda () (hl-exec "playerctl next"))          'long-press #t)
-(hl-bind-add! (kbd "s-XF86AudioNext") (lambda () (hl-exec "playerctl position +5")))
+(hl-bind-add! (hl-kbd "s-XF86AudioNext") (lambda () (hl-exec "playerctl next"))          'long-press #t)
+(hl-bind-add! (hl-kbd "s-XF86AudioNext") (lambda () (hl-exec "playerctl position +5")))
 ```
 
 ### Description
@@ -69,7 +69,7 @@ These binds set the expected behavior for regular keyboard media volume keys, in
 You can describe your keybind with the `description` option. Your description always goes in the flags section.
 
 ```scheme
-(hl-bind-add! (kbd "s-Q") (lambda () (hl-exec "kitty")) 'description "Open my favourite terminal")
+(hl-bind-add! (hl-kbd "s-Q") (lambda () (hl-exec "kitty")) 'description "Open my favourite terminal")
 ```
 
 To access your binds' descriptions, use `hyprctl binds` — scheme binds appear with the description you set. For more information, have a look at [[using-hyprctl]].

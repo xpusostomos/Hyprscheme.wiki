@@ -13,7 +13,7 @@ The tables below are **Scheme-first**: each entry names the Scheme function, wit
 The thunk in this snippet triggers the action itself: Scheme action functions execute immediately when the bind fires.
 
 ```scheme
-(hl-bind-add! (kbd "s-F")
+(hl-bind-add! (hl-kbd "s-F")
   (lambda ()
     (let ((w (hl-active-window)))
       (when w (hl-window-float-set! w)))))
@@ -23,7 +23,7 @@ The thunk in this snippet triggers the action itself: Scheme action functions ex
 > The upstream example in Scheme — direct, immediate action calls:
 
 ```scheme
-(hl-bind-add! (kbd "M-Tab") (lambda ()
+(hl-bind-add! (hl-kbd "M-Tab") (lambda ()
     (hl-window-cycle!)
     (hl-window-zorder-set! #f 'top)))
 ```
@@ -67,7 +67,7 @@ The thunk in this snippet triggers the action itself: Scheme action functions ex
 > It is NOT recommended to set DPMS or force_idle with a keybind directly, as it might cause undefined behavior. Instead, consider something like:
 
 ```scheme
-(hl-bind-add! (kbd "x") (lambda ()
+(hl-bind-add! (hl-kbd "x") (lambda ()
     (hl-after 500 (lambda () (hl-monitor-power-set! #f #f)))))
 ```
 

@@ -11,13 +11,13 @@ You can bind mouse buttons by prefixing a keycode with `mouse:`. Common mouse bu
 - Right Mouse Button: 273
 - Middle Mouse Button: 274
 
-Bind examples below use the emacs-style `kbd` helper (see [[binds]]); the Lua-style `(hl-kbd …)` helper works the same way.
+Bind examples below use the emacs-style `hl-kbd` helper (see [[binds]]); the Lua-style `(hl-key …)` helper works the same way.
 
 ```scheme
 ;; Bind SUPER + Left mouse button to launch kitty terminal using emacs key format
-(hl-bind-add! (kbd "s-<down-mouse-1>") (lambda () (hl-exec "kitty")))
+(hl-bind-add! (hl-kbd "s-<down-mouse-1>") (lambda () (hl-exec "kitty")))
 ;; This code is equivilent using the Hyprland native format
-(hl-bind-add! (hl-kbd "SUPER + mouse:272") (lambda () (hl-exec "kitty")))
+(hl-bind-add! (hl-key "SUPER + mouse:272") (lambda () (hl-exec "kitty")))
 ```
 
 ## Movement
@@ -33,9 +33,9 @@ Drag-to-move and drag-to-resize binds:
 
 ```scheme
 ;; SUPER + LMB: drag to move the window under the cursor
-(hl-bind-add! (kbd "s-<down-mouse-1>") (lambda () (hl-mouse-action! "drag")) 'mouse #t)
+(hl-bind-add! (hl-kbd "s-<down-mouse-1>") (lambda () (hl-mouse-action! "drag")) 'mouse #t)
 ;; SUPER + RMB: drag to resize it
-(hl-bind-add! (kbd "s-<down-mouse-3>") (lambda () (hl-mouse-action! "resize")) 'mouse #t)
+(hl-bind-add! (hl-kbd "s-<down-mouse-3>") (lambda () (hl-mouse-action! "resize")) 'mouse #t)
 ```
 
 The `'mouse`, `'click` and `'drag` bind options also exist (`'click` and `'drag` are mutually exclusive).
@@ -50,14 +50,14 @@ A click-only bind you can use today:
 
 ```scheme
 ;; ALT + LMB (click): Floats the active window by clicking.
-(hl-bind-add! (kbd "A-<down-mouse-1>") (lambda () (hl-window-float-set! (hl-active-window))) 'mouse #t 'click #t)
+(hl-bind-add! (hl-kbd "A-<down-mouse-1>") (lambda () (hl-window-float-set! (hl-active-window))) 'mouse #t 'click #t)
 ```
 
-You can also bind mouse wheel events with `mouse_up` and `mouse_down` (or `mouse_left` and `mouse_right` if your mouse supports horizontal scrolling). The wheel buttons have no emacs shorthand, so use `hl-kbd` or a literal token list:
+You can also bind mouse wheel events with `mouse_up` and `mouse_down` (or `mouse_left` and `mouse_right` if your mouse supports horizontal scrolling). The wheel buttons have no emacs shorthand, so use `hl-key` or a literal token list:
 
 ```scheme
 ;; SUPER + wheel-up: focus workspace 3
-(hl-bind-add! (hl-kbd "SUPER+mouse:276") (lambda () (hl-workspace-focus! 3)))
+(hl-bind-add! (hl-key "SUPER+mouse:276") (lambda () (hl-workspace-focus! 3)))
 ```
 
 Selectors work in binds too — e.g. scroll-wheel focus cycling with `(hl-window-from ...)` + `(hl-window-focus! ...)`.

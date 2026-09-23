@@ -14,7 +14,7 @@ All three rule kinds are defined with `hl-window-rule-add!` / `hl-workspace-rule
 
 ;; toggle a rule at runtime
 (define r (hl-window-rule-add! "gamerules" 'match '(class "^games$") 'workspace "game"))
-(hl-bind-add! (kbd "s-G") (lambda ()
+(hl-bind-add! (hl-kbd "s-G") (lambda ()
     (hl-rule-enabled-set! r (not (hl-rule-enabled? r)))))
 ```
 
