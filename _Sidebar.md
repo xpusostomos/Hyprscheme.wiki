@@ -1,6 +1,7 @@
 **Configuring**
 
 - [[Home]]
+- [[building-the-plugin]]
 - [[naming-conventions]]
 
 **Core**
