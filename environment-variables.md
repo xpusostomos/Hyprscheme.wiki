@@ -4,7 +4,7 @@ Environment variables that matter to Hyprland must be set **before the
 display server initializes** — in your launch environment (e.g. in your
 shell profile, your session file, or with `systemctl --user import-environment`
 / uwsm). The scheme config loads after initialization and cannot set them,
-so upstream's config-language `env()` calls don't apply here; use plain
+so the config language's `env()` calls don't apply here; use plain
 `export` lines:
 
 ```sh
@@ -53,7 +53,7 @@ Please make sure you know what you are doing before copy-pasting environment var
 
 ## NVIDIA-specific
 
-See the NVIDIA page on the upstream Hyprland wiki.
+See the NVIDIA page on the Hyprland wiki.
 
 ## GUI toolkits' backend
 

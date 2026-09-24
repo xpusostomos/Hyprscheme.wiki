@@ -106,7 +106,7 @@ The following servers are known to be supported:
 Once you start Hyprland, you can start your server remotely using `hyprctl` on the guest (see [[using-hyprctl]]):
 
 ```
-hyprctl --instance 0 scheme '(hl-exec "Sunshine")'
+hyprctl --instance 0 scheme '(hl-exec! "Sunshine")'
 ```
 
 The remote display server should be running below the Hyprland process to inherit all its environment variables. Otherwise it will not find your headless display.
@@ -117,7 +117,7 @@ If everything is configured and working correctly, you can set your server in yo
 Run-once autostart uses the start event:
 
 ```scheme
-(hl-start-notification-add! (lambda () (hl-exec "Sunshine")))
+(hl-start-notification-add! (lambda () (hl-exec! "Sunshine")))
 ```
 
 > [!IMPORTANT]

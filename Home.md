@@ -6,11 +6,10 @@ keybinds, timers, layouts, events and window logic live in a Scheme config
 
 > [!IMPORTANT]
 > This wiki documents the **Scheme** configuration language. Everything else
-> about Hyprland (window management, protocols, options) is unchanged from
-> upstream Hyprland, and this wiki matches upstream's *Configuring* section,
-> with Scheme substituted for Lua. It documents the plugin built against
-> upstream Hyprland commit `c26dbf93`; the plugin and the compositor must move
-> together (see the project README).
+> about Hyprland (window management, protocols, options) are unchanged, and
+> this wiki covers the *Configuring* section with Scheme substituted for Lua.
+> It documents the plugin built against Hyprland commit `c26dbf93`; the
+> plugin and the compositor must move together (see the project README).
 
 ## Section info
 

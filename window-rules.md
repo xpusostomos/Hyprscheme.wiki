@@ -143,7 +143,7 @@ Dynamic effects are re-evaluated every time a property changes.
 | 'scroll_touchpad | Forces the window to override input.touchpad.scroll_factor | float |  |
 | 'confine_pointer | Locks the mouse cursor to the window. Mostly useful for keeping your mouse cursor locked to one monitor during gaming | bool |  |
 
-All dynamic effects can be set with `set_prop()` — from Scheme, `(hl-window-prop-set! W 'prop "value")` (upstream `hl.window.set_prop`):
+All dynamic effects can be set on a live window with `(hl-window-prop-set! W 'prop "value")`:
 
 ```scheme
 ;; force an 800x600 max size on the focused window

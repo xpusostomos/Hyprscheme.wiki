@@ -15,9 +15,9 @@ Bind examples below use the emacs-style `hl-kbd` helper (see [[binds]]); the Lua
 
 ```scheme
 ;; Bind SUPER + Left mouse button to launch kitty terminal using emacs key format
-(hl-bind-add! (hl-kbd "s-<down-mouse-1>") (lambda () (hl-exec "kitty")))
+(hl-bind-add! (hl-kbd "s-<down-mouse-1>") (lambda () (hl-exec! "kitty")))
 ;; This code is equivilent using the Hyprland native format
-(hl-bind-add! (hl-key "SUPER + mouse:272") (lambda () (hl-exec "kitty")))
+(hl-bind-add! (hl-key "SUPER + mouse:272") (lambda () (hl-exec! "kitty")))
 ```
 
 ## Movement

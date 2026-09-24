@@ -27,7 +27,7 @@ The following query and action functions are available:
 - `(hl-active-title)` — focused window title, or `#f`
 - `(hl-cursor-pos)` — `(x . y)`, or `#f`
 - `(hl-current-submap)` — active submap name (empty string for none)
-- `(hl-exec CMD)` — spawn an asynchronous process, so there is no need for `& disown` at the end
+- `(hl-exec! CMD)` — spawn an asynchronous process, so there is no need for `& disown` at the end
 - window accessors and actions: `(hl-window-title w)`, `(hl-window-class w)`, `(hl-window-workspace w)`, `(hl-window-monitor w)`, `(hl-window-floating? w)`, `(hl-window-size w)`, `(hl-window-pid w)`, `(hl-window-focus! w)`, `(hl-window-float-set! w)`, `(hl-window-close! w)`, `(hl-window-workspace-set! w NAME)`, `(hl-window-fullscreen-mode w)`, `(hl-window-fullscreen-set! w)`, `(hl-window-alive? w)`, `(hl-window=? a b)` — the full getter/action table: [[windows]]
 
 Windows are identified by **handles** returned from queries and events, not by selectors. Each call that hands out a window returns a NEW handle for the same window — compare with `(hl-window=? a b)`. A handle goes stale when its window closes; check with `(hl-window-alive? w)`.
@@ -60,10 +60,24 @@ Hyprland schedules a **single** prop refresh event to be executed at the end of 
 
 In practice, this means that when a new workspace rule is created that removes `gaps_in` from the current workspace, the value for `gaps_in` is only changed at the end of the current event.
 
-> [!NOTE]
-> **Not yet available in Scheme.** Executing a scheduled prop refresh
-> immediately (upstream's `hl.exec_scheduled_prop_refresh_immediately()`) has
-> no Scheme equivalent (tracked in the project TODO).
+To execute a scheduled prop refresh immediately, use `hl-exec-scheduled-prop-refresh-immediately` — it returns `#t` when it executed, `#f` otherwise:
+
+```scheme
+(hl-exec-scheduled-prop-refresh-immediately)
+```
+
+Note that because the scheduled event is executed prematurely, it is removed from the event loop; allowing another prop refresh to be enqueued.
+
+> [!WARNING]
+> Overuse of this function may cause slowdowns! Use the `hl-config-props-refreshed-notification-add!` event ([[events]]) to see how many prop refreshes are fired per event.
+
+### Lock screen escape hatch
+
+When a lock screen **crashes**, the session can remain locked with no client attached — a blank lock screen with no way in. `(hl-clear-crashed-lockscreen!)` clears the session lock so the session becomes usable again. It refuses (error) while a lock client is attached — it can never unlock a machine that is genuinely locked — and when the session is not locked at all:
+
+```scheme
+(hl-clear-crashed-lockscreen!)   ; → #t, or error when refused
+```
 
 ### Timers
 
@@ -89,13 +103,13 @@ You can spawn timers with two functions:
 (hl-timer-set-timeout t 2000) ; re-tune live
 ```
 
-All timers are cancelled and re-created on every config (re)load, so edits apply live. A "disable" toggle (upstream's `timer:set_enabled()`) can be built with cross-reload state, by checking a flag inside the callback:
+All timers are cancelled and re-created on every config (re)load, so edits apply live. A "disable" toggle can be built with cross-reload state, by checking a flag inside the callback:
 
 ```scheme
 ;; a heartbeat you can silence without editing the file
 (hl-repeat 10000 (lambda ()
     (when (hl-state-ref 'heartbeat #t)
-      (hl-exec "notify-send 'heartbeat'"))))
+      (hl-exec! "notify-send 'heartbeat'"))))
 (hl-bind-add! (hl-kbd "s-H") (lambda ()
     (hl-state-set! 'heartbeat (not (hl-state-ref 'heartbeat #t)))))
 
@@ -106,10 +120,8 @@ All timers are cancelled and re-created on every config (re)load, so edits apply
 ## Cross-reload state
 
 > [!NOTE]
-> **A Hyprscheme extension** — upstream Lua has no cross-reload state: its
-> whole Lua world is rebuilt at every reload, so nothing survives. Ours
-> keeps one small assoc table alive across reloads, for flags and bits of
-> state a config wants to remember about itself.
+> **A Hyprscheme extension** — one small table stays alive across reloads,
+> for flags and bits of state a config wants to remember about itself.
 
 - `(hl-state-set! KEY VALUE)` — store; a re-set keeps the key's position
 - `(hl-state-ref KEY [DEFAULT])` — read; `#f` when absent (or DEFAULT)
@@ -119,8 +131,7 @@ All timers are cancelled and re-created on every config (re)load, so edits apply
 Two honest limits: **stored handles die with their generation** — the state
 survives a reload, but a window/timer handle stored in it does not (its
 getters return `#f` afterwards); and keys are only removed by
-`hl-state-remove!`, so remove what you stop using. Upstream's
-`timer:set_enabled()` is expressible through the heartbeat pattern above.
+`hl-state-remove!`, so remove what you stop using.
 
 ## Sockets (IPC)
 

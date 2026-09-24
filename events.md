@@ -6,7 +6,7 @@ With the `hl-*-notification-add!` family of functions, you can define callbacks 
 
 ```scheme
 (hl-window-open-notification-add! (lambda (w)
-    (hl-exec (string-append "notify-send 'Window opened: "
+    (hl-exec! (string-append "notify-send 'Window opened: "
         (hl-window-class w) "'"))))
 ```
 
@@ -14,15 +14,15 @@ Or, working with an event that passes a name:
 
 ```scheme
 (hl-workspace-active-notification-add! (lambda (name)
-    (hl-exec (string-append "notify-send 'Workspace: " name "'"))))
+    (hl-exec! (string-append "notify-send 'Workspace: " name "'"))))
 ```
 
 Handlers are registered during config load and re-registered on each reload.
 
-Each function returns an **`hl-event` record** — the subscription handle (upstream's `HL.EventSubscription`). Two operations on it:
+Each function returns an **`hl-event` record** — the subscription handle. Two operations on it:
 
-- `(hl-notification-remove! rec)` — unlisten: the handler is disconnected now, ahead of the next reload (upstream `subscription:remove()`). Returns `#t`; a second cancel returns `#f` (the record is inert).
-- `(hl-notification-active? rec)` — still connected? (upstream `subscription:is_active()`)
+- `(hl-notification-remove! rec)` — unlisten: the handler is disconnected now, ahead of the next reload Returns `#t`; a second cancel returns `#f` (the record is inert).
+- `(hl-notification-active? rec)` — still connected?
 
 ```scheme
 ;; listen for one window, then unlisten
@@ -63,7 +63,7 @@ Each function returns an **`hl-event` record** — the subscription handle (upst
 | `(hl-start-notification-add! FN)` <br> *from lua `hl.on("hyprland.start")`* | the session starts (its first render frame) | — |
 | `(hl-shutdown-notification-add! FN)` <br> *from lua `hl.on("hyprland.shutdown")`* | just before Hyprland exits | — |
 | `(hl-config-reloaded-notification-add! FN)` <br> *from lua `hl.on("config.reloaded")`* | the config has been reloaded and applied | — |
-| `(hl-config-unload-notification-add! FN)` <br> *from lua `hl.on("config.unload")`* | just before a config reload (upstream maps `config.unload` onto `preReload`) | — |
+| `(hl-config-unload-notification-add! FN)` <br> *from lua `hl.on("config.unload")`* | just before a config reload | — |
 | `(hl-config-props-refreshed-notification-add! FN)` <br> *from lua `hl.on("config.props_refreshed")`* | a scheduled prop refresh has run | Bool: `#t` when ran as scheduled |
 | `(hl-layer-open-notification-add! FN)` <br> *from lua `hl.on("layer.opened")`* | a layer surface is opened | String: layer namespace |
 | `(hl-layer-close-notification-add! FN)` <br> *from lua `hl.on("layer.closed")`* | a layer surface is closed | String: layer namespace |
@@ -76,18 +76,18 @@ Window parameters in callbacks are window handles; query them with the `hl-windo
 > `hl-start-notification-add!` fires before any later registration can observe it: the
 > plugin must be loaded at **startup** (the plugin load line in your config)
 > for it to fire. Handlers registered after the session has started never
-> fire — the same behavior as upstream's `hyprland.start`.
+> fire.
 >
 > `hl-config-reloaded-notification-add!` handlers fire on the reload *after* the one that
 > registered them — register them in `hyprland.scm`, not from `hyprctl scheme`
 > (a reload wipes handlers registered at runtime before it can reach them).
 >
 > `hl-window-destroy-notification-add!` is the one window event with a **zero-argument**
-> callback — upstream delivers nil here (the bus event is a weak window ref).
+> callback.
 > Window identity belongs to `hl-window-close-notification-add!`, which gets a live handle.
 
-(no events remain unwired — the Scheme surface covers the full upstream
-event bus. See the project TODO for future extension candidates.)
+(no events remain unwired. Future extension candidates live in the project
+TODO.)
 
 ---
 

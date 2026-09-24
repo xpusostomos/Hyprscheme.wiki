@@ -20,7 +20,7 @@ In Scheme:
 
 Let's take OBS as an example: the "Start/Stop Recording" keybind is set to SUPER + F10, to make it work globally, pass the press to the OBS window (matched with the window selector `class:com\.obsproject\.Studio`). `pass` will pass the `PRESS` and `RELEASE` events by itself, no need for a release flag. This also means that push-to-talk will work flawlessly with one `pass`, e.g. passing `mouse:276` (MOUSE5) to TeamSpeak 3.
 
-You may also add shortcuts, where other keys are sent to the window — for example, send SUPER + F4 to OBS when SUPER + F10 is pressed, with `send_shortcut` (`mods = "SUPER"`, `key = "F4"`).
+You may also add shortcuts, where other keys are sent to the window — for example, send SUPER + F4 to OBS when SUPER + F10 is pressed, with `hl-window-send-shortcut!` (`mods = (hl-key "SUPER")`, `key = "F4"`).
 
 > [!WARNING]
 > This works flawlessly with all native Wayland applications. However, Xwayland is a bit wonky. Make sure that what you're passing is a "global Xorg keybind", otherwise passing from a different Xwayland app may not work.

@@ -3,7 +3,7 @@
 Rules can be used to enforce specific options for matched windows/workspaces/layers.
 
 > [!NOTE]
-All three rule kinds are defined with `hl-window-rule-add!` / `hl-workspace-rule-add!` / `hl-layer-rule-add!`. Window and layer rules return **`hl-rule` records** (fields: `kind`, `name`) — the handle, holding the rule's identity. Enable and disable them at runtime with `hl-rule-enabled-set!` / `hl-rule-enabled?` (upstream `hl.rule.set_enabled`-equivalent; absent argument toggles).
+All three rule kinds are defined with `hl-window-rule-add!` / `hl-workspace-rule-add!` / `hl-layer-rule-add!`. Window and layer rules return **`hl-rule` records** (fields: `kind`, `name`) — the handle, holding the rule's identity. Enable and disable them at runtime with `hl-rule-enabled-set!` / `hl-rule-enabled?` (an absent argument toggles).
 
 ```scheme
 ;; window rule: match properties + effects

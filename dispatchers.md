@@ -20,7 +20,7 @@ The thunk in this snippet triggers the action itself: Scheme action functions ex
 ```
 
 > [!NOTE]
-> The upstream example in Scheme — direct, immediate action calls:
+> The example above, in Scheme — direct, immediate action calls:
 
 ```scheme
 (hl-bind-add! (hl-kbd "M-Tab") (lambda ()
@@ -40,8 +40,7 @@ The thunk in this snippet triggers the action itself: Scheme action functions ex
 
 | Function | Description |
 |---|---|
-| `(hl-exec-shell! cmd)` <br> *from lua `hl.dsp.exec_cmd`* | Execute a command through `/bin/sh -c`. The `rules` parameter is spelled `(hl-exec-shell-with-rules! "[rules] cmd")` — the classic inline exec-rules syntax. For a one-shot rule as a **plist**, `(hl-exec-with-rule! "cmd" 'float #t 'workspace "games")` — effects only, no match: the spawned window is tagged by pid itself (upstream `hl.exec` rule-object parity); returns the new process's pid. |
-| `(hl-exec! cmd)` <br> *from lua `hl.dsp.exec_raw`* | Execute a raw command: no shell, execvp-style (space-split). |
+| `(hl-exec! cmd . effects)` <br> *from lua `hl.dsp.exec_cmd` and `hl.dsp.exec_raw`* | Spawn `cmd` asynchronously through `/bin/sh -c` — never blocks the config. Optional rule EFFECTS as a plist build a one-shot window rule pinned to the spawned window by pid: `(hl-exec! "cmd" 'float #t 'workspace "games")`. With no effects the command may carry the legacy inline prefix `"[rules] cmd"`. Returns the new process's pid. |
 | `(hl-focus-direction-set! dir)` <br> *from lua `hl.dsp.focus({ direction })`* | Move the focus in a direction. `dir` is `'left`, `'right`, `'up` or `'down`. |
 | `(hl-monitor-focus! mon)` <br> *from lua `hl.dsp.focus({ monitor })`* | Move the focus to a monitor. |
 | `(hl-workspace-focus! ws)` <br> *from lua `hl.dsp.focus({ workspace })`* | Move the focus to a workspace. |
@@ -52,8 +51,8 @@ The thunk in this snippet triggers the action itself: Scheme action functions ex
 | `(hl-config-reload!)` <br> *from lua `hl.dsp.reload_config`* | Reload the configuration, just like `hyprctl reload`. |
 | `(hl-submap-activate! name)` <br> *from lua `hl.dsp.submap`* | Move to a submap. |
 | `(hl-window-pass-shortcut! [window])` <br> *from lua `hl.dsp.pass({ window? })`* | Pass the shortcut to a window. |
-| `(hl-window-send-shortcut! mods key [window])` <br> *from lua `hl.dsp.send_shortcut`* | Send a specific shortcut to a window. |
-| `(hl-window-send-key-state! mods key state [window])` <br> *from lua `hl.dsp.send_key_state`* | Same as send-shortcut, but `state` can be controlled with "down"/"up". |
+| `(hl-window-send-shortcut! mods key [window])` <br> *from lua `hl.dsp.send_shortcut`* | Send a specific shortcut to a window. `mods` is a list of modifier tokens, e.g. `(hl-key "SUPER")` (see [[binds]]). |
+| `(hl-window-send-key-state! mods key state [window])` <br> *from lua `hl.dsp.send_key_state`* | Same as send-shortcut, but `state` can be controlled with "down"/"up". `mods` is a modifier token list as above. |
 | `(hl-layout-msg msg)` <br> *from lua `hl.dsp.layout( message )`* | Send a layout message as a string. |
 | `(hl-monitor-power-set! mon [on?])` <br> `(hl-monitor-power? mon)` <br> *from lua `hl.dsp.dpms`* | Switch monitor power (DPMS mode, not physically as in idle-screensaver). `mon` is one monitor or `#f` for all. The optional `on?` encodes the action: no argument → toggle, `#t` → on, `#f` → off. Getter: `hl-monitor-power?`. Do not use with a keybind directly! |
 | `(hl-event! str)` <br> *from lua `hl.dsp.event( string )`* | Send an event to socket2. |
@@ -82,10 +81,10 @@ The thunk in this snippet triggers the action itself: Scheme action functions ex
 | `(hl-window-fullscreen-set! [window] [on?])` <br> `(hl-window-fullscreen-mode window)` <br> `(hl-window-maximized? window)` <br> *from lua `hl.dsp.window.fullscreen`* | Set a window's fullscreen state: no `on?` toggles, `#t`/`#f` set. The maximized variant is `(hl-window-maximized-set! [window] [on?])`; getters are `hl-window-fullscreen-mode` (0/1/2) and `hl-window-maximized?`. |
 | `(hl-window-fullscreen-state window internal client [layout-aware])` <br> *from lua `hl.dsp.window.fullscreen_state`*            | Set a window's fullscreen state with remote precision — explicit internal and client modes (0 none / 1 max / 2 full). See fullscreen_state below. |
 | `(hl-window-pseudo-set! [window] [on?])` <br> `(hl-window-pseudo? [window])` <br> *from lua `hl.dsp.window.pseudo`*                                                  | Set a window's pseudotiling state: no `on?` toggles, `#t`/`#f` set. Getter: `hl-window-pseudo?`.                                                  |
-| `(hl-window-prop-set! window 'prop "value")` <br> `(hl-window-prop window 'prop)` <br> *from lua `hl.window.set_prop`*                                              | Set a dynamic effect (see [[window-rules]] — the dynamic effects table) on a live window, e.g. `'max_size "800 600"`, `'opacity "0.8"`. Values take the config's value forms as strings (upstream supports window expressions in `move`/`size`). Getter: `hl-window-prop`. |
+| `(hl-window-prop-set! window 'prop "value")` <br> `(hl-window-prop window 'prop)` <br> *from lua `hl.window.set_prop`*                                              | Set a dynamic effect (see [[window-rules]] — the dynamic effects table) on a live window, e.g. `'max_size "800 600"`, `'opacity "0.8"`. Values take the config's value forms as strings; `move`/`size` accept window expressions. Getter: `hl-window-prop`. |
 | `(hl-window-move-direction! window dir)` <br> *from lua `hl.dsp.window.move({ direction })`*                                     | Move a window in a direction. `dir` is `'left`, `'right`, `'up` or `'down`.                                                                       |
 | `(hl-window-workspace-set! window workspace)` <br> *from lua `hl.dsp.window.move({ workspace, follow? })`*                       | Move a window to a workspace.                                                                                                                     |
-| `(hl-window-monitor-set! window monitor)` <br> *from lua `hl.dsp.window.move({ monitor, follow? })`* | Move a window to another monitor (a convenience: upstream resolves the monitor and moves to its active workspace — LuaBindingsDispatchers.cpp:451). |
+| `(hl-window-monitor-set! window monitor)` <br> *from lua `hl.dsp.window.move({ monitor, follow? })`* | Move a window to another monitor — to the monitor's active workspace. |
 | `(hl-window-position-set! window x y [relative])` <br> *from lua `hl.dsp.window.move({ x, y, relative? })`*                           | Move a window by (relative = true) or to (relative = false) a coordinate.                                                                         |
 | `(hl-window-group-move-in! window dir)` <br> *from lua `hl.dsp.window.move({ into_group = direction })`*                         | Move a window into a group in a direction.                                                                                                        |
 | `(hl-window-group-move-in-or-create! window dir)` <br> *from lua `hl.dsp.window.move({ into_or_create_group = direction })`*     | Move a window into a group in a direction, or create a group if no group exists in that direction.                                                |
@@ -176,7 +175,7 @@ A special workspace is what is called a "scratchpad" in some other places. It is
 The `exec_cmd` dispatcher supports adding rules. Please note some windows might work better, some worse. It records the PID of the spawned process and uses that. For example, if your process forks and then the fork opens a window, this will not work.
 
 > [!NOTE]
-> **Scheme:** `(hl-exec-shell-with-rules! "[float size 800 500] mygame")` — the classic inline exec-rules syntax, or the plist rule-object form `(hl-exec-with-rule! "mygame" 'float #t)` (effects only; the spawned window is tagged by pid).
+> **Scheme:** `(hl-exec! "[float size 800 500] mygame")` — the classic inline exec-rules syntax, or the plist rule-object form `(hl-exec! "mygame" 'float #t)` (effects only; the spawned window is tagged by pid).
 
 ## set_prop
 

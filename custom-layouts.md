@@ -17,7 +17,7 @@ A simple example layout:
 
 This can then be used as `scheme:columns`.
 
-The upstream Hyprland repository contains some example layouts — those are written for the Lua layout model. For Scheme, see `examples/hyprland.scm` in the Hyprscheme repository (a master layout with resize callbacks) and the stateful example below.
+Hyprland ships some example layouts — those are written for the Lua layout model. For Scheme, see `examples/hyprland.scm` in the Hyprscheme repository (a master layout with resize callbacks) and the stateful example below.
 
 Unlike the Lua model, a Scheme layout does not receive a `ctx` object with convenience functions like `grid_cell`, `column`, `row` and `split`, and there are no targets with `:place()`. The `recalculate` function computes plain geometry itself — with ordinary arithmetic — and returns a list of `(x y w h)` boxes, one per window, in the work area. There is also no target abstraction with a `.window` field: the window handles are passed to `recalculate` directly in `windows`, and may be queried (class, title, ...) mid-recalculate.
 

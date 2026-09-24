@@ -1,7 +1,7 @@
 # Binds
 
 > [!WARNING]
-> **Keybind handlers must not block.** Scheme callbacks run on the compositor event loop. Avoid `system`, network I/O, clipboard tools (`wl-paste`, `xclip`), sleeps, and other long-running work inside bind thunks. Prefer `(hl-exec ...)` for external commands — it spawns asynchronously, outside the bind callback. If you must probe the system from Scheme, bound the wait (for example with `timeout`). A hung or slow call freezes input and the entire desktop until it returns.
+> **Keybind handlers must not block.** Scheme callbacks run on the compositor event loop. Avoid `system`, network I/O, clipboard tools (`wl-paste`, `xclip`), sleeps, and other long-running work inside bind thunks. Prefer `(hl-exec! ...)` for external commands — it spawns asynchronously, outside the bind callback. If you must probe the system from Scheme, bound the wait (for example with `timeout`). A hung or slow call freezes input and the entire desktop until it returns.
 
 > [!TIP]
 > If you are unsure of what your key's name/keysym/keycode is, you can use `wev` to find out.
@@ -17,9 +17,9 @@
 Build the token list with a helper, or write it out literally:
 
 ```scheme
-(hl-bind-add! (hl-kbd "s-S-Q") (lambda () (hl-exec "firefox")))            ; emacs syntax
-(hl-bind-add! (hl-key "SUPER+SHIFT+Q") (lambda () (hl-exec "firefox"))) ; lua syntax
-(hl-bind-add! '("SUPER" "SHIFT" "Q") (lambda () (hl-exec "firefox")))   ; the raw list
+(hl-bind-add! (hl-kbd "s-S-Q") (lambda () (hl-exec! "firefox")))            ; emacs syntax
+(hl-bind-add! (hl-key "SUPER+SHIFT+Q") (lambda () (hl-exec! "firefox"))) ; lua syntax
+(hl-bind-add! '("SUPER" "SHIFT" "Q") (lambda () (hl-exec! "firefox")))   ; the raw list
 ```
 
 The tokens are key-name strings exactly as Hyprland spells them — `"SUPER"`, `"ALT"`, `"Q"`, `"RETURN"`, `"code:28"`, `"mouse:272"` — with the **last token as the key** and the rest as modifiers. `THUNK` is a zero-argument lambda that runs when the bind fires. Options are covered on the [[bind-flags]] page.
@@ -71,7 +71,7 @@ Two functions convert key specification strings into the token **list** `hl-bind
 (hl-kbd "C--")        ; → ("CTRL" "-")
 ```
 
-Modifier prefixes: `C` (Control), `M` (Meta/Alt), `S` (Shift), `s` (Super), `A` (Alt), `H` (Hyper/MOD3). Dash-separated, consumed greedily from the left; the remainder is the key. Special names: `RET`→Return, `SPC`→space, `ESC`→Escape, `TAB`→Tab, `DEL`→Delete, `LFD`→Return. Bracketed names have the brackets stripped and dashes replaced with underscores: `<f1>`→`"f1"`, `<left>`→`"left"`, `<kp-1>`→`"kp_1"`. Hyprland resolves key names case-insensitively, so `"f1"` and `"F1"` bind the same keysym — emacs' lowercase spelling is safe.
+Modifier prefixes: `C` (Control), `M` (Meta/Alt), `S` (Shift), `s` (Super), `A` (Alt), `H` (Hyper/MOD3). Dash-separated, consumed greedily from the left; the remainder is the key. The remainder is always the key — even when it spells like a modifier letter: `(hl-kbd "s-M")` is Super+M, not Super+Alt. For a pure modifier list (no key), end the spec with a dash — `(hl-kbd "C-M-")` → `("CTRL" "ALT")`. Special names: `RET`→Return, `SPC`→space, `ESC`→Escape, `TAB`→Tab, `DEL`→Delete, `LFD`→Return. Bracketed names have the brackets stripped and dashes replaced with underscores: `<f1>`→`"f1"`, `<left>`→`"left"`, `<kp-1>`→`"kp_1"`. Hyprland resolves key names case-insensitively, so `"f1"` and `"F1"` bind the same keysym — emacs' lowercase spelling is safe.
 
 Mouse events map to Hyprland's `mouse:CODE` format: `<down-mouse-1>`→mouse:272, `<down-mouse-2>`→mouse:274 (middle), `<down-mouse-3>`→mouse:273 (right), `<mouse-4>`→mouse:275, `<mouse-5>`→mouse:276. Modifiers combine as usual: `(hl-kbd "C-<down-mouse-1>")` → CTRL+left button.
 
@@ -79,7 +79,7 @@ Both return a **list of key tokens** — the last element is the key, the rest a
 
 ### hl-key — lua/hyprland syntax
 
-`hl-key` parses the upstream Lua display format:
+`hl-key` parses the Hyprland bind display format:
 
 ```scheme
 (hl-key "SUPER+SHIFT+Q")     ; → ("SUPER" "SHIFT" "Q")
@@ -96,7 +96,7 @@ See the xkbcommon-keysyms.h header for all the keysyms. The name you should use 
 To bind a keycode, use the `code:` prefix before the key. For example:
 
 ```scheme
-(hl-bind-add! (hl-kbd "s-code:28") (lambda () (hl-exec "amongus")))
+(hl-bind-add! (hl-kbd "s-code:28") (lambda () (hl-exec! "amongus")))
 ```
 
 will bind `SUPER + T`, since `T` is keycode 28.
@@ -109,11 +109,11 @@ To bind only a modkey, use the appropriate keysym name as the key, with no modif
 
 ```scheme
 ;; bind `amongus` to left alt
-(hl-bind-add! (hl-kbd "Alt_L") (lambda () (hl-exec "amongus")))
+(hl-bind-add! (hl-kbd "Alt_L") (lambda () (hl-exec! "amongus")))
 
 ;; bind left super with left alt to open kitty
 ;; (Super_L is a key name, not an emacs modifier — write the list literally)
-(hl-bind-add! '("Super_L" "Alt_L") (lambda () (hl-exec "kitty")))
+(hl-bind-add! '("Super_L" "Alt_L") (lambda () (hl-exec! "kitty")))
 ```
 
 ## Multiple binds to one key
@@ -128,11 +128,11 @@ You can trigger multiple actions with the same keybind by putting them all in th
 (hl-bind-add! (hl-kbd "s-Tab") (lambda ()
     (let ((w (hl-active-window)))
       (when w (hl-window-float-set! w)))
-    (hl-exec "notify-send 'toggled'")))
+    (hl-exec! "notify-send 'toggled'")))
 ```
 
 > [!NOTE]
-> The upstream example in Scheme:
+> The example above, in Scheme:
 
 ```scheme
 ;; To switch between windows in a floating workspace:
@@ -148,7 +148,7 @@ You can trigger multiple actions with the same keybind by putting them all in th
 
 ```scheme
 ;; assign the bind to a variable
-(define move-left (hl-bind-add! (hl-kbd "s-l") (lambda () (hl-exec "notify-send 'left'"))))
+(define move-left (hl-bind-add! (hl-kbd "s-l") (lambda () (hl-exec! "notify-send 'left'"))))
 
 ;; unbind exactly this bind
 (hl-unbind! move-left)
@@ -196,8 +196,8 @@ Code outside the thunk runs once, when the config loads; code inside the thunk r
         (equal? (hl-window-class (hl-active-window)) "foot"))))
   (hl-bind-add! (hl-kbd "s-l") (lambda ()
       (if foot-focused?
-        (hl-exec "notify-send 'foot was focused at load time'")
-        (hl-exec "foot")))))
+        (hl-exec! "notify-send 'foot was focused at load time'")
+        (hl-exec! "foot")))))
 ```
 
 To make the decision on each keypress instead, put the logic inside the thunk:
@@ -207,15 +207,15 @@ To make the decision on each keypress instead, put the logic inside the thunk:
     (let ((foot-focused? (and (hl-active-window)
             (equal? (hl-window-class (hl-active-window)) "foot"))))
       (if foot-focused?
-        (hl-exec "notify-send 'foot is focused'")
-        (hl-exec "foot")))))
+        (hl-exec! "notify-send 'foot is focused'")
+        (hl-exec! "foot")))))
 ```
 
 This is the same distinction the Lua docs draw between a dispatcher evaluated at bind time and a function evaluated at dispatch time — in Scheme the thunk boundary makes it explicit.
 
 ### Auto-consuming binds
 
-With the `'auto-consuming` bind option ([[bind-flags]]), a binding decides whether the keypress is passed on to the focused window. The rule is the thunk's return value — the plain forms are `#f` (**decline** — the key is passed to the window, upstream's `return { ok = false }`) and anything else (**handled**, the key is consumed). For the full upstream control, return a **plist** instead (upstream's result table `{ ok, pass_event, error, request_release }`):
+With the `'auto-consuming` bind option ([[bind-flags]]), a binding decides whether the keypress is passed on to the focused window. The rule is the thunk's return value — the plain forms are `#f` (**decline** — the key is passed to the window) and anything else (**handled**, the key is consumed). For full control, return a **plist** instead:
 
 | the thunk returns | meaning |
 |---|---|
@@ -225,7 +225,7 @@ With the `'auto-consuming` bind option ([[bind-flags]]), a binding decides wheth
 | `'(ok #f 'error "...")` | explicit decline, with an error message for the log |
 | `'(request-release #t)` | handled, and the release event is requested (click/drag/long-press binds) |
 
-`'ok` defaults to `#t` when a plist omits it, and unknown fields are ignored — the same defaults upstream applies.
+`'ok` defaults to `#t` when a plist omits it, and unknown fields are ignored.
 
 ```scheme
 ;; press-and-let-through: only claim the key when we actually did something
@@ -235,7 +235,7 @@ With the `'auto-consuming` bind option ([[bind-flags]]), a binding decides wheth
 (hl-bind-add! (hl-kbd "s-x") (lambda () '(pass-event #t)) 'auto-consuming #t)
 ```
 
-A thunk that errors is treated as declined too — upstream maps Lua callback errors to `success = false` the same way, so the two behave identically.
+A thunk that errors is treated as declined too.
 
 The related options cover other pass-through shapes: `'non-consuming` (the bind fires but never consumes) and `'transparent` (a pressed key passes through even when the bind matches).
 

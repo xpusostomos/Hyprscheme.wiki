@@ -4,12 +4,12 @@
 
 Hyprland supports 1:1 gestures for the trackpad for some operations. The basic syntax looks like this:
 
-`hl-gesture-add!` takes the fields `'fingers` and `'direction` (required), `'action` (the gesture's behavior — see [Actions](#actions)), and the optional `'mods`, `'scale` and `'disable-inhibit`. You can restrict gestures to a modifier with `'mods`, or scale the animation speed with `'scale`:
+`hl-gesture-add!` takes the fields `'fingers` and `'direction` (required), `'action` (the gesture's behavior — see [Actions](#actions)), and the optional `'mods`, `'scale` and `'disable-inhibit`. You can restrict gestures to modifiers with `'mods` — a list of modifier tokens built by `hl-key`/`hl-kbd` — or scale the animation speed with `'scale`:
 
 ```scheme
 (hl-gesture-add! 'fingers 7 'direction "horizontal" 'action (hl-make-workspace-swipe-gesture))
-(hl-gesture-add! 'fingers 7 'direction "down" 'mods "ALT" 'action (hl-make-close-gesture))
-(hl-gesture-add! 'fingers 7 'direction "up" 'mods "SUPER" 'scale 1.5 'action (hl-make-fullscreen-gesture))
+(hl-gesture-add! 'fingers 7 'direction "down" 'mods (hl-key "ALT") 'action (hl-make-close-gesture))
+(hl-gesture-add! 'fingers 7 'direction "up" 'mods (hl-key "SUPER") 'scale 1.5 'action (hl-make-fullscreen-gesture))
 (hl-gesture-add! 'fingers 8 'direction "left" 'scale 1.5 'action (hl-make-float-gesture))
 ```
 
@@ -22,7 +22,7 @@ Unknown fields, missing `'fingers`/`'direction`, a missing or malformed `'action
 | `'fingers` | integer | Number of fingers (2-9) |
 | `'direction` | string | Gesture direction (see below) |
 | `'action` | hl-gesture-action | Action to perform (see below) |
-| `'mods` | string | Optional modifier mask, e.g. `"SUPER"` or `"ALT SHIFT"` — multiple modifiers are space-separated |
+| `'mods` | list of modifier tokens | e.g. `(hl-key "SUPER")` or the literal list `'("SUPER" "SHIFT")` — a mask, so order and duplicates do not matter |
 | `'scale` | float | Optional gesture delta multiplier |
 | `'disable-inhibit` | boolean | If true, allows the gesture to bypass shortcut inhibitors |
 
@@ -34,18 +34,18 @@ The following directions are supported:
 
 | direction             | Description       |
 | --------------------- | ----------------- |
-| swipe                 | any swipe         |
-| horizontal            | horizontal swipe  |
-| vertical              | vertical swipe    |
-| left, right, up, down | swipe directions  |
-| pinch                 | any pinch         |
-| pinchin, pinchout     | directional pinch |
+| "swipe"                | any swipe         |
+| "horizontal"           | horizontal swipe  |
+| "vertical"             | vertical swipe    |
+| "left", "right", "up", "down" | swipe directions  |
+| "pinch"                | any pinch         |
+| "pinchin", "pinchout" | directional pinch |
 
 ### Actions
 
 Actions come in two kinds: **built-in** actions, which are compositor behaviors Hyprland ships (each has a constructor below), and **custom** actions, which run Scheme callbacks at the gesture's lifecycle phases. From the caller's side they are indistinguishable — both are values built by an `hl-make-*-gesture` constructor and passed as `'action`.
 
-Unregistering a gesture: `hl-gesture-remove!` takes the handle returned by `hl-gesture-add!` and unregisters it immediately (upstream's `unset` action). It returns `#t`, or `#f` if nothing is registered under that spec (a second remove is inert). Removal matches on the registration spec — the handle — so the gesture does not need to be re-described.
+Unregistering a gesture: `hl-gesture-remove!` takes the handle returned by `hl-gesture-add!` and unregisters it immediately. It returns `#t`, or `#f` if nothing is registered under that spec (a second remove is inert). Removal matches on the registration spec — the handle — so the gesture does not need to be re-described.
 
 | Action | Description | Additional arguments |
 |---|---|---|
@@ -136,8 +136,8 @@ For live gestures — ones that react to the gesture state — pass `'start`, `'
 | `'delta` | pair | `(x . y)` — horizontal and vertical motion relative to the last update. Right and down are positive |
 | `'scale` | float | The change in size of the finger arrangement, relative to the start of the gesture. Spread is positive, pinch is negative. `#f` if the gesture type is not `pinch` |
 | `'rotation` | float | The change in angle of the finger arrangement, relative to the last update. Clockwise is positive, counterclockwise is negative. `#f` if the gesture type is not `pinch` |
-| `'phase` | string | Which callback is firing: `"start"` or `"update"` (ours — upstream has no equivalent field) |
-| `'direction` | string | The normalized direction name, e.g. `"SWIPE"` (ours) |
+| `'phase` | string | Which callback is firing: `"start"` or `"update"` |
+| `'direction` | string | The normalized direction name, e.g. `"SWIPE"` |
 
 The `'finish` callback is passed:
 
@@ -146,8 +146,8 @@ The `'finish` callback is passed:
 | `'type` | string | Either `swipe` or `pinch` |
 | `'time-ms` | integer | The timestamp at which the event occurred, measured from when the system was booted |
 | `'cancelled` | boolean | True if the gesture was ended abnormally by the backend. False otherwise |
-| `'phase` | string | Always `"end"` (ours) |
-| `'direction` | string | The normalized direction name (ours) |
+| `'phase` | string | Always `"end"` |
+| `'direction` | string | The normalized direction name |
 
 Since the field count varies by gesture type (pinch updates carry two extra fields), take-all lambdas are the reliable form; positional destructuring is fragile.
 
@@ -175,11 +175,11 @@ For example:
 
 ;; Adjust volume with a vertical swipe (no 'finish — update does the work)
 (define volume-change (lambda (change)
-  (hl-exec (string-append "wpctl set-volume @DEFAULT_AUDIO_SINK@ "
+  (hl-exec! (string-append "wpctl set-volume @DEFAULT_AUDIO_SINK@ "
                           (number->string (abs change)) "%"
                           (if (< change 0) "-" "+")))))
 (define (gesture-dy args) (cdr (hl-plist-get args 'delta '(0 . 0))))
-(hl-gesture-add! 'fingers 4 'direction "vertical" 'mods "ALT"
+(hl-gesture-add! 'fingers 4 'direction "vertical" 'mods (hl-key "ALT")
   'action (hl-make-custom-gesture
     'start  (lambda args (volume-change (* -0.25 (gesture-dy args))))
     'update (lambda args (volume-change (* -0.25 (gesture-dy args))))))
@@ -190,13 +190,13 @@ For example:
 Run a procedure, open a terminal with a swipe up:
 
 ```scheme
-(hl-gesture-add! 'fingers 8 'direction "up" 'action (hl-make-custom-gesture 'finish (lambda _ (hl-exec "kitty"))))
+(hl-gesture-add! 'fingers 8 'direction "up" 'action (hl-make-custom-gesture 'finish (lambda _ (hl-exec! "kitty"))))
 ```
 
 Toggle a special workspace with a swipe down, only when holding SUPER, bypassing inhibitors:
 
 ```scheme
-(hl-gesture-add! 'fingers 4 'direction "down" 'mods "SUPER" 'disable-inhibit #t
+(hl-gesture-add! 'fingers 4 'direction "down" 'mods (hl-key "SUPER") 'disable-inhibit #t
   'action (hl-make-special-workspace-gesture "scratchpad"))
 ```
 
@@ -216,4 +216,4 @@ A recipe is a value: one recipe can back several gestures, each registration con
 
 ---
 
-*Upstream page: [Configuring — bind-gestures](https://wiki.hypr.land/configuring/core/binds/gestures/)* — upstream's action strings map 1:1 onto the constructors above (noted under each); its `unset` action is superseded by `hl-gesture-remove!`.
+*Upstream page: [Configuring — bind-gestures](https://wiki.hypr.land/configuring/core/binds/gestures/)*

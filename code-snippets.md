@@ -40,7 +40,7 @@ This approach uses special workspaces to mimic the “minimize window” functio
           (hl-window-workspace-set! w "special:minimized"))))))
 ```
 
-One keybind handles one window at a time, like the upstream note says.
+One keybind handles one window at a time.
 
 ### Smart gaps
 
@@ -125,7 +125,7 @@ Easily toggling animations and other effects with a bind could be useful for tem
 ```scheme
 (hl-bind-add! (hl-kbd "s-F1") (lambda ()
     (if (equal? (hl-config-get "animations:enabled") #f)
-      (hl-exec "hyprctl reload")   ; game mode off — restore defaults
+      (hl-exec! "hyprctl reload")   ; game mode off — restore defaults
       (begin
         (hl-config-add! "general:gaps_in" 0)
         (hl-config-add! "general:gaps_out" 0)

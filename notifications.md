@@ -41,9 +41,9 @@ The options alist takes `icon` (`none`, `warn`, `info`, `hint`, `error`, `questi
 
 ### Notification objects
 
-Beyond the one-shot form above, `hl-notification-add!` returns a **live notification handle** — the Scheme mirror of upstream's `HL.Notification` object (upstream's wiki page only documents `create`/`get`; its methods hang off the returned object and are enumerated in `hl.meta.lua`, the Lua language-server stub):
+Beyond the one-shot form above, `hl-notification-add!` returns a **live notification handle**. Its operations, alongside the Lua object methods:
 
-| upstream `obj:method` | Scheme | notes |
+| Lua object method | Scheme | notes |
 |---|---|---|
 | `hl.notification.create({...})` | `(hl-notification-add! 'text "…" 'timeout ms ['icon "info"] ['color "…"] ['font-size n])` | `'text` and `'timeout` are required; bad fields are rejected with an error |
 | `hl.notification.get()` | `(hl-notifications)` | list of live handles — also how a **reloaded config re-adopts** bubbles it no longer holds handles for |
