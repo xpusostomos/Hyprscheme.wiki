@@ -3,18 +3,18 @@
 ## Syntax
 
 > [!NOTE]
-Window rules are defined with `hl-window-rule` — the match properties and effect names are the same as in the tables on this page, given as a **plist** (key value key value ...);
+Window rules are defined with `hl-window-rule` — the match properties and effect names are the same as in the tables on this page, given as keyword arguments (`#:match`, then one keyword per effect);
 
 ```scheme
-(hl-window-rule-add! "term" 'match '(class "^foot$")
-  'float #t)
-(hl-window-rule-add! "game" 'match '(class "(?i)games")
-  'workspace "game"
-  'opacity "0.95 0.75"
-  'monitor "DP-1")
+(hl-window-rule-add! "term" #:match '(class "^foot$")
+  #:float #t)
+(hl-window-rule-add! "game" #:match '(class "(?i)games")
+  #:workspace "game"
+  #:opacity "0.95 0.75"
+  #:monitor "DP-1")
 ```
 
-Nested tables are plists too: `'match '(class "^foot$")` means `match = { class = "^foot$" }`. Named rules return a handle — toggle them at runtime with `hl-rule-enabled-set!` (see [[rules]]). Match values are regexes (anchored); effect values take the config's value forms as strings, numbers or booleans.
+The match value is a plist: `#:match '(class "^foot$")` means `match = { class = "^foot$" }`. Named rules return a handle — toggle them at runtime with `hl-rule-enabled-set!` (see [[rules]]). Match values are regexes (anchored); effect values take the config's value forms as strings, numbers or booleans.
 
 ## Window Rules
 
@@ -59,7 +59,7 @@ The supported fields for the `match` table are:
 ;; float a window the moment its title becomes "htop"
 (hl-window-title-notification-add! (lambda (w)
     (when (equal? (hl-window-title w) "htop")
-      (hl-window-float-set! w #t))))
+      (hl-window-float-set! w #:on? #t))))
 ```
 
 Static effects are evaluated once when the window is opened and never again. This essentially means that it is always the `initialTitle` and `initialClass` which will be found when matching on `title` and `class`, respectively.

@@ -92,9 +92,9 @@ Layer surfaces are the non-window pieces of UI — bars, launchers, wallpapers, 
 
 ```scheme
 (hl-layers)                                  ; every layer surface
-(hl-layers 'monitor "DP-1")                  ; one monitor
-(hl-layers 'namespace "waybar")              ; by namespace
-(hl-layers 'monitor "DP-1" 'namespace "waybar")
+(hl-layers #:monitor "DP-1")                  ; one monitor
+(hl-layers #:namespace "waybar")              ; by namespace
+(hl-layers #:monitor "DP-1" #:namespace "waybar")
 ```
 
 | Function | *from lua* | Returns |
@@ -111,7 +111,7 @@ Layer surfaces are the non-window pieces of UI — bars, launchers, wallpapers, 
 | `(hl-layer-size s)` | *`layer.w / layer.h`* | pair `(width . height)` |
 | `(hl-layer-alive? s)` / `(hl-layer=? a b)` | — | ours: still alive? / same surface? |
 
-Handles are weak: a surface that maps out (or a stale record) reads `#f` from every getter. There are **no callbacks** — layer surfaces are passive state reads; the events `hl-layer-open/close-notification-add!` deliver only the namespace string, so to get full details from an event, query `(hl-layers 'namespace NS)` inside the handler.
+Handles are weak: a surface that maps out (or a stale record) reads `#f` from every getter. There are **no callbacks** — layer surfaces are passive state reads; the events `hl-layer-open/close-notification-add!` deliver only the namespace string, so to get full details from an event, query `(hl-layers #:namespace NS)` inside the handler.
 
 ```scheme
 ;; is a lock screen showing? (exclusive keyboard grab on an overlay layer)
@@ -126,7 +126,7 @@ Handles are weak: a surface that maps out (or a stale record) reads `#f` from ev
 |---|---|
 | `(hl-window-focus! w)` / `(hl-window-close! w)` / `(hl-window-kill! w)` | focus / graceful close / SIGKILL |
 | `(hl-window-signal! w sig)` | POSIX signal to the owner |
-| `(hl-window-float-set! w [on?])` / `(hl-window-fullscreen-set! w [on?])` / `(hl-window-maximized-set! w [on?])` / `(hl-window-pseudo-set! w [on?])` / `(hl-window-pinned-set! w [on?])` | state setters — no argument toggles, `#t`/`#f` force |
+| `(hl-window-float-set! w [#:on? BOOL])` / `(hl-window-fullscreen-set! w [#:on? BOOL])` / `(hl-window-maximized-set! w [#:on? BOOL])` / `(hl-window-pseudo-set! w [#:on? BOOL])` / `(hl-window-pinned-set! w [#:on? BOOL])` | state setters — no argument toggles, `#t`/`#f` force |
 | `(hl-window-position-set! w x y [relative])` / `(hl-window-size-set! w w h [relative])` | move/resize |
 | `(hl-window-workspace-set! w ws)` / `(hl-window-monitor-set! w mon)` | move |
 | `(hl-window-move-direction! w dir)` / `(hl-window-swap-direction! w dir)` | directional move/swap (`"l"`, `"r"`, `"u"`, `"d"`) |
@@ -134,7 +134,7 @@ Handles are weak: a surface that maps out (or a stale record) reads `#f` from ev
 | `(hl-window-center! w)` / `(hl-window-cycle!)` / `(hl-window-zorder-set! w pos)` | center / cycle focus / z-order (`'top`, `'bottom`) |
 | `(hl-window-tag-add! w "tag")` / `(hl-window-tags-clear! w)` | static tags |
 | `(hl-window-prop-set! w 'prop "value")` | set a dynamic effect on a live window |
-| `(hl-window-group-set! w [on?])` / `(hl-window-group-move-in! w dir)` / … | groups — see the Groups section above |
+| `(hl-window-group-set! w [#:on? BOOL])` / `(hl-window-group-move-in! w dir)` / … | groups — see the Groups section above |
 | `(hl-window-send-shortcut! mods key [w])` / `(hl-window-send-key-state! mods key state [w])` / `(hl-window-pass-shortcut! [w])` | send keys / pass through — `mods` is a list of modifier tokens, e.g. `(hl-key "SUPER")` |
 | `(hl-window-swallow-toggle! w)` | toggle swallowing |
 

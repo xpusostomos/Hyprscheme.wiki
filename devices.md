@@ -6,7 +6,7 @@ For global device configs, check the [[config-options]] page. Per-device
 on [[device-binds-per-device]].
 
 Per-device configs are set with `hl-device-add!`, taking the device `name`
-and a plist of options. The `name` can be easily obtained by checking the
+and keyword options. The `name` can be easily obtained by checking the
 output of `hyprctl devices`.
 
 Any of the `input` options can be set per-device, **EXCEPT**:

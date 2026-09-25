@@ -28,7 +28,7 @@ of them.
 
 Actions: `(hl-workspace-focus! ws)`, `(hl-workspace-id-set! ws new-id)`,
 `(hl-workspace-name-set! ws name)`, `(hl-workspace-monitor-set! ws mon)`,
-`(hl-workspace-special-set! ws [on?])`, `(hl-workspace-rule-add! ws fields)`.
+`(hl-workspace-special-set! ws [#:on? BOOL])`, `(hl-workspace-rule-add! ws fields)`.
 
 ## Syntax
 
@@ -36,10 +36,10 @@ Actions: `(hl-workspace-focus! ws)`, `(hl-workspace-id-set! ws new-id)`,
 Workspace rules are defined with `hl-workspace-rule` — the workspace selector first, then the fields from the table below:
 
 ```scheme
-(hl-workspace-rule-add! "3" 'border_size 2 'gaps_in '(top 8))
-(hl-workspace-rule-add! "special:mine" 'on_created_empty "foot"
-  'default_name "My Scratchpad")
-(hl-workspace-rule-add! "2" 'layout "master" 'layout_opts '(orientation "top"))
+(hl-workspace-rule-add! "3" #:border_size 2 #:gaps_in '(top 8))
+(hl-workspace-rule-add! "special:mine" #:on_created_empty "foot"
+  #:default_name "My Scratchpad")
+(hl-workspace-rule-add! "2" #:layout "master" #:layout_opts '(orientation "top"))
 ```
 
 Field names use underscores (`gaps_in`, `on_created_empty`, ...). Gap fields take per-side alists; `layout_opts` takes a string-valued alist. Re-defining a rule for the same workspace replaces it.

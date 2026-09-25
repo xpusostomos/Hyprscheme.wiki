@@ -18,7 +18,7 @@ Monitor mode is a combination of resolution and refresh rate. To see available m
 You can set up a custom modeline by passing a modeline string as the `mode` field, e.g. `modeline 1071.101 3840 3848 3880 3920 2160 2263 2271 2277 +hsync -vsync`.
 
 > [!NOTE]
-In Scheme: `(hl-monitor-rule-add! "DP-1" 'mode "1920x1080@144")` — see [[monitors]] for the general shape.
+In Scheme: `(hl-monitor-rule-add! "DP-1" #:mode "1920x1080@144")` — see [[monitors]] for the general shape.
 
 More about modelines can be read here and here.
 

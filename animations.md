@@ -9,8 +9,8 @@ Animations and curves are declared with `hl-curve-add!` and `hl-animation-add!`:
 (hl-curve-add! "mycurve" 'bezier 0.25 0.1 0.25 1.0)
 (hl-curve-add! "myspring" 'spring 250 25 1)   ; stiffness damping mass
 
-(hl-animation-add! "windowsIn" 'speed 8 'curve "mycurve" 'style "popin 80%")
-(hl-animation-add! "windows" 'enabled #f)
+(hl-animation-add! "windowsIn" #:speed 8 #:curve "mycurve" #:style "popin 80%")
+(hl-animation-add! "windows" #:enabled #f)
 ```
 
 `hl-animation-add!` takes the animation leaf (e.g. `windowsIn`, `windowsOut`, `fade`) and a plist of fields: `enabled`, `speed` (default 8), `curve` (a builtin like `default`, or a curve declared with `hl-curve-add!`), `style` (the style strings documented below). The node applies immediately; `hyprctl animations` shows the result.

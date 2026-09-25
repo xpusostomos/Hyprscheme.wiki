@@ -135,7 +135,7 @@ For example, setting `active_opacity` to `0.5` and `opacity` window rule to `0.5
 In Scheme:
 
 ```scheme
-(hl-window-rule-add! #f 'match '(class "^kitty$") 'opacity "0.8 0.7")
+(hl-window-rule-add! #f #:match '(class "^kitty$") #:opacity "0.8 0.7")
 ```
 
 #### Blur

@@ -215,7 +215,7 @@ This is the same distinction the Lua docs draw between a dispatcher evaluated at
 
 ### Auto-consuming binds
 
-With the `'auto-consuming` bind option ([[bind-flags]]), a binding decides whether the keypress is passed on to the focused window. The rule is the thunk's return value — the plain forms are `#f` (**decline** — the key is passed to the window) and anything else (**handled**, the key is consumed). For full control, return a **plist** instead:
+With the `#:auto-consuming` bind option ([[bind-flags]]), a binding decides whether the keypress is passed on to the focused window. The rule is the thunk's return value — the plain forms are `#f` (**decline** — the key is passed to the window) and anything else (**handled**, the key is consumed). For full control, return a **plist** instead:
 
 | the thunk returns | meaning |
 |---|---|
@@ -229,15 +229,15 @@ With the `'auto-consuming` bind option ([[bind-flags]]), a binding decides wheth
 
 ```scheme
 ;; press-and-let-through: only claim the key when we actually did something
-(hl-bind-add! (hl-kbd "s-x") (lambda () #f) 'auto-consuming #t)
+(hl-bind-add! (hl-kbd "s-x") (lambda () #f) #:auto-consuming #t)
 
 ;; claim the key but still let the window see it
-(hl-bind-add! (hl-kbd "s-x") (lambda () '(pass-event #t)) 'auto-consuming #t)
+(hl-bind-add! (hl-kbd "s-x") (lambda () '(pass-event #t)) #:auto-consuming #t)
 ```
 
 A thunk that errors is treated as declined too.
 
-The related options cover other pass-through shapes: `'non-consuming` (the bind fires but never consumes) and `'transparent` (a pressed key passes through even when the bind matches).
+The related options cover other pass-through shapes: `#:non-consuming` (the bind fires but never consumes) and `#:transparent` (a pressed key passes through even when the bind matches).
 
 ### Binding to keys handled by systemd-logind
 

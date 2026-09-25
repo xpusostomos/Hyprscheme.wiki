@@ -4,27 +4,27 @@
 
 Hyprland supports 1:1 gestures for the trackpad for some operations. The basic syntax looks like this:
 
-`hl-gesture-add!` takes the fields `'fingers` and `'direction` (required), `'action` (the gesture's behavior — see [Actions](#actions)), and the optional `'mods`, `'scale` and `'disable-inhibit`. You can restrict gestures to modifiers with `'mods` — a list of modifier tokens built by `hl-key`/`hl-kbd` — or scale the animation speed with `'scale`:
+`hl-gesture-add!` takes the fields `#:fingers` and `#:direction` (required), `#:action` (the gesture's behavior — see [Actions](#actions)), and the optional `#:mods`, `#:scale` and `#:disable-inhibit`. You can restrict gestures to modifiers with `#:mods` — a list of modifier tokens built by `hl-key`/`hl-kbd` — or scale the animation speed with `#:scale`:
 
 ```scheme
-(hl-gesture-add! 'fingers 7 'direction "horizontal" 'action (hl-make-workspace-swipe-gesture))
-(hl-gesture-add! 'fingers 7 'direction "down" 'mods (hl-key "ALT") 'action (hl-make-close-gesture))
-(hl-gesture-add! 'fingers 7 'direction "up" 'mods (hl-key "SUPER") 'scale 1.5 'action (hl-make-fullscreen-gesture))
-(hl-gesture-add! 'fingers 8 'direction "left" 'scale 1.5 'action (hl-make-float-gesture))
+(hl-gesture-add! #:fingers 7 #:direction "horizontal" #:action (hl-make-workspace-swipe-gesture))
+(hl-gesture-add! #:fingers 7 #:direction "down" #:mods (hl-key "ALT") #:action (hl-make-close-gesture))
+(hl-gesture-add! #:fingers 7 #:direction "up" #:mods (hl-key "SUPER") #:scale 1.5 #:action (hl-make-fullscreen-gesture))
+(hl-gesture-add! #:fingers 8 #:direction "left" #:scale 1.5 #:action (hl-make-float-gesture))
 ```
 
-Unknown fields, missing `'fingers`/`'direction`, a missing or malformed `'action`, and a degenerate `'scale` (between -0.1 and 0.1; it must lie in [-10, -0.1] ∪ [0.1, 10]) are all rejected with an error.
+Unknown fields, missing `#:fingers`/`#:direction`, a missing or malformed `#:action`, and a degenerate `#:scale` (between -0.1 and 0.1; it must lie in [-10, -0.1] ∪ [0.1, 10]) are all rejected with an error.
 
 ### Fields
 
 | Field | Type | Description |
 |---|---|---|
-| `'fingers` | integer | Number of fingers (2-9) |
-| `'direction` | string | Gesture direction (see below) |
-| `'action` | hl-gesture-action | Action to perform (see below) |
-| `'mods` | list of modifier tokens | e.g. `(hl-key "SUPER")` or the literal list `'("SUPER" "SHIFT")` — a mask, so order and duplicates do not matter |
-| `'scale` | float | Optional gesture delta multiplier |
-| `'disable-inhibit` | boolean | If true, allows the gesture to bypass shortcut inhibitors |
+| `#:fingers` | integer | Number of fingers (2-9) |
+| `#:direction` | string | Gesture direction (see below) |
+| `#:action` | hl-gesture-action | Action to perform (see below) |
+| `#:mods` | list of modifier tokens | e.g. `(hl-key "SUPER")` or the literal list `'("SUPER" "SHIFT")` — a mask, so order and duplicates do not matter |
+| `#:scale` | float | Optional gesture delta multiplier |
+| `#:disable-inhibit` | boolean | If true, allows the gesture to bypass shortcut inhibitors |
 
 Some actions have their own additional arguments, which are described in the Actions table.
 
@@ -43,13 +43,13 @@ The following directions are supported:
 
 ### Actions
 
-Actions come in two kinds: **built-in** actions, which are compositor behaviors Hyprland ships (each has a constructor below), and **custom** actions, which run Scheme callbacks at the gesture's lifecycle phases. From the caller's side they are indistinguishable — both are values built by an `hl-make-*-gesture` constructor and passed as `'action`.
+Actions come in two kinds: **built-in** actions, which are compositor behaviors Hyprland ships (each has a constructor below), and **custom** actions, which run Scheme callbacks at the gesture's lifecycle phases. From the caller's side they are indistinguishable — both are values built by an `hl-make-*-gesture` constructor and passed as `#:action`.
 
 Unregistering a gesture: `hl-gesture-remove!` takes the handle returned by `hl-gesture-add!` and unregisters it immediately. It returns `#t`, or `#f` if nothing is registered under that spec (a second remove is inert). Removal matches on the registration spec — the handle — so the gesture does not need to be re-described.
 
 | Action | Description | Additional arguments |
 |---|---|---|
-| `(hl-make-custom-gesture ['start FN] ['update FN] ['finish FN])` <br> *from lua a function, or `{ start =, update =, finish = }`* | Runs Scheme callbacks at the gesture's lifecycle phases. See Custom actions below. | at least one of `'start`, `'update`, `'finish` |
+| `(hl-make-custom-gesture [#:start FN] [#:update FN] [#:finish FN])` <br> *from lua a function, or `{ start =, update =, finish = }`* | Runs Scheme callbacks at the gesture's lifecycle phases. See Custom actions below. | at least one of `#:start`, `#:update`, `#:finish` |
 | `(hl-make-workspace-swipe-gesture)` <br> *from lua `"workspace"`* | Workspace swipe gesture, for switching workspaces. | none |
 | `(hl-make-move-gesture)` <br> *from lua `"move"`* | Moves the active window. | none |
 | `(hl-make-resize-gesture)` <br> *from lua `"resize"`* | Resizes the active window. | none |
@@ -65,9 +65,9 @@ Unregistering a gesture: `hl-gesture-remove!` takes the handle returned by `hl-g
 Examples:
 
 ```scheme
-(hl-gesture-add! 'fingers 9 'direction "pinch" 'action (hl-make-cursor-zoom-gesture 2))
-(hl-gesture-add! 'fingers 8 'direction "pinchin" 'action (hl-make-cursor-zoom-gesture 1.2 'mult))
-(hl-gesture-add! 'fingers 7 'direction "pinchout" 'action (hl-make-cursor-zoom-gesture 1 'live))
+(hl-gesture-add! #:fingers 9 #:direction "pinch" #:action (hl-make-cursor-zoom-gesture 2))
+(hl-gesture-add! #:fingers 8 #:direction "pinchin" #:action (hl-make-cursor-zoom-gesture 1.2 'mult))
+(hl-gesture-add! #:fingers 7 #:direction "pinchout" #:action (hl-make-cursor-zoom-gesture 1 'live))
 ```
 
 `cursor_zoom` toggles by default.
@@ -77,14 +77,14 @@ The numeric argument is currently unused in `live` mode, so `1` is a good placeh
 
 #### Custom actions
 
-A custom action is a set of callbacks for the gesture's lifecycle phases — the fingers landing (`'start`), moving (`'update`), lifting (`'finish`) — at least one of which is required.
+A custom action is a set of callbacks for the gesture's lifecycle phases — the fingers landing (`#:start`), moving (`#:update`), lifting (`#:finish`) — at least one of which is required.
 
 An example with a lambda:
 
 ```scheme
-(hl-gesture-add! 'fingers 7 'direction "up"
-  'action (hl-make-custom-gesture
-             'finish (lambda _ (hl-notify! "I just swiped on my trackpad!" 5000 'icon "ok"))))
+(hl-gesture-add! #:fingers 7 #:direction "up"
+  #:action (hl-make-custom-gesture
+             #:finish (lambda _ (hl-notify! "I just swiped on my trackpad!" 5000 'icon "ok"))))
 ```
 
 An example with a named function:
@@ -92,19 +92,19 @@ An example with a named function:
 ```scheme
 (define swipe (lambda _ (hl-notify! "I just swiped on my trackpad!" 5000 'icon "ok")))
 
-(hl-gesture-add! 'fingers 2 'direction "up" 'action (hl-make-custom-gesture 'finish swipe))
+(hl-gesture-add! #:fingers 2 #:direction "up" #:action (hl-make-custom-gesture #:finish swipe))
 ```
 
 The callbacks can be stateful: a trackpad gesture is a stream, not a click, so the phases typically accumulate state. The closures share a `let` naturally — inline, no separate constructor needed:
 
 ```scheme
-(hl-gesture-add! 'fingers 6 'direction "swipe"
-  'action (let ((total-x 0))
+(hl-gesture-add! #:fingers 6 #:direction "swipe"
+  #:action (let ((total-x 0))
             (hl-make-custom-gesture
-              'start  (lambda _ (set! total-x 0))
-              'update (lambda (phase direction type time-ms fingers delta . rest)
+              #:start  (lambda _ (set! total-x 0))
+              #:update (lambda (phase direction type time-ms fingers delta . rest)
                         (set! total-x (+ total-x (car delta))))
-              'finish (lambda (phase direction type time-ms . rest)
+              #:finish (lambda (phase direction type time-ms . rest)
                         (when (> (abs total-x) 100)
                           (hl-notify! (if (> total-x 0) "flicked right" "flicked left") 2000))))))
 ```
@@ -116,30 +116,30 @@ Wrapping the constructor in a function gives one fresh state cell **per registra
 (define (make-flick-action)
   (let ((total-x 0))
     (hl-make-custom-gesture
-      'start  (lambda _ (set! total-x 0))
-      'update (lambda (phase direction type time-ms fingers delta . rest)
+      #:start  (lambda _ (set! total-x 0))
+      #:update (lambda (phase direction type time-ms fingers delta . rest)
                 (set! total-x (+ total-x (car delta))))
-      'finish (lambda (phase direction type time-ms . rest)
+      #:finish (lambda (phase direction type time-ms . rest)
                 (when (> (abs total-x) 100)
                   (hl-notify! (if (> total-x 0) "flicked right" "flicked left") 2000))))))
 ```
 
 #### Live custom gestures
 
-For live gestures — ones that react to the gesture state — pass `'start`, `'update` and `'finish` callbacks (any subset, at least one). The `'start` and `'update` callbacks are passed the following fields (the plist is applied as spread arguments, so take-all lambdas — `(lambda args …)` or dotted lambdas — are the reliable form):
+For live gestures — ones that react to the gesture state — pass `#:start`, `#:update` and `#:finish` callbacks (any subset, at least one). The `#:start` and `#:update` callbacks are passed the following fields (the plist is applied as spread arguments, so take-all lambdas — `(lambda args …)` or dotted lambdas — are the reliable form):
 
 | Field | Type | Description |
 |---|---|---|
 | `'type` | string | Either `swipe` or `pinch` |
 | `'time-ms` | integer | The timestamp at which the event occurred, measured from when the system was booted |
-| `'fingers` | integer | Number of fingers (2-9) |
+| `#:fingers` | integer | Number of fingers (2-9) |
 | `'delta` | pair | `(x . y)` — horizontal and vertical motion relative to the last update. Right and down are positive |
-| `'scale` | float | The change in size of the finger arrangement, relative to the start of the gesture. Spread is positive, pinch is negative. `#f` if the gesture type is not `pinch` |
+| `#:scale` | float | The change in size of the finger arrangement, relative to the start of the gesture. Spread is positive, pinch is negative. `#f` if the gesture type is not `pinch` |
 | `'rotation` | float | The change in angle of the finger arrangement, relative to the last update. Clockwise is positive, counterclockwise is negative. `#f` if the gesture type is not `pinch` |
 | `'phase` | string | Which callback is firing: `"start"` or `"update"` |
-| `'direction` | string | The normalized direction name, e.g. `"SWIPE"` |
+| `#:direction` | string | The normalized direction name, e.g. `"SWIPE"` |
 
-The `'finish` callback is passed:
+The `#:finish` callback is passed:
 
 | Field | Type | Description |
 |---|---|---|
@@ -147,7 +147,7 @@ The `'finish` callback is passed:
 | `'time-ms` | integer | The timestamp at which the event occurred, measured from when the system was booted |
 | `'cancelled` | boolean | True if the gesture was ended abnormally by the backend. False otherwise |
 | `'phase` | string | Always `"end"` |
-| `'direction` | string | The normalized direction name |
+| `#:direction` | string | The normalized direction name |
 
 Since the field count varies by gesture type (pinch updates carry two extra fields), take-all lambdas are the reliable form; positional destructuring is fragile.
 
@@ -161,28 +161,28 @@ For example:
             phase
             (hl-plist-get args 'type "")
             (hl-plist-get args 'time-ms 0)
-            (hl-plist-get args 'fingers 0)
+            (hl-plist-get args #:fingers 0)
             (hl-plist-get args 'delta '(0 . 0))
-            (hl-plist-get args 'scale #f)
+            (hl-plist-get args #:scale #f)
             (hl-plist-get args 'rotation #f)
             (hl-plist-get args 'cancelled #f))
     1000))
-(hl-gesture-add! 'fingers 9 'direction "horizontal"
-  'action (hl-make-custom-gesture
-    'start  (lambda args (report "start" args))
-    'update (lambda args (report "update" args))
-    'finish (lambda args (report "finish" args))))
+(hl-gesture-add! #:fingers 9 #:direction "horizontal"
+  #:action (hl-make-custom-gesture
+    #:start  (lambda args (report "start" args))
+    #:update (lambda args (report "update" args))
+    #:finish (lambda args (report "finish" args))))
 
-;; Adjust volume with a vertical swipe (no 'finish — update does the work)
+;; Adjust volume with a vertical swipe (no #:finish — update does the work)
 (define volume-change (lambda (change)
   (hl-exec! (string-append "wpctl set-volume @DEFAULT_AUDIO_SINK@ "
                           (number->string (abs change)) "%"
                           (if (< change 0) "-" "+")))))
 (define (gesture-dy args) (cdr (hl-plist-get args 'delta '(0 . 0))))
-(hl-gesture-add! 'fingers 4 'direction "vertical" 'mods (hl-key "ALT")
-  'action (hl-make-custom-gesture
-    'start  (lambda args (volume-change (* -0.25 (gesture-dy args))))
-    'update (lambda args (volume-change (* -0.25 (gesture-dy args))))))
+(hl-gesture-add! #:fingers 4 #:direction "vertical" #:mods (hl-key "ALT")
+  #:action (hl-make-custom-gesture
+    #:start  (lambda args (volume-change (* -0.25 (gesture-dy args))))
+    #:update (lambda args (volume-change (* -0.25 (gesture-dy args))))))
 ```
 
 ### Examples
@@ -190,28 +190,28 @@ For example:
 Run a procedure, open a terminal with a swipe up:
 
 ```scheme
-(hl-gesture-add! 'fingers 8 'direction "up" 'action (hl-make-custom-gesture 'finish (lambda _ (hl-exec! "kitty"))))
+(hl-gesture-add! #:fingers 8 #:direction "up" #:action (hl-make-custom-gesture #:finish (lambda _ (hl-exec! "kitty"))))
 ```
 
 Toggle a special workspace with a swipe down, only when holding SUPER, bypassing inhibitors:
 
 ```scheme
-(hl-gesture-add! 'fingers 4 'direction "down" 'mods (hl-key "SUPER") 'disable-inhibit #t
-  'action (hl-make-special-workspace-gesture "scratchpad"))
+(hl-gesture-add! #:fingers 4 #:direction "down" #:mods (hl-key "SUPER") #:disable-inhibit #t
+  #:action (hl-make-special-workspace-gesture "scratchpad"))
 ```
 
 Zoom into the cursor with a pinch, using a multiplier instead of a fixed zoom level:
 
 ```scheme
-(hl-gesture-add! 'fingers 2 'direction "pinchin" 'action (hl-make-cursor-zoom-gesture 2.0 'mult))
+(hl-gesture-add! #:fingers 2 #:direction "pinchin" #:action (hl-make-cursor-zoom-gesture 2.0 'mult))
 ```
 
 A recipe is a value: one recipe can back several gestures, each registration constructing a fresh instance:
 
 ```scheme
 (define notes (hl-make-special-workspace-gesture "notes"))
-(hl-gesture-add! 'fingers 2 'direction "swipe" 'action notes)
-(hl-gesture-add! 'fingers 3 'direction "swipe" 'action notes)
+(hl-gesture-add! #:fingers 2 #:direction "swipe" #:action notes)
+(hl-gesture-add! #:fingers 3 #:direction "swipe" #:action notes)
 ```
 
 ---

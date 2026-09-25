@@ -45,7 +45,7 @@ Reading and writing config options is available:
 (hl-config-get "general:gaps_in")          ; read → a number, or a plist for tables
 ```
 
-Per-device input overrides (`'sensitivity`, `'enabled`, `'natural_scroll`, ...)
+Per-device input overrides (`'sensitivity`, `#:enabled`, `'natural_scroll`, ...)
 are set with `(hl-device-add! NAME . FIELDS)` — see [[device-config]].
 
 See [[config-options]] for the full option reference and value shapes.
@@ -97,9 +97,9 @@ You can spawn timers with two functions:
 
 ```scheme
 (define t (hl-repeat 10000 (lambda () (print "tick"))))
-(hl-timer-enabled-set! t #f)   ; pause
+(hl-timer-enabled-set! t #:on? #f)   ; pause
 (hl-timer-enabled? t)         ; => #f
-(hl-timer-enabled-set! t #t)   ; resume
+(hl-timer-enabled-set! t #:on? #t)   ; resume
 (hl-timer-set-timeout t 2000) ; re-tune live
 ```
 

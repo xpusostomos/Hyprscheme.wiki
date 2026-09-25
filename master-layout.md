@@ -71,7 +71,7 @@ Note that `swapwithmaster master` behaves like xmonads promote feature.
 In Scheme:
 
 ```scheme
-(hl-workspace-rule-add! "2" 'layout_opts '(orientation "top"))
+(hl-workspace-rule-add! "2" #:layout_opts '(orientation "top"))
 ```
 
 ---

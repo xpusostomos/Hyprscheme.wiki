@@ -7,18 +7,18 @@ All three rule kinds are defined with `hl-window-rule-add!` / `hl-workspace-rule
 
 ```scheme
 ;; window rule: match properties + effects
-(hl-window-rule-add! "term" 'match '(class "^foot$") 'float #t)
+(hl-window-rule-add! "term" #:match '(class "^foot$") #:float #t)
 
 ;; anonymous rule (no name; re-created on each config reload)
-(hl-window-rule-add! #f 'match '(class "(?i)games") 'monitor "DP-1")
+(hl-window-rule-add! #f #:match '(class "(?i)games") #:monitor "DP-1")
 
 ;; toggle a rule at runtime
-(define r (hl-window-rule-add! "gamerules" 'match '(class "^games$") 'workspace "game"))
+(define r (hl-window-rule-add! "gamerules" #:match '(class "^games$") #:workspace "game"))
 (hl-bind-add! (hl-kbd "s-G") (lambda ()
     (hl-rule-enabled-set! r (not (hl-rule-enabled? r)))))
 ```
 
-A rule spec is a **plist** (key value key value ...): the `match` key holds a plist of match properties (see [[window-rules]] for the full property and effect lists), `enabled` is optional, and every other key is an **effect** with its config value form (numbers, booleans and strings are accepted — strings give you the full config syntax like `"opacity 0.5 0.3"` style values where the effect takes multiple values).
+A rule spec is a keyword argument list: `#:match` holds a plist of match properties (see [[window-rules]] for the full property and effect lists), `#:enabled` is optional, and every other keyword is an **effect** with its config value form (numbers, booleans and strings are accepted — strings give you the full config syntax like `"opacity 0.5 0.3"` style values where the effect takes multiple values).
 
 > [!NOTE]
 > Match patterns are **anchored regexes**, exactly like the config's window rules: `"^foot$"` matches the class `foot` exactly, `"foot"` would not match `footclient`. Scheme rules re-register on every config reload; rules defined from `hyprctl scheme` at runtime die with the next reload, like everything else runtime.

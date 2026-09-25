@@ -47,12 +47,12 @@ One keybind handles one window at a time.
 To replicate “smart gaps”/“no gaps when only” from other WMs/compositors:
 
 ```scheme
-(hl-workspace-rule-add! "w[tv1]" 'gaps_out 0 'gaps_in 0)
-(hl-workspace-rule-add! "f[1]" 'gaps_out 0 'gaps_in 0)
-(hl-window-rule-add! #f 'match '(float #f workspace "w[tv1]") 'border_size 0)
-(hl-window-rule-add! #f 'match '(float #f workspace "w[tv1]") 'rounding 0)
-(hl-window-rule-add! #f 'match '(float #f workspace "f[1]") 'border_size 0)
-(hl-window-rule-add! #f 'match '(float #f workspace "f[1]") 'rounding 0)
+(hl-workspace-rule-add! "w[tv1]" #:gaps_out 0 #:gaps_in 0)
+(hl-workspace-rule-add! "f[1]" #:gaps_out 0 #:gaps_in 0)
+(hl-window-rule-add! #f #:match '(float #f workspace "w[tv1]") #:border_size 0)
+(hl-window-rule-add! #f #:match '(float #f workspace "w[tv1]") #:rounding 0)
+(hl-window-rule-add! #f #:match '(float #f workspace "f[1]") #:border_size 0)
+(hl-window-rule-add! #f #:match '(float #f workspace "f[1]") #:rounding 0)
 ```
 
 #### Smart gaps (ignoring special workspaces)
@@ -62,8 +62,8 @@ You can combine workspace selectors for more fine-grained control, for example, 
 The special-workspace-ignoring variant combines workspace selectors the same way:
 
 ```scheme
-(hl-workspace-rule-add! "w[tv1]s[false]" 'gaps_out 0 'gaps_in 0)
-(hl-workspace-rule-add! "f[1]s[false]" 'gaps_out 0 'gaps_in 0)
+(hl-workspace-rule-add! "w[tv1]s[false]" #:gaps_out 0 #:gaps_in 0)
+(hl-workspace-rule-add! "f[1]s[false]" #:gaps_out 0 #:gaps_in 0)
 ```
 
 ### Float browsers’ extension windows
@@ -79,7 +79,7 @@ The event exists (`hl-window-title-notification-add!`, see [[events]]), and the 
     (let ((title (hl-window-title w))
         (class (hl-window-class w)))
       (when (and title class (string=? title class))
-        (hl-window-float-set! w #t)))))
+        (hl-window-float-set! w #:on? #t)))))
 ```
 
 ### Open Tor Browser and Mullvad Browser at their default window size
@@ -90,8 +90,8 @@ Float them so they keep their default size:
 
 ```scheme
 (hl-window-rule-add! "privacy-browsers-float"
-  'match '(class "^(Tor Browser|Mullvad Browser)$")
-  'float #t 'center #t 'fullscreen_state "0 0" 'suppress_event "maximize")
+  #:match '(class "^(Tor Browser|Mullvad Browser)$")
+  #:float #t #:center #t #:fullscreen_state "0 0" #:suppress_event "maximize")
 ```
 
 Do not add a `size` rule for these windows.
@@ -141,8 +141,8 @@ Easily toggling animations and other effects with a bind could be useful for tem
 You can use workspace rules to set per-workspace layouts:
 
 ```scheme
-(hl-workspace-rule-add! "2" 'layout "scrolling")
-(hl-workspace-rule-add! "3" 'layout "dwindle")
+(hl-workspace-rule-add! "2" #:layout "scrolling")
+(hl-workspace-rule-add! "3" #:layout "dwindle")
 ```
 
 ### Cycle layout for current workspace
@@ -156,10 +156,10 @@ To change the layout of the current workspace, you can use this bind:
       (now (and current (hl-workspace-tiled-layout current))))
     (let loop ((rest layouts) (prev "dwindle"))
       (cond ((null? rest)
-          (hl-workspace-rule-add! current 'layout "dwindle"))
+          (hl-workspace-rule-add! current #:layout "dwindle"))
         ((equal? (car rest) now)
           (hl-workspace-rule-add! current
-            'layout (if (null? (cdr rest)) (car layouts) (cadr rest))))
+            #:layout (if (null? (cdr rest)) (car layouts) (cadr rest))))
         (else (loop (cdr rest) (car rest))))))))
 ```
 
@@ -188,7 +188,7 @@ This functions similarly to the i3 `focus mode_toggle` bind.
     (if (and (hl-active-window) (hl-window-floating? (hl-active-window)))
       (hl-window-cycle! 'tiled)
       (hl-window-cycle! 'floating)))
-  'description "Switch focus between tiled and floating windows")
+  #:description "Switch focus between tiled and floating windows")
 ```
 
 ## Vim-like keymaps
@@ -201,15 +201,15 @@ In Scheme, the whole recipe translates:
 
 ```scheme
 (hl-bind-add! (hl-kbd "s-G") (lambda () (hl-submap-activate! "group_management"))
-  'description "Enter a group management submap")
+  #:description "Enter a group management submap")
 
 ;; each action bind runs its action, then returns to the global submap
 (hl-submap "group_management"
   (lambda ()
     (define (map-g key thunk description)
-      (hl-bind-add! (list key) (lambda () (thunk) (hl-submap-exit!)) 'description description))
+      (hl-bind-add! (list key) (lambda () (thunk) (hl-submap-exit!)) #:description description))
 
-    (map-g "g" (lambda () (hl-window-group-set! #f)) "Toggle window group")
+    (map-g "g" (lambda () (hl-window-group-set! #:on? #f)) "Toggle window group")
 
     (map-g "h" (lambda () (hl-window-into-group #f "l")) "Move window into a group on the left")
     (map-g "j" (lambda () (hl-window-into-group #f "d")) "Move window into a group on the bottom")
@@ -236,7 +236,7 @@ In Scheme, the whole recipe translates:
         (loop (+ i 1))))
 
     (hl-bind-add! (hl-kbd "ESCAPE") (lambda () (hl-submap-exit!))
-      'description "Quit submap")))
+      #:description "Quit submap")))
 ```
 
 ### Close All Windows At Once

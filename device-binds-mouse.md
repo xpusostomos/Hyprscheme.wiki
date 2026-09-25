@@ -22,7 +22,7 @@ Bind examples below use the emacs-style `hl-kbd` helper (see [[binds]]); the Lua
 
 ## Movement
 
-Some actions rely on mouse movement and need the `'mouse` bind flag set to `#t`.
+Some actions rely on mouse movement and need the `#:mouse` bind flag set to `#t`.
 
 | Function | Description |
 |---|---|
@@ -33,12 +33,12 @@ Drag-to-move and drag-to-resize binds:
 
 ```scheme
 ;; SUPER + LMB: drag to move the window under the cursor
-(hl-bind-add! (hl-kbd "s-<down-mouse-1>") (lambda () (hl-mouse-action! "drag")) 'mouse #t)
+(hl-bind-add! (hl-kbd "s-<down-mouse-1>") (lambda () (hl-mouse-action! "drag")) #:mouse #t)
 ;; SUPER + RMB: drag to resize it
-(hl-bind-add! (hl-kbd "s-<down-mouse-3>") (lambda () (hl-mouse-action! "resize")) 'mouse #t)
+(hl-bind-add! (hl-kbd "s-<down-mouse-3>") (lambda () (hl-mouse-action! "resize")) #:mouse #t)
 ```
 
-The `'mouse`, `'click` and `'drag` bind options also exist (`'click` and `'drag` are mutually exclusive).
+The `#:mouse`, `#:click` and `#:drag` bind options also exist (`#:click` and `#:drag` are mutually exclusive).
 
 `binds:drag_threshold` config option can be used to differentiate between clicks and drags with the same button:
 
@@ -50,7 +50,7 @@ A click-only bind you can use today:
 
 ```scheme
 ;; ALT + LMB (click): Floats the active window by clicking.
-(hl-bind-add! (hl-kbd "A-<down-mouse-1>") (lambda () (hl-window-float-set! (hl-active-window))) 'mouse #t 'click #t)
+(hl-bind-add! (hl-kbd "A-<down-mouse-1>") (lambda () (hl-window-float-set! (hl-active-window))) #:mouse #t #:click #t)
 ```
 
 You can also bind mouse wheel events with `mouse_up` and `mouse_down` (or `mouse_left` and `mouse_right` if your mouse supports horizontal scrolling). The wheel buttons have no emacs shorthand, so use `hl-key` or a literal token list:

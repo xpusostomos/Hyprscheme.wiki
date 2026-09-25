@@ -32,13 +32,13 @@ All fields beyond `output` are optional and fall back to sensible defaults.
 Leaving the `output` empty will define a fallback rule to use when no other rules match.
 
 > [!NOTE]
-Monitor rules are created with `hl-monitor-rule-add!` — it takes the output name and a plist of fields (key value key value ...), and the rule applies immediately:
+Monitor rules are created with `hl-monitor-rule-add!` — it takes the output name and one keyword per field, and the rule applies immediately:
 
 ```scheme
-(hl-monitor-rule-add! "DP-1" 'mode "preferred" 'scale "1.6" 'position "0x0")
-(hl-monitor-rule-add! "DP-1" 'bitdepth 10 'cm "wide")
-(hl-monitor-rule-add! "DP-1" 'reserved '(top 60))
-(hl-monitor-rule-add! "HDMI-A-1" 'disabled #t)
+(hl-monitor-rule-add! "DP-1" #:mode "preferred" #:scale "1.6" #:position "0x0")
+(hl-monitor-rule-add! "DP-1" #:bitdepth 10 #:cm "wide")
+(hl-monitor-rule-add! "DP-1" #:reserved '(top 60))
+(hl-monitor-rule-add! "HDMI-A-1" #:disabled #t)
 ```
 
 String fields: `mode`, `position`, `scale`, `mirror`, `cm`, `icc`, `sdr_eotf`. Numeric fields: `transform` (0-7), `bitdepth` (8/10), `vrr` (-1..3), `supports_wide_color`, `supports_hdr`, `sdrbrightness`, `sdrsaturation`, `sdr_min_luminance`, `sdr_max_luminance`, `min_luminance`, `max_luminance`, `max_avg_luminance`. `reserved` takes a per-side plist (`'(top 60)`); `disabled` a boolean.
@@ -67,7 +67,7 @@ Selection: `(hl-monitor-from SELECTOR)`, `(hl-monitor-at X Y)`,
 | `(hl-monitor-refresh-rate m)` | float — Hz |
 | `(hl-monitor-mode m)` | string — the current mode string |
 | `(hl-monitor-enabled? m)` / `(hl-monitor-focused? m)` | bool |
-| `(hl-monitor-power? m)` / `(hl-monitor-power-set! m [on?])` | bool — DPMS state; optional boolean sets it (absent = toggle) |
+| `(hl-monitor-power? m)` / `(hl-monitor-power-set! m [#:on? BOOL])` | bool — DPMS state; optional boolean sets it (absent = toggle) |
 | `(hl-monitor-vrr? m)` | bool — is VRR currently active |
 | `(hl-monitor-10bit? m)` | bool |
 | `(hl-monitor-alive? m)` | bool |

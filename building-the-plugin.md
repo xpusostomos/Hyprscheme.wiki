@@ -45,10 +45,11 @@ The backend used to be Chez Scheme: `make` built `scheme-plugin.so`
 `hyprscheme-defun.scm`, and the Guile artifact coexisted with it. The
 Chez backend is now **deprecated** — it is frozen in the `chez/`
 subtree of the plugin repo (see its `README.md` there) and still
-builds with `cd chez && make`, but is no longer developed. On Guile,
-`defun` is an alias for plain `define` (a leading string literal in
-the body is the procedure's documentation) and the REPL's own
-introspection takes the place of describe-function.
+builds with `cd chez && make`, but is no longer developed. Function docstrings are plain Guile docstrings: a leading string
+literal in a `define` body becomes the procedure's documentation, and
+Guile's own introspection (the REPL's `,describe`,
+`procedure-documentation`) surfaces it — no defun machinery involved
+(that exists only in the frozen `chez/` tree).
 
 The `.scm` files are real source files (in the repo under
 `src/config/scheme/`), not embedded blobs: the plugin locates them next

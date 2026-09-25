@@ -63,7 +63,7 @@ You can set a keybind that will be active no matter the current submap with the 
 In Scheme:
 
 ```scheme
-(hl-bind-add! (hl-kbd "s-M") thunk 'submap-universal #t)
+(hl-bind-add! (hl-kbd "s-M") thunk #:submap-universal #t)
 ```
 
 ### Nesting
@@ -111,7 +111,7 @@ Chaining works with the optional third argument: `(hl-submap NAME THUNK NEXT)` â
 
 ```scheme
 (hl-submap "group" (lambda ()
-    (hl-bind-add! (hl-kbd "g") (lambda () (hl-window-group-set! #f)) 'description "Toggle group"))
+    (hl-bind-add! (hl-kbd "g") (lambda () (hl-window-group-set! #:on? #f)) #:description "Toggle group"))
   "reset") ; binds here return to the default submap after dispatch
 ```
 

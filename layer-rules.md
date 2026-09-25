@@ -6,8 +6,8 @@
 Layer rules are defined with `hl-layer-rule-add!` — matching by `'namespace`, with the effects from the table below:
 
 ```scheme
-(hl-layer-rule-add! "barblur" 'match '(namespace "waybar")
-  'blur #t)
+(hl-layer-rule-add! "barblur" #:match '(namespace "waybar")
+  #:blur #t)
 ```
 
 Like window rules, named layer rules return handles for runtime toggling.

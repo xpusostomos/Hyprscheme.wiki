@@ -3,10 +3,10 @@
 Per-device input configuration — write-only: fields are validated and stored against a device name, then applied to the live device.
 
 ```scheme
-(hl-device-add! "my-touchpad" 'natural_scroll #t 'sensitivity 0.6)
+(hl-device-add! "my-touchpad" #:natural_scroll #t #:sensitivity 0.6)
 ```
 
-`NAME` is the device name from `hyprctl devices` (spaces become dashes, as in the config file). The fields are a **plist** spread across the call — a quoted field name followed by its value, validated against the table below. A call to a device that isn't present is harmless; fields written to a matching device take effect immediately via an input-device refresh.
+`NAME` is the device name from `hyprctl devices` (spaces become dashes, as in the config file). The fields are keyword arguments — `#:field value` — validated against the table below. A call to a device that isn't present is harmless; fields written to a matching device take effect immediately via an input-device refresh.
 
 Unknown field names, wrong types (`'natural_scroll "yes"`), and out-of-range values (`'sensitivity 5`) are all rejected with an error naming the field. There is no per-field *unset* — re-adding a field with a new value replaces it, and clearing one entirely is not possible (matching the Lua API).
 
@@ -46,12 +46,12 @@ Unknown field names, wrong types (`'natural_scroll "yes"`), and out-of-range val
 
 ```scheme
 (hl-device-add! "my-touchpad"
-  'natural_scroll #t
-  'tap_to_click  #t
-  'sensitivity   0.6
-  'scroll_factor 0.5)
+  #:natural_scroll #t
+  #:tap_to_click  #t
+  #:sensitivity   0.6
+  #:scroll_factor 0.5)
 
-(hl-device-add! "my-keyboard" 'repeat_rate 40 'repeat_delay 300)
+(hl-device-add! "my-keyboard" #:repeat_rate 40 #:repeat_delay 300)
 ```
 
 ---

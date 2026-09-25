@@ -43,7 +43,7 @@ In Scheme:
 > In Scheme:
 
 ```scheme
-(hl-bind-add! (hl-kbd "s-P") (lambda () (hl-window-pseudo-set! #f)))
+(hl-bind-add! (hl-kbd "s-P") (lambda () (hl-window-pseudo-set! #:on? #f)))
 ```
 
 ## Layout Messages

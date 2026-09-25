@@ -14,7 +14,7 @@ Monitor `portname` (ID `ID`)
 Both `portname` and `description` can be used to select an output, with descriptions prefixed by `desc:`.
 
 > [!NOTE]
-In Scheme the rule's output is the first argument: `(hl-monitor-rule-add! "desc:ASUS VN248" '... )` — see [[monitors]].
+In Scheme the rule's output is the first argument: `(hl-monitor-rule-add! "desc:ASUS VN248" #:... )` — see [[monitors]].
 
 **Example**
 
