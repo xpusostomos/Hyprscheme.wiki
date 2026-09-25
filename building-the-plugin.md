@@ -39,7 +39,7 @@ make install    # PREFIX defaults to ~/.local
 ~/.local/lib/hyprscheme/scheme-plugin.so         the plugin
 ~/.local/lib/hyprscheme/hyprscheme-prelude.scm   the Scheme machinery, loaded at startup
 ~/.local/lib/hyprscheme/hyprscheme-bootstrap.scm (prelude = error plumbing; bootstrap = the API)
-~/.local/lib/hyprscheme/hyprscheme-defun.scm     function metadata (defun / describe-function)
+~/.local/lib/hyprscheme/hyprscheme-defun.scm     function metadata (defun / describe-function) — Chez only; on Guile defun is an alias for define and Guile's own introspection (,describe) applies
 ~/.local/lib/hyprscheme/petite.boot              Chez Scheme boot files
 ~/.local/lib/hyprscheme/scheme.boot              (must match the built kernel)
 ```
