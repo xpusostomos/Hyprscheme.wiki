@@ -40,7 +40,7 @@ The thunk in this snippet triggers the action itself: Scheme action functions ex
 
 | Function | Description |
 |---|---|
-| `(hl-exec! cmd . effects)` <br> *from lua `hl.dsp.exec_cmd` and `hl.dsp.exec_raw`* | Spawn `cmd` asynchronously through `/bin/sh -c` — never blocks the config. Optional rule EFFECTS as a plist build a one-shot window rule pinned to the spawned window by pid: `(hl-exec! "cmd" 'float #t 'workspace "games")`. With no effects the command may carry the legacy inline prefix `"[rules] cmd"`. Returns the new process's pid. |
+| `(hl-exec! cmd [#:effect value] …)` <br> *from lua `hl.dsp.exec_cmd` and `hl.dsp.exec_raw`* | Spawn `cmd` asynchronously through `/bin/sh -c` — never blocks the config. Keyword EFFECTS build a one-shot window rule pinned to the spawned window by pid — each keyword is one of the window-rule effects (see [[window-rules]] for the full list): `(hl-exec! "foot" #:float #t #:workspace "games")`. With no effects the command may carry the legacy inline prefix `"[rules] cmd"`. Returns the new process's pid. |
 | `(hl-focus-direction-set! dir)` <br> *from lua `hl.dsp.focus({ direction })`* | Move the focus in a direction. `dir` is `'left`, `'right`, `'up` or `'down`. |
 | `(hl-monitor-focus! mon)` <br> *from lua `hl.dsp.focus({ monitor })`* | Move the focus to a monitor. |
 | `(hl-workspace-focus! ws)` <br> *from lua `hl.dsp.focus({ workspace })`* | Move the focus to a workspace. |
@@ -175,7 +175,7 @@ A special workspace is what is called a "scratchpad" in some other places. It is
 The `exec_cmd` dispatcher supports adding rules. Please note some windows might work better, some worse. It records the PID of the spawned process and uses that. For example, if your process forks and then the fork opens a window, this will not work.
 
 > [!NOTE]
-> **Scheme:** `(hl-exec! "[float size 800 500] mygame")` — the classic inline exec-rules syntax, or the plist rule-object form `(hl-exec! "mygame" 'float #t)` (effects only; the spawned window is tagged by pid).
+> **Scheme:** `(hl-exec! "[float size 800 500] mygame")` — the classic inline exec-rules syntax, or the keyword form `(hl-exec! "mygame" #:float #t)` (effects only; the spawned window is tagged by pid).
 
 ## set_prop
 
