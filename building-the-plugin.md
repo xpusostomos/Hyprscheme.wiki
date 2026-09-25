@@ -1,31 +1,29 @@
 # Building the plugin
 
-Hyprscheme ships as a loadable plugin (`scheme-plugin.so`) that runs
-inside the compositor. This page covers what building it involves, where
-it installs, and why the plugin and the compositor have to be a matched
-pair.
+Hyprscheme ships as a loadable plugin (`scheme-plugin-guile.so`) that
+runs inside the compositor. This page covers what building it involves,
+where it installs, and why the plugin and the compositor have to be a
+matched pair.
 
 ## What gets built
 
-Three pieces, all built from source, in place:
+Two pieces, all built from source, in place:
 
 | Piece | Where | Notes |
 |---|---|---|
-| Chez Scheme | `../ChezScheme` (sibling of the plugin repo) | built as a **position-independent** kernel — the interpreter is statically linked *into* the plugin `.so` |
-| Hyprland | `../Hyprland` (sibling) | a **stock compositor build** (`cmake --build`); the plugin compiles against its headers |
-| The plugin | this repo | `scheme-plugin.so`, linked from the plugin's objects + the Chez kernel |
+| Hyprland | `../Hyprland` (sibling of the plugin repo) | a **stock compositor build** (`cmake --build`); the plugin compiles against its headers |
+| The plugin | this repo | `scheme-plugin-guile.so`, linked from the plugin's objects + the system Guile |
 
 ```sh
 git clone https://github.com/xpusostomos/Hyprscheme && cd Hyprscheme
-make                # builds Chez and Hyprland as needed, then the plugin
+make                # builds Hyprland as needed, then the plugin
 ```
 
 `make` is incremental after the first run: a Hyprland rebuild
 automatically relinks the plugin (the compositor binary is a make
-prerequisite). The Chez kernel is only rebuilt when you ask for it —
-it changes rarely. The gory details of the Chez PIC build live in
-`BUILDCHEZ.md` in the repository; in the common case `make` handles
-everything.
+prerequisite). The plugin needs the `guile-3.0` development headers.
+The interpreter is the system Guile, loaded at plugin startup — there
+is no static kernel to build.
 
 ## Where it installs
 
@@ -33,23 +31,24 @@ everything.
 make install    # PREFIX defaults to ~/.local
 ```
 
-`make install` puts the plugin next to its boot files:
+`make install` puts the plugin next to its machinery:
 
 ```
-~/.local/lib/hyprscheme/scheme-plugin.so         the plugin
+~/.local/lib/hyprscheme/scheme-plugin-guile.so   the plugin (Guile backend)
 ~/.local/lib/hyprscheme/hyprscheme-prelude.scm   the Scheme machinery, loaded at startup
 ~/.local/lib/hyprscheme/hyprscheme-bootstrap.scm (prelude = error plumbing; bootstrap = the API)
-~/.local/lib/hyprscheme/hyprscheme-defun.scm     function metadata (defun / describe-function) — Chez only; on Guile defun is an alias for define and Guile's own introspection (,describe) applies
-~/.local/lib/hyprscheme/petite.boot              Chez Scheme boot files
-~/.local/lib/hyprscheme/scheme.boot              (must match the built kernel)
+~/.local/lib/hyprscheme/hyprscheme-compat-guile.scm  the Guile compatibility layer
 ```
 
-There is an optional second backend: `make guile` builds
-`scheme-plugin-guile.so` (needs the `guile-3.0` dev headers) and a
-later `make install` places it next to the default — the two artifacts
-coexist, and your config points `hl.plugin.load` at whichever backend
-you want. The `.scm` machinery below is shared by both; the plugin
-metadata shows which backend a loaded plugin is.
+The backend used to be Chez Scheme: `make` built `scheme-plugin.so`
+(Chez), whose defun/describe-function machinery lived in
+`hyprscheme-defun.scm`, and the Guile artifact coexisted with it. The
+Chez backend is now **deprecated** — it is frozen in the `chez/`
+subtree of the plugin repo (see its `README.md` there) and still
+builds with `cd chez && make`, but is no longer developed. On Guile,
+`defun` is an alias for plain `define` (a leading string literal in
+the body is the procedure's documentation) and the REPL's own
+introspection takes the place of describe-function.
 
 The `.scm` files are real source files (in the repo under
 `src/config/scheme/`), not embedded blobs: the plugin locates them next
@@ -72,7 +71,7 @@ which installs the just-built compositor **as its own binary**:
 The plugin is loaded by the compositor from your `hyprland.lua` config:
 
 ```lua
-hl.plugin.load("/home/YOU/.local/lib/hyprscheme/scheme-plugin.so")
+hl.plugin.load("/home/YOU/.local/lib/hyprscheme/scheme-plugin-guile.so")
 ```
 
 ## Why you need your own Hyprland

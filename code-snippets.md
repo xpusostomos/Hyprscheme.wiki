@@ -281,7 +281,7 @@ In Scheme, the whole recipe translates:
 
 (let loop ((i 1))
   (when (<= i 10)
-    (let ((key (string (integer->char (+ (char->integer #\0) (mod i 10))))))
+    (let ((key (string (integer->char (+ (char->integer #\0) (modulo i 10))))))
       (hl-bind-add! (append '("SUPER" "SHIFT" "ALT") (list key))
         (lambda () (move-windows-current-workspace (number->string i) #t)))
       (hl-bind-add! (append '("SUPER" "CTRL" "ALT") (list key))

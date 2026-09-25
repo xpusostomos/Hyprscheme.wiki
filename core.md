@@ -52,10 +52,10 @@ Hyprland attempts, as much as it can, to make errors as non-destructive as possi
 - A callback that errors does not unregister anything else; a repeating timer stops itself if its callback errors.
 - Config (re)loads are atomic from the compositor's point of view: binds, timers and event handlers are cleared and re-registered from the file on each load.
 
-For fine-grained error handling inside your own code, use Chez's `guard`:
+For fine-grained error handling inside your own code, use `guard`:
 
 ```scheme
-(guard (ex (#t (printf "failed: ~a\n" ex)))
+(guard (ex (#t (format #t "failed: ~a~%" ex)))
   (risky-call))
 ```
 
