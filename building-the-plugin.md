@@ -36,10 +36,25 @@ make install    # PREFIX defaults to ~/.local
 `make install` puts the plugin next to its boot files:
 
 ```
-~/.local/lib/hyprscheme/scheme-plugin.so    the plugin
-~/.local/lib/hyprscheme/petite.boot         Chez Scheme boot files
-~/.local/lib/hyprscheme/scheme.boot         (must match the built kernel)
+~/.local/lib/hyprscheme/scheme-plugin.so         the plugin
+~/.local/lib/hyprscheme/hyprscheme-prelude.scm   the Scheme machinery, loaded at startup
+~/.local/lib/hyprscheme/hyprscheme-bootstrap.scm (prelude = error plumbing; bootstrap = the API)
+~/.local/lib/hyprscheme/hyprscheme-defun.scm     function metadata (defun / describe-function)
+~/.local/lib/hyprscheme/petite.boot              Chez Scheme boot files
+~/.local/lib/hyprscheme/scheme.boot              (must match the built kernel)
 ```
+
+There is an optional second backend: `make guile` builds
+`scheme-plugin-guile.so` (needs the `guile-3.0` dev headers) and a
+later `make install` places it next to the default — the two artifacts
+coexist, and your config points `hl.plugin.load` at whichever backend
+you want. The `.scm` machinery below is shared by both; the plugin
+metadata shows which backend a loaded plugin is.
+
+The `.scm` files are real source files (in the repo under
+`src/config/scheme/`), not embedded blobs: the plugin locates them next
+to the `.so` at startup. Editing one and running `make install` is
+enough — no plugin rebuild needed unless the C++ side changed.
 
 The compositor itself is a separate step:
 
