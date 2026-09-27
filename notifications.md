@@ -68,8 +68,8 @@ Handles follow the standard model — stale (dismissed or expired) handles read 
   ;; ...as the backup runs:
   (hl-notification-text-set! n "backup: 480/800 files")
   ;; done — read the true running time, then remove it
-  (hl-notify! (format "backup finished in ~as"
-    (exact (floor (/ (hl-notification-elapsed n) 1000)))) 3000 #:icon "ok")
+  (hl-notify! (format #f "backup finished in ~as"
+    (inexact->exact (floor (/ (hl-notification-elapsed n) 1000)))) 3000 #:icon "ok")
   (hl-notification-dismiss! n))
 ```
 

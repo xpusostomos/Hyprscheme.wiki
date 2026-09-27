@@ -2,7 +2,7 @@
 
 ## Scheme utilities
 
-Hyprscheme gives you the full Chez Scheme standard library plus the `hl-` API to script your desktop with custom functionality and more.
+Hyprscheme gives you the full Guile standard library plus the `hl-` API to script your desktop with custom functionality and more.
 
 **Example**
 
@@ -34,7 +34,7 @@ Windows are identified by **handles** returned from queries and events, not by s
 
 Key specification helpers: `(hl-kbd "C-M-a")` and `(hl-key "SUPER+SHIFT+Q")` convert emacs and lua key syntax to `hl-bind-add!`'s token list — see [[binds]].
 
-Selectors and queries are also available — `(hl-window-from SELECTOR)` resolves a window by selector (`"class:^foot$"`, `"title:foo"`, `"pid:123"`, `"address:0x..."`, `"floating"`, `"tiled"`, `"active"` — patterns are **anchored regexes**); `(hl-urgent-window)`, `(hl-last-window)`, `(hl-active-workspace)`, `(hl-last-workspace)`, `(hl-active-special-workspace)`, `(hl-active-monitor)`, `(hl-monitor-from SELECTOR)`, `(hl-monitor-at X Y)`, `(hl-monitor-at-cursor)`, `(hl-workspace-windows WORKSPACE)`, `(hl-windows-from SELECTOR)` (all matches as handles), `(hl-layers)`, `(hl-is-key-down "Return")`, `(hl-loaded-plugins)`, `(hl-version)`, `(hl-window-fullscreen-handler W)`. The deleted `hl-workspace-info`/`hl-monitor-info` are replaced by the workspace/monitor getters above.
+Selectors and queries are also available — `(hl-window-from SELECTOR)` resolves a window by selector (`"class:^foot$"`, `"title:foo"`, `"pid:123"`, `"address:0x..."`, `"floating"`, `"tiled"`, `"active"` — patterns are **anchored regexes**); `(hl-urgent-window)`, `(hl-last-window)`, `(hl-active-workspace)`, `(hl-last-workspace)`, `(hl-active-special-workspace)`, `(hl-active-monitor)`, `(hl-monitor-from SELECTOR)`, `(hl-monitor-at X Y)`, `(hl-monitor-at-cursor)`, `(hl-workspace-from SELECTOR)`, `(hl-monitor-selector M)`, `(hl-workspace-windows WORKSPACE)`, `(hl-windows-from SELECTOR)` (all matches as handles), `(hl-layers)`, `(hl-is-key-down "Return")`, `(hl-loaded-plugins)`, `(hl-version)`, `(hl-window-fullscreen-handler W)`. The deleted `hl-workspace-info`/`hl-monitor-info` are replaced by the workspace/monitor getters above.
 
 ### Dynamically changing a config option
 

@@ -33,8 +33,47 @@ The thunk in this snippet triggers the action itself: Scheme action functions ex
 | Param type | Description |
 |---|---|
 | window | If not set, defaults to "activewindow". Can be one of window selectors, or a handle |
+| workspace | A workspace **handle**, its **number**, or a workspace **selector string** (below) |
+| monitor | A monitor **handle**, its **number**, or a monitor **selector string** (below) |
 | action | The optional boolean on toggle-capable setters: no argument → toggle, `#t` → on, `#f` → off |
 | relative | If not set, defaults to "false". Can be: "false", "true" |
+
+### Workspace selectors
+
+A workspace is named by a handle, a number, or one of these strings:
+
+| Selector | Means |
+|---|---|
+| `"3"` | workspace number 3 |
+| `"name:web"` | the named workspace `web` |
+| `"special"` | the focused monitor's special workspace |
+| `"special:scratch"` | the special workspace named `scratch` |
+| `"+1"` / `"-1"` | the next / previous numbered workspace |
+| `"e+1"` | the next **empty** numbered workspace (`"e-1"` previous) |
+| `"emptym"` | an empty workspace on the **same monitor**; add `n` for the next one (`"emptymn"`) |
+| `"r+1"` / `"r-1"` | the next / previous workspace **to the right**; `"r~1"` counts from the start |
+| `"previous"` | the workspace focused before this one (add `_per_monitor` for this monitor's history) |
+| `"next"` | the next numbered workspace |
+| anything else | a named workspace |
+
+Focusing a workspace that does not exist yet **creates** it, which is what makes
+`(hl-workspace-focus! "e+1")` work on an empty desktop.
+
+### Monitor selectors
+
+A monitor is named by a handle, its id number, or one of these strings:
+
+| Selector | Means |
+|---|---|
+| `"DP-1"` | the monitor with that name |
+| `"desc:DELL"` | the first monitor whose description starts with `DELL` |
+| `"current"` | the focused monitor |
+| `"l"` / `"r"` / `"u"` / `"d"` | the monitor to the left / right / up / down |
+| `"+1"` / `"-1"` | the next / previous monitor in the list |
+| `"3"` | the monitor with id 3 |
+
+To *look one up* rather than act on it: `(hl-workspace-from SELECTOR)` and
+`(hl-monitor-from SELECTOR)` return a handle, or `#f`.
 
 ## General
 

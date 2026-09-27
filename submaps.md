@@ -16,8 +16,8 @@ For example, if you want to enter a “resize mode” that allows you to resize 
 (hl-submap "resize" (lambda ()
 
     ;; Set repeating binds for resizing the active window.
-    ;; (see the note below — the resize dispatcher does not exist in Scheme yet;
-    ;; those binds would use the 'repeat #t bind option)
+    ;; (see the note below — hl-window-size-set! with 'relative, and the
+    ;; #:repeat #t bind option)
 
     ;; Use ESCAPE to go back to the global submap
     (hl-bind-add! (hl-kbd "ESCAPE") (lambda () (hl-submap-exit!)))
@@ -28,14 +28,14 @@ For example, if you want to enter a “resize mode” that allows you to resize 
 ```
 
 > [!NOTE]
-> The resize binds use `(hl-window-resize W W H 'relative)`; hold-to-repeat uses the `'repeat #t` option:
+> The resize binds use `(hl-window-size-set! WINDOW WIDTH HEIGHT 'relative)` with `#f` for the active window; hold-to-repeat uses the `#:repeat #t` bind option:
 
 ```scheme
 (hl-submap "resize" (lambda ()
-    (hl-bind-add! (hl-kbd "left")  (lambda () (hl-window-resize #f -20 0 'relative)) 'repeat #t)
-    (hl-bind-add! (hl-kbd "right") (lambda () (hl-window-resize #f 20 0 'relative)) 'repeat #t)
-    (hl-bind-add! (hl-kbd "up")    (lambda () (hl-window-resize #f 0 -20 'relative)) 'repeat #t)
-    (hl-bind-add! (hl-kbd "down")  (lambda () (hl-window-resize #f 0 20 'relative)) 'repeat #t)
+    (hl-bind-add! (hl-kbd "left")  (lambda () (hl-window-size-set! #f -20 0 'relative)) #:repeat #t)
+    (hl-bind-add! (hl-kbd "right") (lambda () (hl-window-size-set! #f 20 0 'relative)) #:repeat #t)
+    (hl-bind-add! (hl-kbd "up")    (lambda () (hl-window-size-set! #f 0 -20 'relative)) #:repeat #t)
+    (hl-bind-add! (hl-kbd "down")  (lambda () (hl-window-size-set! #f 0 20 'relative)) #:repeat #t)
     ;; Use ESCAPE to go back to the global submap
     (hl-bind-add! (hl-kbd "ESCAPE") (lambda () (hl-submap-exit!)))))
 ```
@@ -63,7 +63,9 @@ You can set a keybind that will be active no matter the current submap with the 
 In Scheme:
 
 ```scheme
-(hl-bind-add! (hl-kbd "s-M") thunk #:submap-universal #t)
+(hl-bind-add! (hl-kbd "s-M")
+              (lambda () (hl-notify! "this bind works in every submap" 1500))
+              #:submap-universal #t)
 ```
 
 ### Nesting

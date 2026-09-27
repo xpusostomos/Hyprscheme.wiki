@@ -30,6 +30,11 @@ Actions: `(hl-workspace-focus! ws)`, `(hl-workspace-id-set! ws new-id)`,
 `(hl-workspace-name-set! ws name)`, `(hl-workspace-monitor-set! ws mon)`,
 `(hl-workspace-special-set! ws [#:on? BOOL])`, `(hl-workspace-rule-add! ws fields)`.
 
+In all of these, `ws` is a workspace **handle**, its **number**, or a workspace
+**selector string** (`"+1"`, `"e+1"`, `"previous"`, `"special:name"`, … — the full
+grammar is under **Dispatchers → Workspace selectors**). `(hl-workspace-from
+SELECTOR)` turns a selector into a handle when you want one.
+
 ## Syntax
 
 > [!NOTE]

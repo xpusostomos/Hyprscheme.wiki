@@ -35,10 +35,36 @@ make install    # PREFIX defaults to ~/.local
 
 ```
 ~/.local/lib/hyprscheme/scheme-plugin-guile.so   the plugin (Guile backend)
-~/.local/lib/hyprscheme/hyprscheme-prelude.scm   the Scheme machinery, loaded at startup
-~/.local/lib/hyprscheme/hyprscheme-bootstrap.scm (prelude = error plumbing; bootstrap = the API)
-~/.local/lib/hyprscheme/hyprscheme-compat-guile.scm  the Guile compatibility layer
+~/.local/lib/hyprscheme/hyprscheme.scm          (hyprscheme): the public API list
+~/.local/lib/hyprscheme/hyprscheme/            the modules it re-exports from
+    kernel.scm    (hyprscheme kernel)   the machinery and the C++ boundary
+    core.scm      (hyprscheme core)     shared plumbing (coercion, key specs, …)
+    window.scm monitor.scm workspace.scm group.scm layer.scm bind.scm
+    event.scm timer.scm rule.scm config.scm notification.scm gesture.scm
+    exec.scm query.scm                  one module per object family
+    extras.scm    (hyprscheme extras)   conveniences that compose several calls
 ```
+
+The machinery is a set of Guile **modules**, and the file paths are the
+module names — `(hyprscheme kernel)` resolves to `hyprscheme/kernel.scm`.
+`(hyprscheme)` is the public API: a curated list of the `hl-*` names meant
+for configs, which is also what the reference documentation is generated
+from. A config can `(use-modules (hyprscheme))` if it wants that list
+only; the environment it is actually evaluated in already has everything.
+
+A **family** module holds the raw API — thin wrappers over what the
+compositor can actually do — and imports only the kernel and core. The few
+operations that need several calls to compose (for example setting a
+special workspace on or off, when the compositor only offers a toggle) live
+in `(hyprscheme extras)`.
+
+All of it is re-read on **every config reload**, not just at startup: the
+plugin rebuilds the whole Scheme side fresh each time, so a definition or a
+setting from the previous config is unreachable afterwards. In a source
+tree that also means editing a machinery `.scm` and reloading picks the
+change up without restarting the compositor (a dev build reads its own tree
+before any installed copy); an installed setup needs `make install` first,
+as before.
 
 The backend used to be Chez Scheme: `make` built `scheme-plugin.so`
 (Chez), whose defun/describe-function machinery lived in

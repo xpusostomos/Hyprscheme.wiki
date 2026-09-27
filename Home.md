@@ -1,6 +1,6 @@
 # Hyprscheme
 
-Hyprscheme is [Hyprland](https://hypr.land) scripted with Chez Scheme: your
+Hyprscheme is [Hyprland](https://hypr.land) scripted with Guile Scheme: your
 keybinds, timers, layouts, events and window logic live in a Scheme config
 (`~/.config/hypr/hyprland.scm`) evaluated inside the compositor.
 

@@ -128,7 +128,7 @@ Handles are weak: a surface that maps out (or a stale record) reads `#f` from ev
 | `(hl-window-signal! w sig)` | POSIX signal to the owner |
 | `(hl-window-float-set! w [#:on? BOOL])` / `(hl-window-fullscreen-set! w [#:on? BOOL])` / `(hl-window-maximized-set! w [#:on? BOOL])` / `(hl-window-pseudo-set! w [#:on? BOOL])` / `(hl-window-pinned-set! w [#:on? BOOL])` | state setters — no argument toggles, `#t`/`#f` force |
 | `(hl-window-position-set! w x y [relative])` / `(hl-window-size-set! w w h [relative])` | move/resize |
-| `(hl-window-workspace-set! w ws)` / `(hl-window-monitor-set! w mon)` | move |
+| `(hl-window-workspace-set! w ws)` / `(hl-window-monitor-set! w mon)` | move — `ws`/`mon` may be a handle or a selector string (**Dispatchers → selectors**) |
 | `(hl-window-move-direction! w dir)` / `(hl-window-swap-direction! w dir)` | directional move/swap (`"l"`, `"r"`, `"u"`, `"d"`) |
 | `(hl-window-swap-next! w)` / `(hl-window-swap-with! a b)` | group-internal swaps |
 | `(hl-window-center! w)` / `(hl-window-cycle!)` / `(hl-window-zorder-set! w pos)` | center / cycle focus / z-order (`'top`, `'bottom`) |

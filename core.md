@@ -25,7 +25,7 @@ To get information (class, size, tags, etc.), use:
 
 ## Language style and syntax
 
-Hyprland uses Chez Scheme for its configuration file. It's an easy-to-use and performant Scheme implementation, used both as an interactive system and as an embeddable scripting engine.
+Hyprland uses Guile Scheme for its configuration file. Guile is the GNU project's Scheme implementation — a mature, widely-deployed interpreter that is equally at home as an interactive system and as an embeddable scripting engine.
 
 ### General Hyprland Scheme tips
 
@@ -48,7 +48,7 @@ Paths are resolved relative to the compositor's working directory, so prefer bui
 
 Hyprland attempts, as much as it can, to make errors as non-destructive as possible:
 
-- Errors in your config file or in a callback are caught by the plugin's guarded loader: they are written to the compositor log and shown as a notification — **they never take the compositor down**.
+- Errors in your config file or in a callback are caught by the plugin's guarded loader and written to the compositor log — **they never take the compositor down**.
 - A callback that errors does not unregister anything else; a repeating timer stops itself if its callback errors.
 - Config (re)loads are atomic from the compositor's point of view: binds, timers and event handlers are cleared and re-registered from the file on each load.
 
@@ -71,7 +71,7 @@ For fine-grained error handling inside your own code, use `guard`:
 
 #### Standard library
 
-The full Chez Scheme standard library is available — including file I/O, string handling and `system`. Your config can **execute arbitrary code on your machine**; make sure you trust your config source.
+The full Guile standard library is available — including file I/O, string handling and `system`. Your config can **execute arbitrary code on your machine**; make sure you trust your config source.
 
 #### Testing with REPL
 

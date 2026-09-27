@@ -157,13 +157,13 @@ For example:
 ;; Output all events as notifications, for testing
 (define (report phase args)
   (hl-notify!
-    (format "~a: type=~a time-ms=~a fingers=~a delta=~a scale=~a rotation=~a cancelled=~a"
+    (format #f "~a: type=~a time-ms=~a fingers=~a delta=~a scale=~a rotation=~a cancelled=~a"
             phase
             (hl-plist-get args 'type "")
             (hl-plist-get args 'time-ms 0)
-            (hl-plist-get args #:fingers 0)
+            (hl-plist-get args 'fingers 0)
             (hl-plist-get args 'delta '(0 . 0))
-            (hl-plist-get args #:scale #f)
+            (hl-plist-get args 'scale #f)
             (hl-plist-get args 'rotation #f)
             (hl-plist-get args 'cancelled #f))
     1000))

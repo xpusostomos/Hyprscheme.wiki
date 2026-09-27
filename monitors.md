@@ -52,7 +52,10 @@ For example, a fallback rule with `mode = "preferred"`, `position = "auto"` and 
 Every attribute of a monitor is read through an individual getter taking the
 monitor handle (`m`); a stale or dead handle returns `#f` from all of them.
 Selection: `(hl-monitor-from SELECTOR)`, `(hl-monitor-at X Y)`,
-`(hl-monitor-at-cursor)`.
+`(hl-monitor-at-cursor)`. Everywhere a monitor is taken — here and in the
+dispatchers — the argument is a handle, a monitor id, or a selector string
+(`"DP-1"`, `"desc:DELL"`, `"current"`, `"l"`/`"r"`/`"u"`/`"d"`, `"+1"`/`"-1"`);
+see **Dispatchers → Monitor selectors** for the full grammar.
 
 | Getter | Returns |
 |---|---|
@@ -82,6 +85,12 @@ Selection: `(hl-monitor-from SELECTOR)`, `(hl-monitor-at X Y)`,
 
 Actions: `(hl-monitor-focus! m)`, `(hl-monitor-swap! m1 m2)`,
 `(hl-monitor-workspace-special-set! m ws-or-#f)`, `(hl-monitor-rule-add! m fields)`.
+
+Here `m` is a monitor **handle**, its **id number**, or a monitor **selector
+string** (`"DP-1"`, `"desc:DELL"`, `"current"`, `"l"`/`"r"`/`"u"`/`"d"`,
+`"+1"`/`"-1"` — see **Dispatchers → Monitor selectors**). `(hl-monitor-from
+SELECTOR)` turns a selector into a handle; that is also how you pick a monitor
+from a name in a config.
 
 ## General
 
