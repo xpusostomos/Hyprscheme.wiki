@@ -51,10 +51,10 @@ Dispatcher `hl.dsp.layout(string)` params:
 Parameters for the commands are separated by a single space.
 
 > [!NOTE]
-> In Scheme, a layout message is sent with `(hl-layout-msg MSG)`:
+> In Scheme, a layout message is sent with `(hl-layout-msg! MSG)`:
 
 ```scheme
-(hl-bind-add! (hl-kbd "s-J") (lambda () (hl-layout-msg "cyclenext")))
+(hl-bind-add! (hl-make-bind (hl-kbd "s-J") (lambda () (hl-layout-msg! "cyclenext"))))
 ```
 
 Note that `swapwithmaster master` behaves like xmonads promote feature.

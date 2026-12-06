@@ -8,18 +8,18 @@
 
 ## Basics
 
-`hl-bind-add!` always takes a **list of key tokens** as its first argument — the modifiers first, then the key — and a thunk as its second:
+`hl-make-bind` takes a **list of key tokens** — the modifiers first, then the key — and a thunk, plus every option that is intrinsic to the binding (see [[bind-flags]]). `hl-bind-add!` then registers the bind object it returns, and takes only **placement** (`#:submap` and `#:submap-reset`, covered in [[submaps]]):
 
 ```scheme
-(hl-bind-add! '(MOD ... KEY) THUNK [OPTIONS...])
+(hl-bind-add! (hl-make-bind '(MOD ... KEY) THUNK [OPTIONS...]))
 ```
 
 Build the token list with a helper, or write it out literally:
 
 ```scheme
-(hl-bind-add! (hl-kbd "s-S-Q") (lambda () (hl-exec! "firefox")))            ; emacs syntax
-(hl-bind-add! (hl-key "SUPER+SHIFT+Q") (lambda () (hl-exec! "firefox"))) ; lua syntax
-(hl-bind-add! '("SUPER" "SHIFT" "Q") (lambda () (hl-exec! "firefox")))   ; the raw list
+(hl-bind-add! (hl-make-bind (hl-kbd "s-S-Q") (lambda () (hl-exec! "firefox"))))            ; emacs syntax
+(hl-bind-add! (hl-make-bind (hl-key "SUPER+SHIFT+Q") (lambda () (hl-exec! "firefox")))) ; lua syntax
+(hl-bind-add! (hl-make-bind '("SUPER" "SHIFT" "Q") (lambda () (hl-exec! "firefox"))))   ; the raw list
 ```
 
 The tokens are key-name strings exactly as Hyprland spells them — `"SUPER"`, `"ALT"`, `"Q"`, `"RETURN"`, `"code:28"`, `"mouse:272"` — with the **last token as the key** and the rest as modifiers. `THUNK` is a zero-argument lambda that runs when the bind fires. Options are covered on the [[bind-flags]] page.
@@ -36,23 +36,24 @@ There is no two-string shorthand: the parser interprets nothing, and modifiers l
         (if (char=? (string-ref s i) #\space)
           (loop (+ i 1) (+ i 1) (cons (substring s start i) acc))
           (loop (+ i 1) start acc)))))
-  (apply hl-bind-add! (append (if (string=? mods "") '() (words mods)) (list key))
-    thunk opts))
+  (hl-bind-add! (apply hl-make-bind
+                       (append (if (string=? mods "") '() (words mods)) (list key))
+                       thunk opts)))
 ```
 
 **Examples**
 
 ```scheme
 ;; bind to an anonymous function with logic inside
-(hl-bind-add! (hl-kbd "s-S-x") (lambda ()
+(hl-bind-add! (hl-make-bind (hl-kbd "s-S-x") (lambda ()
     ;; more logic...
     (let ((w (hl-active-window)))
-      (when w (hl-window-float-set! w)))))
+      (when w (hl-window-float-set! w))))))
 ```
 
 ## Key specification helpers
 
-Two functions convert key specification strings into the token **list** `hl-bind-add!` expects:
+Two functions convert key specification strings into the token **list** `hl-make-bind` expects:
 
 ### hl-kbd — emacs syntax
 
@@ -87,7 +88,7 @@ Both return a **list of key tokens** — the last element is the key, the rest a
 (hl-key "Q")                 ; → ("Q")
 ```
 
-Both return the token **list** `hl-bind-add!` expects — pass it directly.
+Both return the token **list** `hl-make-bind` expects — pass it directly.
 
 ## Uncommon syms / binding with a keycode
 
@@ -96,7 +97,7 @@ See the xkbcommon-keysyms.h header for all the keysyms. The name you should use 
 To bind a keycode, use the `code:` prefix before the key. For example:
 
 ```scheme
-(hl-bind-add! (hl-kbd "s-code:28") (lambda () (hl-exec! "amongus")))
+(hl-bind-add! (hl-make-bind (hl-kbd "s-code:28") (lambda () (hl-exec! "amongus"))))
 ```
 
 will bind `SUPER + T`, since `T` is keycode 28.
@@ -109,11 +110,11 @@ To bind only a modkey, use the appropriate keysym name as the key, with no modif
 
 ```scheme
 ;; bind `amongus` to left alt
-(hl-bind-add! (hl-kbd "Alt_L") (lambda () (hl-exec! "amongus")))
+(hl-bind-add! (hl-make-bind (hl-kbd "Alt_L") (lambda () (hl-exec! "amongus"))))
 
 ;; bind left super with left alt to open kitty
 ;; (Super_L is a key name, not an emacs modifier — write the list literally)
-(hl-bind-add! '("Super_L" "Alt_L") (lambda () (hl-exec! "kitty")))
+(hl-bind-add! (hl-make-bind '("Super_L" "Alt_L") (lambda () (hl-exec! "kitty"))))
 ```
 
 ## Multiple binds to one key
@@ -125,10 +126,10 @@ You can trigger multiple actions with the same keybind by putting them all in th
 
 ```scheme
 ;; notify and float the focused window with one press
-(hl-bind-add! (hl-kbd "s-Tab") (lambda ()
+(hl-bind-add! (hl-make-bind (hl-kbd "s-Tab") (lambda ()
     (let ((w (hl-active-window)))
       (when w (hl-window-float-set! w)))
-    (hl-exec! "notify-send 'toggled'")))
+    (hl-exec! "notify-send 'toggled'"))))
 ```
 
 > [!NOTE]
@@ -136,10 +137,10 @@ You can trigger multiple actions with the same keybind by putting them all in th
 
 ```scheme
 ;; To switch between windows in a floating workspace:
-(hl-bind-add! (hl-kbd "s-Tab") (lambda ()
+(hl-bind-add! (hl-make-bind (hl-kbd "s-Tab") (lambda ()
     ;; Change focus to another window, bring it to the top
-    (hl-window-cycle)
-    (hl-window-zorder-set! #f 'top)))
+    (hl-window-cycle!)
+    (hl-window-zorder-set! #f 'top))))
 ```
 
 ## Unbind
@@ -148,7 +149,7 @@ You can trigger multiple actions with the same keybind by putting them all in th
 
 ```scheme
 ;; assign the bind to a variable
-(define move-left (hl-bind-add! (hl-kbd "s-l") (lambda () (hl-exec! "notify-send 'left'"))))
+(define move-left (hl-bind-add! (hl-make-bind (hl-kbd "s-l") (lambda () (hl-exec! "notify-send 'left'")))))
 
 ;; unbind exactly this bind
 (hl-unbind! move-left)
@@ -194,21 +195,21 @@ Code outside the thunk runs once, when the config loads; code inside the thunk r
 ;; the condition is evaluated ONCE, when the config loads:
 (let ((foot-focused? (and (hl-active-window)
         (equal? (hl-window-class (hl-active-window)) "foot"))))
-  (hl-bind-add! (hl-kbd "s-l") (lambda ()
+  (hl-bind-add! (hl-make-bind (hl-kbd "s-l") (lambda ()
       (if foot-focused?
         (hl-exec! "notify-send 'foot was focused at load time'")
-        (hl-exec! "foot")))))
+        (hl-exec! "foot"))))))
 ```
 
 To make the decision on each keypress instead, put the logic inside the thunk:
 
 ```scheme
-(hl-bind-add! (hl-kbd "s-l") (lambda ()
+(hl-bind-add! (hl-make-bind (hl-kbd "s-l") (lambda ()
     (let ((foot-focused? (and (hl-active-window)
             (equal? (hl-window-class (hl-active-window)) "foot"))))
       (if foot-focused?
         (hl-exec! "notify-send 'foot is focused'")
-        (hl-exec! "foot")))))
+        (hl-exec! "foot"))))))
 ```
 
 This is the same distinction the Lua docs draw between a dispatcher evaluated at bind time and a function evaluated at dispatch time — in Scheme the thunk boundary makes it explicit.
@@ -229,10 +230,10 @@ With the `#:auto-consuming` bind option ([[bind-flags]]), a binding decides whet
 
 ```scheme
 ;; press-and-let-through: only claim the key when we actually did something
-(hl-bind-add! (hl-kbd "s-x") (lambda () #f) #:auto-consuming #t)
+(hl-bind-add! (hl-make-bind (hl-kbd "s-x") (lambda () #f) #:auto-consuming #t))
 
 ;; claim the key but still let the window see it
-(hl-bind-add! (hl-kbd "s-x") (lambda () '(pass-event #t)) #:auto-consuming #t)
+(hl-bind-add! (hl-make-bind (hl-kbd "s-x") (lambda () '(pass-event #t)) #:auto-consuming #t))
 ```
 
 A thunk that errors is treated as declined too.

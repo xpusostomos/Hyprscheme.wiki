@@ -28,7 +28,8 @@ For stable identity across handles, `(hl-window-address w)` returns the window's
 | `(hl-window-tearing-hint? w)` | bool — window hints it wants tearing |
 | `(hl-window-inhibiting-idle? w)` | bool — the window holds an idle inhibitor |
 | `(hl-window-x11? w)` | bool — Xwayland window |
-| `(hl-window-fullscreen-mode w)` | int — 0 none / 1 maximized / 2 fullscreen |
+| `(hl-window-fullscreen w)` | symbol — `'none`, `'maximized` or `'fullscreen` |
+| `(hl-window-fullscreen-client w)` | symbol — the mode the app has been told (usually the same) |
 | `(hl-window-maximized? w)` | bool |
 | `(hl-window-pseudo? w)` | bool — pseudotiled |
 | `(hl-window-group? w)` | bool — in a group |
@@ -72,7 +73,7 @@ Several windows can share one tiled slot as a **group** (tabbed together). Group
 | `(hl-group-size g)` <br> *from lua `group.size`* | int — how many |
 | `(hl-group-current g)` <br> *from lua `group.current`* | the focused member as a window handle, or `#f` |
 | `(hl-group-current-index g)` <br> *from lua `group.current_index`* | int — its position, 1-based |
-| `(hl-group-locked? g)` <br> *from lua `group.locked`* | bool |
+| `(hl-group-lock? g)` <br> *from lua `group.locked`* | bool |
 | `(hl-group-denied? g)` <br> *from lua `group.denied`* | bool |
 | `(hl-group-add! g window [index])` <br> *from lua `group:add(window, [index])`* | `#t`, or error (group denied / window cannot be grouped) |
 | `(hl-group-remove! g window)` | *`group:remove(window)`* | `#t`, or error (window not a member) |
@@ -126,19 +127,19 @@ Handles are weak: a surface that maps out (or a stale record) reads `#f` from ev
 |---|---|
 | `(hl-window-focus! w)` / `(hl-window-close! w)` / `(hl-window-kill! w)` | focus / graceful close / SIGKILL |
 | `(hl-window-signal! w sig)` | POSIX signal to the owner |
-| `(hl-window-float-set! w [#:on? BOOL])` / `(hl-window-fullscreen-set! w [#:on? BOOL])` / `(hl-window-maximized-set! w [#:on? BOOL])` / `(hl-window-pseudo-set! w [#:on? BOOL])` / `(hl-window-pinned-set! w [#:on? BOOL])` | state setters — no argument toggles, `#t`/`#f` force |
-| `(hl-window-position-set! w x y [relative])` / `(hl-window-size-set! w w h [relative])` | move/resize |
+| `(hl-window-float-set! w [#:on? BOOL])` / `(hl-window-fullscreen-set! w [#:mode 'fullscreen] [#:action 'toggle])` / `(hl-window-pseudo-set! w [#:on? BOOL])` / `(hl-window-pinned-set! w [#:on? BOOL])` | state setters — no argument toggles, `#t`/`#f` force. Fullscreen `#:mode` is `'fullscreen` (default) or `'maximized`; `#:action` is `'toggle` (default), `'set` or `'unset` |
+| `(hl-window-position-set! w x y [#:relative BOOL])` / `(hl-window-size-set! w w h [#:relative BOOL])` | move/resize; `#:relative #t` treats the numbers as deltas |
 | `(hl-window-workspace-set! w ws)` / `(hl-window-monitor-set! w mon)` | move — `ws`/`mon` may be a handle or a selector string (**Dispatchers → selectors**) |
-| `(hl-window-move-direction! w dir)` / `(hl-window-swap-direction! w dir)` | directional move/swap (`"l"`, `"r"`, `"u"`, `"d"`) |
+| `(hl-window-move! w [#:direction 'left])` / `(hl-window-swap! w [#:direction 'left])` | directional move/swap (`'left`, `'right`, `'up`, `'down`) |
 | `(hl-window-swap-next! w)` / `(hl-window-swap-with! a b)` | group-internal swaps |
 | `(hl-window-center! w)` / `(hl-window-cycle!)` / `(hl-window-zorder-set! w pos)` | center / cycle focus / z-order (`'top`, `'bottom`) |
 | `(hl-window-tag-add! w "tag")` / `(hl-window-tags-clear! w)` | static tags |
 | `(hl-window-prop-set! w 'prop "value")` | set a dynamic effect on a live window |
-| `(hl-window-group-set! w [#:on? BOOL])` / `(hl-window-group-move-in! w dir)` / … | groups — see the Groups section above |
-| `(hl-window-send-shortcut! mods key [w])` / `(hl-window-send-key-state! mods key state [w])` / `(hl-window-pass-shortcut! [w])` | send keys / pass through — `mods` is a list of modifier tokens, e.g. `(hl-key "SUPER")` |
+| `(hl-window-group-set! w [#:on? BOOL])` / `(hl-window-move-into-group! w [#:direction 'left])` / … | groups — see the Groups section above |
+| `(hl-window-send-shortcut! [w] [#:keys CHORD])` / `(hl-window-send-key-state! [w] [#:keys CHORD] [#:state 'down])` / `(hl-window-pass-shortcut! [w])` | send keys / pass through — CHORD is one token list, e.g. `(hl-key "SUPER+F4")` |
 | `(hl-window-swallow-toggle! w)` | toggle swallowing |
 
-`dir` in the move/swap functions is a string (`"l"`, `"r"`, `"u"`, `"d"`); `relative` is `'relative` or omitted for absolute.
+`direction` in the move/swap functions is a symbol (`'left`, `'right`, `'up`, `'down`); pass `#:relative #t` for relative coordinates and omit it for absolute.
 
 ---
 

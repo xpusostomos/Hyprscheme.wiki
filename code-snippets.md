@@ -12,13 +12,13 @@ Code snippets provided on this page may prove useful as inspiration or straight-
     (let ((layout (hl-workspace-tiled-layout (hl-active-workspace))))
       (let ((msg (and layout (cdr (or (assq (string->symbol layout) table)
                   (assq 'other table))))))
-        (when msg (hl-layout-msg msg))))))
+        (when msg (hl-layout-msg! msg))))))
 
-(hl-bind-add! (hl-kbd "s-A") (layout-bind
+(hl-bind-add! (hl-make-bind (hl-kbd "s-A") (layout-bind
     '((scrolling . "swapcol l")
       (dwindle   . "swapsplit")
       (monocle   . "cycleprev")
-      (other     . "cycleprev"))))
+      (other     . "cycleprev")))))
 ```
 
 ### Minimize windows using special workspaces
@@ -26,18 +26,19 @@ Code snippets provided on this page may prove useful as inspiration or straight-
 This approach uses special workspaces to mimic the “minimize window” function, by using a single keybind to toggle the minimized state. Note that one keybind can only handle one window.
 
 ```scheme
-(hl-bind-add! (hl-kbd "s-X") (lambda ()
+(hl-bind-add! (hl-make-bind (hl-kbd "s-X") (lambda ()
     (if (not (null? (hl-workspace-windows "special:minimized")))
       ;; restore: move tagged windows back, clear the tag
       (let loop ((wins (filter (lambda (w) (hl-window-alive? w)) (hl-workspace-windows "special:minimized"))))
         (unless (null? wins)
+          (hl-window-tags-clear! (car wins))
           (hl-window-workspace-set! (car wins) (hl-active-workspace))
           (loop (cdr wins))))
       ;; minimize: tag the focused window, park it in the special workspace
       (let ((w (hl-active-window)))
         (when w
           (hl-window-tag-add! w "minimized")
-          (hl-window-workspace-set! w "special:minimized"))))))
+          (hl-window-workspace-set! w "special:minimized")))))))
 ```
 
 One keybind handles one window at a time.
@@ -123,7 +124,7 @@ You can make your configs conditional by checking the Hyprland version, e.g.:
 Easily toggling animations and other effects with a bind could be useful for temporarily having less distractions, or for saving battery on a laptop:
 
 ```scheme
-(hl-bind-add! (hl-kbd "s-F1") (lambda ()
+(hl-bind-add! (hl-make-bind (hl-kbd "s-F1") (lambda ()
     (if (equal? (hl-config-get "animations:enabled") #f)
       (hl-exec! "hyprctl reload")   ; game mode off — restore defaults
       (begin
@@ -133,7 +134,7 @@ Easily toggling animations and other effects with a bind could be useful for tem
         (hl-config-add! "animations:enabled" #f)
         (hl-config-add! "decoration:shadow:enabled" #f)
         (hl-config-add! "decoration:blur:enabled" #f)
-        (hl-config-add! "decoration:rounding" 0)))))
+        (hl-config-add! "decoration:rounding" 0))))))
 ```
 
 ### Per workspace layouts
@@ -150,7 +151,7 @@ You can use workspace rules to set per-workspace layouts:
 To change the layout of the current workspace, you can use this bind:
 
 ```scheme
-(hl-bind-add! (hl-kbd "s-tab") (lambda ()
+(hl-bind-add! (hl-make-bind (hl-kbd "s-tab") (lambda ()
   (let* ((layouts '("scrolling" "dwindle" "master" "monocle"))
       (current (hl-active-workspace))
       (now (and current (hl-workspace-tiled-layout current))))
@@ -160,7 +161,7 @@ To change the layout of the current workspace, you can use this bind:
         ((equal? (car rest) now)
           (hl-workspace-rule-add! current
             #:layout (if (null? (cdr rest)) (car layouts) (cadr rest))))
-        (else (loop (cdr rest) (car rest))))))))
+        (else (loop (cdr rest) (car rest)))))))))
 ```
 
 ### Windows Magnifier-like cursor zoom
@@ -168,15 +169,18 @@ To change the layout of the current workspace, you can use this bind:
 These binds adjust the zoom factor, which zooms into your entire screen and moves to keep the cursor in view. This acts similarly to Windows Magnifier, in its full-screen mode.
 
 ```scheme
-(hl-bind-add! (hl-kbd "s-PLUS") (lambda ()
+(define zoom-toggle-factor 1.5)
+
+(hl-bind-add! (hl-make-bind (hl-kbd "s-PLUS") (lambda ()
     (let ((current (or (hl-config-get "cursor:zoom_factor") 1)))
-      (when (< current 3) (hl-config-add! "cursor:zoom_factor" (+ current 0.25))))))
-(hl-bind-add! (hl-kbd "s-MINUS") (lambda ()
+      (when (< current 3) (hl-config-add! "cursor:zoom_factor" (+ current 0.25)))))))
+(hl-bind-add! (hl-make-bind (hl-kbd "s-MINUS") (lambda ()
     (let ((current (or (hl-config-get "cursor:zoom_factor") 1)))
-      (when (> current 1) (hl-config-add! "cursor:zoom_factor" (- current 0.25))))))
-(hl-bind-add! (hl-kbd "s-EQUAL") (lambda ()
+      (when (> current 1) (hl-config-add! "cursor:zoom_factor" (- current 0.25)))))))
+;; s-z toggles between normal size and the toggle factor
+(hl-bind-add! (hl-make-bind (hl-kbd "s-z") (lambda ()
     (let ((current (or (hl-config-get "cursor:zoom_factor") 1)))
-      (hl-config-add! "cursor:zoom_factor" (if (>= current 1.25) 1 1.5)))))
+      (hl-config-add! "cursor:zoom_factor" (if (>= current 1.25) 1 zoom-toggle-factor))))))
 ```
 
 ### Move focus between tiled and floating windows
@@ -184,11 +188,11 @@ These binds adjust the zoom factor, which zooms into your entire screen and move
 This functions similarly to the i3 `focus mode_toggle` bind.
 
 ```scheme
-(hl-bind-add! (hl-kbd "s-space") (lambda ()
+(hl-bind-add! (hl-make-bind (hl-kbd "s-space") (lambda ()
     (if (and (hl-active-window) (hl-window-floating? (hl-active-window)))
-      (hl-window-cycle! 'tiled)
-      (hl-window-cycle! 'floating)))
-  #:description "Switch focus between tiled and floating windows")
+      (hl-window-cycle! #:tiled #t)
+      (hl-window-cycle! #:floating #t)))
+  #:description "Switch focus between tiled and floating windows"))
 ```
 
 ## Vim-like keymaps
@@ -200,43 +204,46 @@ Here’s an example of managing window groups this way:
 In Scheme, the whole recipe translates:
 
 ```scheme
-(hl-bind-add! (hl-kbd "s-G") (lambda () (hl-submap-activate! "group_management"))
-  #:description "Enter a group management submap")
+(hl-bind-add! (hl-make-bind (hl-kbd "s-G") (lambda () (hl-submap-activate! "group_management"))
+                            #:description "Enter a group management submap"))
 
-;; each action bind runs its action, then returns to the global submap
-(hl-submap "group_management"
-  (lambda ()
-    (define (map-g key thunk description)
-      (hl-bind-add! (list key) (lambda () (thunk) (hl-submap-exit!)) #:description description))
+;; Each action bind carries #:submap, which is what creates the submap: a
+;; submap is only a name stamped on the binds that live in it. This helper
+;; also returns to the global map after the action.
+(define (map-g key thunk description)
+  (hl-bind-add! (hl-make-bind (hl-kbd key) (lambda () (thunk) (hl-submap-exit!))
+                              #:description description)
+                #:submap "group_management"))
 
-    (map-g "g" (lambda () (hl-window-group-set! #:on? #f)) "Toggle window group")
+(map-g "g" (lambda () (hl-window-group-set! #f)) "Toggle window group")
 
-    (map-g "h" (lambda () (hl-window-into-group #f "l")) "Move window into a group on the left")
-    (map-g "j" (lambda () (hl-window-into-group #f "d")) "Move window into a group on the bottom")
-    (map-g "k" (lambda () (hl-window-into-group #f "u")) "Move window into a group on the top")
-    (map-g "l" (lambda () (hl-window-into-group #f "r")) "Move window into a group on the right")
+(map-g "h" (lambda () (hl-window-move-into-group! #f #:direction 'left)) "Move window into a group on the left")
+(map-g "j" (lambda () (hl-window-move-into-group! #f #:direction 'down)) "Move window into a group on the bottom")
+(map-g "k" (lambda () (hl-window-move-into-group! #f #:direction 'up)) "Move window into a group on the top")
+(map-g "l" (lambda () (hl-window-move-into-group! #f #:direction 'right)) "Move window into a group on the right")
 
-    (map-g "e" (lambda () (hl-window-out-of-group #f "l")) "Move window out of group")
+(map-g "e" (lambda () (hl-window-move-out-of-group! #f #:direction 'left)) "Move window out of group")
 
-    (map-g "n" (lambda () (hl-group-cycle #f)) "Next window in group")
-    (map-g "p" (lambda () (hl-group-cycle #f 'prev)) "Previous window in group")
+(map-g "n" (lambda () (hl-group-cycle! #f)) "Next window in group")
+(map-g "p" (lambda () (hl-group-cycle! #f #:prev #t)) "Previous window in group")
 
-    (map-g "f" (lambda () (hl-group-move-window #f)) "Move window forward in the group order")
-    (map-g "b" (lambda () (hl-group-move-window #f 'prev)) "Move window backward in the group order")
+(map-g "f" (lambda () (hl-group-window-move-next! #f)) "Move window forward in the group order")
+(map-g "b" (lambda () (hl-group-window-move-next! #f #:prev #t)) "Move window backward in the group order")
 
-    (map-g "t" (lambda () (hl-window-group-lock-set!)) "Toggle group lock")
+(map-g "t" (lambda () (hl-window-group-lock-set! #f)) "Toggle group lock")
 
-    ;; focus group member 1-9, 0
-    (let loop ((i 1))
-      (when (<= i 10)
-        (let ((idx i))
-          (map-g (number->string (modulo i 10))
-            (lambda () (hl-group-index #f idx))
-            (string-append "Focus window " (number->string idx) " in a group")))
-        (loop (+ i 1))))
+;; focus group member 1-9, 0
+(let loop ((i 1))
+  (when (<= i 10)
+    (let ((idx i))
+      (map-g (number->string (modulo i 10))
+        (lambda () (hl-group-window-active! #f idx))
+        (string-append "Focus window " (number->string idx) " in a group")))
+    (loop (+ i 1))))
 
-    (hl-bind-add! (hl-kbd "ESCAPE") (lambda () (hl-submap-exit!))
-      #:description "Quit submap")))
+(hl-bind-add! (hl-make-bind (hl-kbd "ESCAPE") (lambda () (hl-submap-exit!))
+                            #:description "Quit submap")
+              #:submap "group_management")
 ```
 
 ### Close All Windows At Once
@@ -256,8 +263,8 @@ In Scheme, the whole recipe translates:
               (hl-window-close! w)))
           (hl-windows))))))
 
-(hl-bind-add! (hl-kbd "s-BackSpace") close-all-windows-current-workspace)
-(hl-bind-add! (hl-kbd "s-Delete") close-all-windows)
+(hl-bind-add! (hl-make-bind (hl-kbd "s-BackSpace") close-all-windows-current-workspace))
+(hl-bind-add! (hl-make-bind (hl-kbd "s-Delete") close-all-windows))
 ```
 
 ### Move All Windows In Current Workspace To Another
@@ -282,10 +289,10 @@ In Scheme, the whole recipe translates:
 (let loop ((i 1))
   (when (<= i 10)
     (let ((key (string (integer->char (+ (char->integer #\0) (modulo i 10))))))
-      (hl-bind-add! (append '("SUPER" "SHIFT" "ALT") (list key))
-        (lambda () (move-windows-current-workspace (number->string i) #t)))
-      (hl-bind-add! (append '("SUPER" "CTRL" "ALT") (list key))
-        (lambda () (move-windows-current-workspace (number->string i) #f))))
+      (hl-bind-add! (hl-make-bind (append '("SUPER" "SHIFT" "ALT") (list key))
+        (lambda () (move-windows-current-workspace (number->string i) #t))))
+      (hl-bind-add! (hl-make-bind (append '("SUPER" "CTRL" "ALT") (list key))
+        (lambda () (move-windows-current-workspace (number->string i) #f)))))
     (loop (+ i 1))))
 ```
 

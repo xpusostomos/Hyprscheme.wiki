@@ -10,11 +10,11 @@ With the `hl-*-notification-add!` family of functions, you can define callbacks 
         (hl-window-class w) "'"))))
 ```
 
-Or, working with an event that passes a name:
+Or, working with an event that passes a workspace handle:
 
 ```scheme
-(hl-workspace-active-notification-add! (lambda (name)
-    (hl-exec! (string-append "notify-send 'Workspace: " name "'"))))
+(hl-workspace-active-notification-add! (lambda (ws)
+    (hl-exec! (string-append "notify-send 'Workspace: " (hl-workspace-name ws) "'"))))
 ```
 
 Handlers are registered during config load and re-registered on each reload.
@@ -50,8 +50,9 @@ Each function returns an **`hl-event` record** — the subscription handle. Two 
 | `(hl-window-bell-notification-add! FN)` <br> *from lua `hl.on("window.bell")`* | a window rings the system bell | Window |
 | `(hl-window-update-rules-notification-add! FN)` <br> *from lua `hl.on("window.update_rules")`* | a window's rules are re-evaluated | Window |
 | `(hl-window-destroy-notification-add! FN)` <br> *from lua `hl.on("window.destroy")`* | a window is removed from the compositor (for windows with a close animation: after it completes) | — |
-| `(hl-workspace-active-notification-add! FN)` <br> *from lua `hl.on("workspace.active")`* | the active workspace on a monitor changes (not on initial activation) | String: workspace name |
-| `(hl-workspace-created-notification-add! FN)` <br> *from lua `hl.on("workspace.created")`* | a workspace is created | Workspace |
+| `(hl-workspace-active-notification-add! FN)` <br> *from lua `hl.on("workspace.active")`* | the active workspace on a monitor changes (not on initial activation) | Workspace |
+| `(hl-workspace-created-notification-add! FN)` <br> *from lua `hl.on("workspace.created")`* | a workspace is created and set up (its rules are applied and it is ready to be focused) | Workspace |
+| `(hl-workspace-created-early-notification-add! FN)` <br> *from lua `hl.on("workspace.created_early")`* | a workspace is created, before its setup and focusing run | Workspace |
 | `(hl-workspace-removed-notification-add! FN)` <br> *from lua `hl.on("workspace.removed")`* | a workspace is removed | Workspace (born dead) |
 | `(hl-workspace-special-active-notification-add! FN)` <br> *from lua `hl.on("workspace.special_active")`* | the special workspace open on a monitor changes | Workspace (or `#f`), Monitor |
 | `(hl-workspace-move-to-monitor-notification-add! FN)` <br> *from lua `hl.on("workspace.move_to_monitor")`* | a workspace moves to a different monitor | Workspace, Monitor |

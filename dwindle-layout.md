@@ -43,7 +43,7 @@ In Scheme:
 > In Scheme:
 
 ```scheme
-(hl-bind-add! (hl-kbd "s-P") (lambda () (hl-window-pseudo-set! #:on? #f)))
+(hl-bind-add! (hl-make-bind (hl-kbd "s-P") (lambda () (hl-window-pseudo-set! #:on? #f))))
 ```
 
 ## Layout Messages
@@ -54,7 +54,7 @@ Dispatcher `hl.dsp.layout(msg)` params:
 > In Scheme:
 
 ```scheme
-(hl-bind-add! (hl-kbd "s-A") (lambda () (hl-layout-msg "togglesplit")))
+(hl-bind-add! (hl-make-bind (hl-kbd "s-A") (lambda () (hl-layout-msg! "togglesplit"))))
 ```
 
 | Param | Description | Args |

@@ -115,13 +115,13 @@ Select it from Scheme:
 
 ## Layout messages
 
-The `layout-msg` callback receives the messages sent to your layout with `(hl-layout-msg MSG)`.
+The `layout-msg` callback receives the messages sent to your layout with `(hl-layout-msg! MSG)`.
 
 > [!NOTE]
 > Sending one from Scheme:
 
 ```scheme
-(hl-bind-add! (hl-kbd "s-W") (lambda () (hl-layout-msg "wider")))
+(hl-bind-add! (hl-make-bind (hl-kbd "s-W") (lambda () (hl-layout-msg! "wider"))))
 ```
 
 ---

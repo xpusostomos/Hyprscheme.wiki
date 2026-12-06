@@ -57,7 +57,7 @@ Unregistering a gesture: `hl-gesture-remove!` takes the handle returned by `hl-g
 | `(hl-make-close-gesture)` <br> *from lua `"close"`* | Closes the active window. | none |
 | `(hl-make-fullscreen-gesture [mode])` <br> *from lua `"fullscreen"`* | Fullscreens the active window. | `'mode` can be `'maximize` to do maximize instead of fullscreen |
 | `(hl-make-float-gesture [mode])` <br> *from lua `"float"`* | Floats the active window. | `'mode` can be `'float` or `'tile` to force a direction of floating |
-| `(hl-make-cursor-zoom-gesture zoom [mode])` <br> *from lua `"cursor_zoom"`* | Zooms into the cursor. | `zoom` for a zoom factor, `'mode` of `'mult` to use a multiplier or `'live` to update continuously during the pinch |
+| `(hl-make-cursor-zoom-gesture zoom [#:mode MODE])` <br> *from lua `"cursor_zoom"`* | Zooms into the cursor. | `zoom` for a zoom factor; `#:mode 'mult` to use a multiplier, `#:mode 'live` to update continuously during the pinch |
 | `(hl-make-scroll-move-gesture)` <br> *from lua `"scroll_move"`* | Scrolls the tape, if the current layout is scrolling | none |
 
 #### cursor_zoom
@@ -66,8 +66,8 @@ Examples:
 
 ```scheme
 (hl-gesture-add! #:fingers 9 #:direction "pinch" #:action (hl-make-cursor-zoom-gesture 2))
-(hl-gesture-add! #:fingers 8 #:direction "pinchin" #:action (hl-make-cursor-zoom-gesture 1.2 'mult))
-(hl-gesture-add! #:fingers 7 #:direction "pinchout" #:action (hl-make-cursor-zoom-gesture 1 'live))
+(hl-gesture-add! #:fingers 8 #:direction "pinchin" #:action (hl-make-cursor-zoom-gesture 1.2 #:mode 'mult))
+(hl-gesture-add! #:fingers 7 #:direction "pinchout" #:action (hl-make-cursor-zoom-gesture 1 #:mode 'live))
 ```
 
 `cursor_zoom` toggles by default.
@@ -203,7 +203,7 @@ Toggle a special workspace with a swipe down, only when holding SUPER, bypassing
 Zoom into the cursor with a pinch, using a multiplier instead of a fixed zoom level:
 
 ```scheme
-(hl-gesture-add! #:fingers 2 #:direction "pinchin" #:action (hl-make-cursor-zoom-gesture 2.0 'mult))
+(hl-gesture-add! #:fingers 2 #:direction "pinchin" #:action (hl-make-cursor-zoom-gesture 2.0 #:mode 'mult))
 ```
 
 A recipe is a value: one recipe can back several gestures, each registration constructing a fresh instance:

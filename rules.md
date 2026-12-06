@@ -14,8 +14,8 @@ All three rule kinds are defined with `hl-window-rule-add!` / `hl-workspace-rule
 
 ;; toggle a rule at runtime
 (define r (hl-window-rule-add! "gamerules" #:match '(class "^games$") #:workspace "game"))
-(hl-bind-add! (hl-kbd "s-G") (lambda ()
-    (hl-rule-enabled-set! r (not (hl-rule-enabled? r)))))
+(hl-bind-add! (hl-make-bind (hl-kbd "s-G") (lambda ()
+    (hl-rule-enabled-set! r (not (hl-rule-enabled? r))))))
 ```
 
 A rule spec is a keyword argument list: `#:match` holds a plist of match properties (see [[window-rules]] for the full property and effect lists), `#:enabled` is optional, and every other keyword is an **effect** with its config value form (numbers, booleans and strings are accepted — strings give you the full config syntax like `"opacity 0.5 0.3"` style values where the effect takes multiple values).
